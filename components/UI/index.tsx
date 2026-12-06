@@ -7,10 +7,12 @@ import React, { useEffect, useRef, useState } from "react";
 import {
     ActivityIndicator,
     Animated,
+    Image,
     Pressable,
     StyleSheet,
     Text,
     View,
+    type ImageSourcePropType,
     type StyleProp,
     type TextStyle,
     type ViewStyle,
@@ -20,6 +22,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { LANGUAGES, type Language } from "@/constants/languages";
 import { useI18n } from "@/hooks/useI18n";
+import { MODO_DEMO } from "@/config/demo";
 
 const c = theme.colors;
 
@@ -98,12 +101,15 @@ export function Chip({
 
 export function Photo({
     colors,
+    source,
     height = 150,
     radius = theme.borderRadius.lg,
     style,
     children,
 }: {
     colors: readonly [string, string, string];
+    /** foto de verdade; sem ela, aparece o desenho em cor */
+    source?: ImageSourcePropType;
     height?: number;
     radius?: number;
     style?: StyleProp<ViewStyle>;
@@ -116,9 +122,15 @@ export function Photo({
             end={{ x: 1, y: 1 }}
             style={[{ height, borderRadius: radius, overflow: "hidden", justifyContent: "flex-end" }, style]}
         >
-            {/* sol e horizonte, só para a "foto" ter vida */}
-            <View style={[s.sunDot, { top: height * 0.18 }]} />
-            <View style={[s.horizon, { top: height * 0.58 }]} />
+            {source ? (
+                <Image source={source} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+            ) : (
+                <>
+                    {/* sol e horizonte, só para o desenho ter vida */}
+                    <View style={[s.sunDot, { top: height * 0.18 }]} />
+                    <View style={[s.horizon, { top: height * 0.58 }]} />
+                </>
+            )}
             {children}
         </LinearGradient>
     );
@@ -209,10 +221,21 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
 
 /* ───────────── Avatar com inicial ───────────── */
 
-export function Avatar({ name, size = 40, ring }: { name: string; size?: number; ring?: boolean }) {
+export function Avatar({
+    name,
+    size = 40,
+    ring,
+    colors = ["#7FB8C9", c.primary],
+}: {
+    name: string;
+    size?: number;
+    ring?: boolean;
+    /** duas cores do desenho (nunca foto de gente de verdade) */
+    colors?: readonly [string, string];
+}) {
     return (
         <LinearGradient
-            colors={["#7FB8C9", c.primary]}
+            colors={colors}
             style={{
                 width: size,
                 height: size,
@@ -223,8 +246,52 @@ export function Avatar({ name, size = 40, ring }: { name: string; size?: number;
                 borderColor: c.surface,
             }}
         >
-            <Text style={{ color: "#fff", fontFamily: theme.font.title, fontSize: size * 0.4 }}>{name.charAt(0)}</Text>
+            {name.trim() ? (
+                <Text style={{ color: "#fff", fontFamily: theme.font.title, fontSize: size * 0.4 }}>{name.trim().charAt(0)}</Text>
+            ) : (
+                <Ionicons name="person" size={size * 0.5} color="#fff" />
+            )}
         </LinearGradient>
+    );
+}
+
+/* ───────────── Selo "Demonstração" (só com o modo demonstração ligado) ───────────── */
+
+export function DemoBadge({ style }: { style?: StyleProp<ViewStyle> }) {
+    const { t } = useI18n();
+    if (!MODO_DEMO) return null;
+    return (
+        <View style={[s.demo, style]} accessibilityRole="text" accessibilityLabel={t("demo.selo")}>
+            <Ionicons name="color-palette-outline" size={12} color="#8A5A12" />
+            <Text style={s.demoText}>{t("demo.selo")}</Text>
+        </View>
+    );
+}
+
+/* ───────────── Começo farto (lista ainda sem nada de verdade) ───────────── */
+
+export function FirstHere({
+    icon = "sparkles",
+    title,
+    text,
+    action,
+    onAction,
+}: {
+    icon?: keyof typeof Ionicons.glyphMap;
+    title: string;
+    text: string;
+    action?: string;
+    onAction?: () => void;
+}) {
+    return (
+        <View style={s.first}>
+            <View style={s.firstIcon}>
+                <Ionicons name={icon} size={26} color={c.primary} />
+            </View>
+            <Text style={s.firstTitle}>{title}</Text>
+            <Text style={s.firstText}>{text}</Text>
+            {action ? <Button label={action} variant="suave" onPress={onAction} style={{ alignSelf: "stretch", marginTop: 6 }} /> : null}
+        </View>
     );
 }
 
@@ -286,8 +353,9 @@ export const s = StyleSheet.create({
         paddingVertical: 9,
         borderRadius: theme.borderRadius.full,
         borderWidth: 1,
+        maxWidth: "100%",
     },
-    chipText: { fontSize: 14, fontWeight: "500" },
+    chipText: { fontSize: 14, fontWeight: "500", flexShrink: 1 },
     sunDot: {
         position: "absolute",
         right: "18%",
@@ -340,6 +408,29 @@ export const s = StyleSheet.create({
         backgroundColor: c.surface,
     },
     langText: { fontSize: 12, fontWeight: "700", color: c.text.secondary },
+    demo: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        alignSelf: "flex-start",
+        backgroundColor: c.sunSoft,
+        borderRadius: theme.borderRadius.full,
+        paddingHorizontal: 9,
+        paddingVertical: 3,
+    },
+    demoText: { fontSize: 11, fontWeight: "700", color: "#8A5A12", letterSpacing: 0.3 },
+    first: {
+        backgroundColor: c.primaryMist,
+        borderRadius: theme.borderRadius.lg,
+        borderWidth: 1,
+        borderColor: c.primarySoft,
+        padding: 18,
+        alignItems: "center",
+        gap: 6,
+    },
+    firstIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: c.primarySoft, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+    firstTitle: { fontFamily: theme.font.title, fontSize: 17, color: c.text.primary, textAlign: "center" },
+    firstText: { fontSize: 14, color: c.text.secondary, textAlign: "center", lineHeight: 20 },
     sectionRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
     sectionTitle: { fontFamily: theme.font.title, fontSize: 18, color: c.text.primary, letterSpacing: -0.3 },
     sectionAction: { color: c.primary, fontWeight: "600", fontSize: 14 },

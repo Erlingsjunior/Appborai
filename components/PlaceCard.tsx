@@ -3,7 +3,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
-import type { Place } from "@/data/sample";
+import type { Place } from "@/types/borai";
+import { catalogo } from "@/services/catalogo";
+import { useTx } from "@/hooks/useTx";
 import { useI18n } from "@/hooks/useI18n";
 import { Photo, RatingInline } from "@/components/UI";
 
@@ -17,6 +19,7 @@ export function distanceLabel(km: number, language: string) {
 export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
     const router = useRouter();
     const { t, language } = useI18n();
+    const tx = useTx();
     return (
         <Pressable
             onPress={() => router.push(`/lugar/${place.id}`)}
@@ -24,14 +27,14 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
             accessibilityLabel={place.name}
             style={({ pressed }) => [styles.card, wide ? { width: "100%" } : { width: 220 }, pressed && { opacity: 0.92 }]}
         >
-            <Photo colors={place.photo} height={wide ? 150 : 120} radius={0}>
+            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} height={wide ? 150 : 120} radius={0}>
                 <View style={styles.badge}>
                     <Text style={styles.badgeText}>{t(`categorias.${place.category}`)}</Text>
                 </View>
             </Photo>
             <View style={styles.body}>
                 <Text style={styles.name}>{place.name}</Text>
-                <Text style={styles.kind}>{t(`lugares.${place.id}.tipo`)}</Text>
+                <Text style={styles.kind}>{t(`subtipos.${place.subtype}`)} · {place.city}</Text>
                 <View style={styles.row}>
                     <RatingInline rating={place.rating} visits={place.visits} />
                     <View style={styles.dist}>
@@ -41,7 +44,7 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
                 </View>
                 <View style={styles.live}>
                     <View style={styles.liveDot} />
-                    <Text style={styles.liveText}>{t(`lugares.${place.id}.agora`)}</Text>
+                    <Text style={styles.liveText}>{tx(place.now)}</Text>
                 </View>
             </View>
         </Pressable>

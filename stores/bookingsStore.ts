@@ -1,11 +1,16 @@
 import { create } from "zustand";
-import { SAMPLE_BOOKINGS, type Booking } from "@/data/sample";
+import { catalogo } from "@/services/catalogo";
+import type { Booking, Txt } from "@/types/borai";
 import type { ConciergePlan } from "@/services/concierge";
+
+type NewBooking = { placeId: string; dayLabelKey: Booking["dayLabelKey"]; dateLabel?: string; time: string; people: number; detail?: Txt };
 
 type BookingsState = {
     bookings: Booking[];
     rated: Record<string, number>;
-    /** "Reservar os dois": vira reservas confirmadas (no simulado, na hora). */
+    /** Reserva feita pela tela do lugar. No simulado, confirma na hora. */
+    add: (b: NewBooking) => Booking;
+    /** "Reservar os dois": cada item do plano vira uma reserva confirmada. */
     bookPlan: (plan: ConciergePlan) => void;
     rate: (bookingId: string, stars: number) => void;
 };
@@ -17,25 +22,29 @@ const code = () => {
     return s;
 };
 
-export const useBookingsStore = create<BookingsState>((set) => ({
-    bookings: SAMPLE_BOOKINGS,
-    rated: {},
-    bookPlan: (plan) =>
-        set((s) => {
-            const fresh: Booking[] = plan.items
-                .filter((it) => !s.bookings.some((b) => b.placeId === it.placeId && b.status !== "feita"))
-                .map((it, i) => ({
-                    id: `bk-${Date.now()}-${i}`,
-                    placeId: it.placeId,
-                    when: "",
-                    dayLabelKey: i === 0 ? "hoje" : "amanha",
-                    time: it.time,
-                    people: plan.people,
-                    detailKey: it.placeId === "onda-mansa" ? "iniciantes" : "varanda",
-                    code: code(),
-                    status: "confirmada",
-                }));
-            return { bookings: [...fresh, ...s.bookings] };
-        }),
+const NO_DETAIL: Txt = { pt: "Reserva", en: "Booking", es: "Reserva" };
+
+let seq = 0;
+
+export const useBookingsStore = create<BookingsState>((set, get) => ({
+    bookings: catalogo.initialBookings(),
+    rated: Object.fromEntries(
+        catalogo
+            .initialBookings()
+            .filter((b) => b.stars)
+            .map((b) => [b.id, b.stars!]),
+    ),
+    add: (b) => {
+        const booking: Booking = { id: `bk-${Date.now()}-${seq++}`, code: code(), status: "confirmada", ...b, detail: b.detail ?? catalogo.place(b.placeId)?.bookingDetail ?? NO_DETAIL };
+        set((s) => ({ bookings: [booking, ...s.bookings] }));
+        return booking;
+    },
+    bookPlan: (plan) => {
+        const { bookings, add } = get();
+        plan.items
+            .filter((it) => !bookings.some((b) => b.placeId === it.placeId && b.status !== "feita"))
+            .reverse()
+            .forEach((it) => add({ placeId: it.placeId, dayLabelKey: it.dayKey, time: it.time, people: plan.people }));
+    },
     rate: (bookingId, stars) => set((s) => ({ rated: { ...s.rated, [bookingId]: stars } })),
 }));

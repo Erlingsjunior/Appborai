@@ -5,9 +5,10 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { Screen } from "@/components/Screen";
-import { Avatar, Button, Card, Chip, LanguagePicker, Photo, SegmentedTabs } from "@/components/UI";
+import { Avatar, Button, Card, Chip, DemoBadge, FirstHere, LanguagePicker, Photo, SegmentedTabs } from "@/components/UI";
 import { Wordmark } from "@/components/Brand/Wordmark";
-import { PROFILE_PHOTOS, TRAVELLER, placeById } from "@/data/sample";
+import { catalogo } from "@/services/catalogo";
+import { useTx } from "@/hooks/useTx";
 import { useI18n } from "@/hooks/useI18n";
 import { useAuthStore } from "@/stores/authStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
@@ -22,13 +23,16 @@ export default function Perfil() {
     const done = bookings.filter((b) => b.status === "feita");
     const [tab, setTab] = useState<"fotos" | "visitas">("fotos");
     const [following, setFollowing] = useState(false);
-    const name = user?.name ?? TRAVELLER.name;
+    const tx = useTx();
+    const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
+    const name = me.name || user?.name || "";
+    const visited = done.map((b) => catalogo.place(b.placeId)).filter((p) => p != null);
 
     const stats: [number, string][] = [
-        [TRAVELLER.visits, t("perfil.visitas")],
-        [TRAVELLER.photos, t("perfil.fotos")],
-        [TRAVELLER.advice, t("perfil.conselhos")],
-        [TRAVELLER.followers + (following ? 1 : 0), t("perfil.seguidores")],
+        [me.visits, t("perfil.visitas")],
+        [me.photos, t("perfil.fotos")],
+        [me.advice, t("perfil.conselhos")],
+        [me.followers + (following ? 1 : 0), t("perfil.seguidores")],
     ];
 
     return (
@@ -36,14 +40,13 @@ export default function Perfil() {
             <Photo colors={["#E6F2F6", "#7FB8C9", c.primary]} height={120} radius={0} />
             <View style={styles.body}>
                 <View style={styles.avatarRow}>
-                    <Avatar name={name} size={84} ring />
+                    <Avatar name={name} colors={me.avatar} size={84} ring />
                     <LanguagePicker />
                 </View>
-                <Text style={styles.name}>{name}</Text>
-                <Text style={styles.handle}>
-                    {user?.handle ?? TRAVELLER.handle} · {t("perfil.mesmaConta")}
-                </Text>
-                <Text style={styles.bio}>{t("perfil.bio")}</Text>
+                {name ? <Text style={styles.name}>{name}</Text> : null}
+                <Text style={styles.handle}>{[me.handle || user?.handle, t("perfil.mesmaConta")].filter(Boolean).join(" · ")}</Text>
+                <Text style={styles.bio}>{tx(me.bio) || t("vazio.bio")}</Text>
+                <DemoBadge style={{ marginTop: 8 }} />
 
                 <View style={styles.stats}>
                     {stats.map(([n, l]) => (
@@ -66,7 +69,7 @@ export default function Perfil() {
                 </View>
 
                 <View style={styles.cities}>
-                    {TRAVELLER.cities.map((city) => (
+                    {me.cities.map((city) => (
                         <Chip key={city} label={city} icon="location-outline" tone="mare" />
                     ))}
                 </View>
@@ -80,10 +83,14 @@ export default function Perfil() {
                     onChange={setTab}
                 />
 
-                {tab === "fotos" ? (
+                {!visited.length ? (
+                    <View style={{ marginTop: 14 }}>
+                        <FirstHere icon="camera-outline" title={t("vazio.perfilTitulo")} text={t("vazio.perfilTexto")} action={t("inicio.verTodos")} onAction={() => router.push("/explorar")} />
+                    </View>
+                ) : tab === "fotos" ? (
                     <View style={styles.grid}>
-                        {PROFILE_PHOTOS.map((p, i) => (
-                            <Photo key={i} colors={p.colors} height={140} radius={14} style={styles.cell}>
+                        {visited.map((p) => (
+                            <Photo key={p.id} colors={p.colors} source={catalogo.photo(p.photoKey)} height={140} radius={14} style={styles.cell}>
                                 <Text style={styles.cellCity}>{p.city}</Text>
                             </Photo>
                         ))}
@@ -91,10 +98,11 @@ export default function Perfil() {
                 ) : (
                     <View style={{ gap: 10, marginTop: 14 }}>
                         {done.map((b) => {
-                            const p = placeById(b.placeId)!;
+                            const p = catalogo.place(b.placeId);
+                            if (!p) return null;
                             return (
                                 <Card key={b.id} style={styles.visit}>
-                                    <View style={[styles.visitThumb, { backgroundColor: p.photo[1] }]} />
+                                    <Photo colors={p.colors} source={catalogo.photo(p.photoKey)} height={44} radius={12} style={styles.visitThumb} />
                                     <View style={{ flex: 1 }}>
                                         <Text style={styles.visitName}>{p.name}</Text>
                                         <Text style={styles.visitWhen}>{b.dateLabel}</Text>

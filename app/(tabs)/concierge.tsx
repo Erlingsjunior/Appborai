@@ -9,11 +9,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
-import { Button, Chip } from "@/components/UI";
+import { Button, Chip, DemoBadge, Photo } from "@/components/UI";
 import { useI18n } from "@/hooks/useI18n";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
-import { placeById } from "@/data/sample";
+import { catalogo } from "@/services/catalogo";
 import type { ConciergeMessage, ConciergePlan } from "@/services/concierge";
 
 const c = theme.colors;
@@ -24,6 +24,7 @@ function PlanCard({ plan }: { plan: ConciergePlan }) {
     const bookPlan = useBookingsStore((s) => s.bookPlan);
     const send = useConciergeStore((s) => s.send);
     const [done, setDone] = useState(false);
+    const bookLabel = t(plan.items.length > 1 ? "concierge.plano.reservarOsDois" : "concierge.plano.reservar");
     return (
         <View style={styles.plan}>
             <View style={styles.planHead}>
@@ -34,10 +35,10 @@ function PlanCard({ plan }: { plan: ConciergePlan }) {
                 </View>
             </View>
             {plan.items.map((it) => {
-                const place = placeById(it.placeId);
+                const place = catalogo.place(it.placeId);
                 return (
                     <Pressable key={it.placeId} style={styles.planItem} onPress={() => router.push(`/lugar/${it.placeId}`)}>
-                        <View style={[styles.planThumb, { backgroundColor: place?.photo[1] ?? c.primary }]} />
+                        <Photo colors={place?.colors ?? [c.primarySoft, c.primary, c.primaryDark]} source={catalogo.photo(place?.photoKey)} height={44} radius={12} style={styles.planThumb} />
                         <View style={{ flex: 1 }}>
                             <Text style={styles.planName}>{place?.name}</Text>
                             <Text style={styles.planLabel}>{it.label}</Text>
@@ -54,15 +55,17 @@ function PlanCard({ plan }: { plan: ConciergePlan }) {
             ) : (
                 <View style={{ gap: 8 }}>
                     <Button
-                        label={t("concierge.plano.reservarOsDois")}
+                        label={bookLabel}
                         icon="checkmark-circle"
                         onPress={() => {
                             bookPlan(plan);
                             setDone(true);
-                            send(t("concierge.plano.reservarOsDois"));
+                            send(bookLabel);
                         }}
                     />
-                    <Button label={t("concierge.plano.trocar")} variant="contorno" onPress={() => send(t("concierge.plano.trocarPedido"))} />
+                    {plan.items.length > 1 ? (
+                        <Button label={t("concierge.plano.trocar")} variant="contorno" onPress={() => send(t("concierge.plano.trocarPedido"))} />
+                    ) : null}
                 </View>
             )}
         </View>
@@ -128,6 +131,7 @@ export default function Concierge() {
                         <Text style={styles.hSub}>{t("concierge.disponivel")}</Text>
                     </View>
                 </View>
+                <DemoBadge />
             </View>
 
             <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>

@@ -11,8 +11,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { Screen } from "@/components/Screen";
-import { Button, Chip, Photo, Stars } from "@/components/UI";
-import { placeById } from "@/data/sample";
+import { Button, Chip, FirstHere, Photo, Stars } from "@/components/UI";
+import { catalogo } from "@/services/catalogo";
 import { useI18n } from "@/hooks/useI18n";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { NextIdea } from "@/components/NextIdea";
@@ -46,7 +46,7 @@ export default function Avaliar() {
     const { t, tList } = useI18n();
     const booking = useBookingsStore((s) => s.bookings.find((b) => b.id === id));
     const rate = useBookingsStore((s) => s.rate);
-    const place = placeById(booking?.placeId ?? "ponta-do-sol")!;
+    const place = catalogo.place(booking?.placeId ?? "");
     const [stars, setStars] = useState(0);
     const [picked, setPicked] = useState<string[]>([]);
     const [text, setText] = useState("");
@@ -55,6 +55,14 @@ export default function Avaliar() {
 
     const toggle = (s: string) => setPicked((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
     const mood = stars >= 4 ? "alta" : stars === 3 ? "meio" : stars > 0 ? "baixa" : null;
+
+    if (!place) {
+        return (
+            <Screen>
+                <FirstHere icon="ticket-outline" title={t("vazio.avaliarTitulo")} text={t("vazio.avaliarTexto")} action={t("avaliar.voltarReservas")} onAction={() => router.replace("/reservas")} />
+            </Screen>
+        );
+    }
 
     const submit = () => {
         if (booking) rate(booking.id, stars);
@@ -72,7 +80,7 @@ export default function Avaliar() {
                     <Text style={styles.resultText}>{t(`avaliar.${msg}.texto`, { lugar: place.name })}</Text>
                 </View>
                 <Button label={t("avaliar.voltarReservas")} onPress={() => router.replace("/reservas")} style={{ marginVertical: 16 }} />
-                <NextIdea />
+                <NextIdea after={place} />
             </Screen>
         );
     }
@@ -83,7 +91,7 @@ export default function Avaliar() {
                 <Ionicons name="chevron-back" size={22} color={c.text.primary} />
             </Pressable>
 
-            <Photo colors={place.photo} height={120} />
+            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} height={120} />
             <View style={styles.verified}>
                 <Ionicons name="shield-checkmark" size={14} color="#8A5A12" />
                 <Text style={styles.verifiedText}>{t("avaliar.visitaComprovada")}</Text>

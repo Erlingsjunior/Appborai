@@ -1,0 +1,183 @@
+/**
+ * 🎭 Gerador da demonstração.
+ *
+ * Usa o faker em português do Brasil com SEMENTE FIXA: quem abrir o app vê
+ * exatamente os mesmos ~50 lugares e ~100 viajantes, sempre. Tudo é inventado.
+ * Esta pasta (demo/) só é usada quando o modo demonstração está ligado
+ * (config/demo.ts); com ele desligado, nada daqui aparece.
+ */
+import { faker } from "@faker-js/faker/locale/pt_BR";
+import type { Booking, Place, Region, Review, Traveller } from "@/types/borai";
+import { AVATAR_CORES, BIOS, CELEBRACOES, CIDADES, CONSELHOS, MEIO_TERMO, NOMES, RESPOSTAS_DONO, SUBTIPOS } from "./textos";
+
+export const SEMENTE = 20261206;
+const N_VIAJANTES = 100;
+
+const slug = (s: string) =>
+    s
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+
+/** De onde os viajantes inventados vêm (cidades grandes de verdade; as pessoas é que são inventadas). */
+const CIDADES_DE_ORIGEM = [
+    "São Paulo", "Campinas", "Santos", "Ribeirão Preto", "Sorocaba", "São José dos Campos", "Rio de Janeiro", "Belo Horizonte",
+    "Curitiba", "Porto Alegre", "Brasília", "Salvador", "Recife", "Florianópolis", "Lisboa", "Buenos Aires", "Montevidéu", "Santiago",
+];
+
+const round5 =(n: number) => Math.round(n / 5) * 5;
+
+function gerarViajantes(): Traveller[] {
+    const usados = new Set<string>();
+    return Array.from({ length: N_VIAJANTES }, (_, i) => {
+        const sex = faker.helpers.arrayElement(["female", "male"] as const);
+        const first = faker.person.firstName(sex);
+        const last = faker.person.lastName();
+        let handle = `@${slug(first)}.${slug(last)}`.replace(/-/g, "");
+        while (usados.has(handle)) handle += faker.number.int({ min: 1, max: 9 });
+        usados.add(handle);
+        const regiao = faker.helpers.arrayElement(["litoral", "serra", "interior"] as Region[]);
+        return {
+            id: `v${i}`,
+            name: `${first} ${last}`,
+            handle,
+            homeCity: faker.helpers.arrayElement(CIDADES_DE_ORIGEM),
+            bio: faker.helpers.arrayElement(BIOS),
+            interests: faker.helpers.arrayElements(["comer", "beber", "experiencias", "passeios", "bemestar", "cultura", "hospedagem"] as const, { min: 2, max: 4 }),
+            visits: faker.number.int({ min: 3, max: 64 }),
+            photos: faker.number.int({ min: 6, max: 180 }),
+            advice: faker.number.int({ min: 0, max: 9 }),
+            followers: faker.number.int({ min: 12, max: 940 }),
+            cities: faker.helpers.arrayElements([...CIDADES[regiao], ...faker.helpers.arrayElements(Object.values(CIDADES).flat(), 2)], { min: 3, max: 5 }),
+            avatar: faker.helpers.arrayElement(AVATAR_CORES),
+        };
+    });
+}
+
+function gerarAvaliacoes(placeId: string, viajantes: Traveller[]): Review[] {
+    const n = faker.number.int({ min: 4, max: 9 });
+    const autores = faker.helpers.arrayElements(viajantes.slice(1), n);
+    return autores.map((a, i) => {
+        const stars = faker.helpers.weightedArrayElement([
+            { weight: 52, value: 5 },
+            { weight: 30, value: 4 },
+            { weight: 9, value: 3 },
+            { weight: 6, value: 2 },
+            { weight: 3, value: 1 },
+        ]);
+        const kind = stars >= 4 ? "celebracao" : stars === 3 ? "meio" : "conselho";
+        const text = faker.helpers.arrayElement(kind === "celebracao" ? CELEBRACOES : kind === "meio" ? MEIO_TERMO : CONSELHOS);
+        return {
+            id: `${placeId}-r${i}`,
+            authorId: a.id,
+            stars,
+            kind,
+            text,
+            monthsAgo: faker.number.int({ min: 0, max: 10 }),
+            ownerReplied: kind === "conselho" ? faker.datatype.boolean({ probability: 0.85 }) : undefined,
+        };
+    });
+}
+
+function gerarLugares(viajantes: Traveller[]): Place[] {
+    const nomes = faker.helpers.shuffle([...NOMES]);
+    const places: Place[] = [];
+    let photoTurn = 0;
+    for (const sub of SUBTIPOS) {
+        for (let k = 0; k < sub.count; k++) {
+            const region = faker.helpers.arrayElement(sub.regions);
+            const city = faker.helpers.arrayElement(CIDADES[region]);
+            const name = `${sub.prefixes[k % sub.prefixes.length]} ${nomes.pop()}`;
+            const id = slug(name);
+            const reviews = gerarAvaliacoes(id, viajantes);
+            const mean = reviews.reduce((s, r) => s + r.stars, 0) / reviews.length;
+            const priceFrom = round5(faker.number.int({ min: sub.priceFrom[0], max: sub.priceFrom[1] }));
+            places.push({
+                id,
+                name,
+                category: sub.category,
+                subtype: sub.key,
+                city,
+                region,
+                // A média mostrada considera também visitas antigas sem texto: fica perto da média dos comentários.
+                rating: Math.min(5, Math.round((mean * 0.4 + faker.number.float({ min: 4.45, max: 4.95 }) * 0.6) * 10) / 10),
+                visits: faker.number.int({ min: 38, max: 480 }),
+                distanceKm: faker.number.float({ min: 0.3, max: 9, fractionDigits: 1 }),
+                price: priceFrom < 60 ? 1 : priceFrom < 150 ? 2 : priceFrom < 400 ? 3 : 4,
+                priceFrom,
+                opens: sub.hours[0],
+                closes: sub.hours[1],
+                description: faker.helpers.arrayElement(sub.description),
+                now: faker.helpers.arrayElement(sub.now),
+                menu: sub.menu.map((m) => ({ name: m.name, price: round5(faker.number.int({ min: m.price[0], max: m.price[1] })) - 0.1 })),
+                tags: sub.tags,
+                photoKey: sub.photos[photoTurn++ % sub.photos.length],
+                colors: sub.colors,
+                reviews,
+                slots: sub.slots,
+                bookingDetail: sub.detail,
+            });
+        }
+    }
+    return places;
+}
+
+const codigo = () => `BRA-${faker.string.alphanumeric({ length: 4, casing: "upper", exclude: ["0", "O", "1", "I"] })}`;
+
+function gerarReservas(places: Place[]): Booking[] {
+    const pick = (sub: string) => places.find((p) => p.subtype === sub)!;
+    const futuras: [Place, Booking["dayLabelKey"], string | undefined][] = [
+        [pick("caicara"), "hoje", undefined],
+        [pick("surf"), "amanha", undefined],
+        [pick("pousada"), "data", "20/12"],
+    ];
+    const feitas = [pick("barco"), pick("cervejaria"), pick("spa"), pick("ceramica")];
+    const detalhe = (p: Place) => p.bookingDetail!;
+    return [
+        ...futuras.map(([p, day, date], i) => ({
+            id: `demo-bk-${i}`,
+            placeId: p.id,
+            dayLabelKey: day,
+            dateLabel: date,
+            time: p.slots[p.slots.length > 1 ? 1 : 0],
+            people: 2,
+            detail: detalhe(p),
+            code: codigo(),
+            status: "confirmada" as const,
+        })),
+        ...feitas.map((p, i) => ({
+            id: `demo-bk-f${i}`,
+            placeId: p.id,
+            dayLabelKey: "data" as const,
+            dateLabel: `${String(2 + i * 3).padStart(2, "0")}/11`,
+            time: p.slots[0],
+            people: 2,
+            detail: detalhe(p),
+            code: codigo(),
+            status: "feita" as const,
+            stars: i < 2 ? 5 - i : undefined,
+        })),
+    ];
+}
+
+export type DemoData = {
+    travellers: Traveller[];
+    places: Place[];
+    bookings: Booking[];
+    ownerReplies: typeof RESPOSTAS_DONO;
+};
+
+let cache: DemoData | null = null;
+
+/** Gera uma vez por abertura do app; a semente garante o mesmo resultado sempre. */
+export function gerarDemo(): DemoData {
+    if (cache) return cache;
+    faker.seed(SEMENTE);
+    const travellers = gerarViajantes();
+    const places = gerarLugares(travellers);
+    const bookings = gerarReservas(places);
+    cache = { travellers, places, bookings, ownerReplies: RESPOSTAS_DONO };
+    return cache;
+}

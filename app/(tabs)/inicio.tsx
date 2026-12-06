@@ -1,14 +1,16 @@
 /** 2 · Início — "Já decidiu o que vai conhecer hoje?" + parceiros perto. */
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { Screen } from "@/components/Screen";
-import { Avatar, Chip, SectionTitle } from "@/components/UI";
+import { Avatar, Chip, DemoBadge, FirstHere, SectionTitle } from "@/components/UI";
 import { PlaceCard } from "@/components/PlaceCard";
-import { PLACES, TRAVELLER, type Category } from "@/data/sample";
+import { catalogo } from "@/services/catalogo";
+import type { Category } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
+import { useTx } from "@/hooks/useTx";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -16,19 +18,29 @@ const c = theme.colors;
 
 const SHORTCUTS: { key: Category; icon: keyof typeof Ionicons.glyphMap }[] = [
     { key: "comer", icon: "restaurant-outline" },
-    { key: "beber", icon: "wine-outline" },
-    { key: "aulas", icon: "school-outline" },
+    { key: "experiencias", icon: "body-outline" },
     { key: "passeios", icon: "boat-outline" },
+    { key: "hospedagem", icon: "bed-outline" },
 ];
 
 export default function Inicio() {
     const { t } = useI18n();
+    const tx = useTx();
     const router = useRouter();
     const user = useAuthStore((s) => s.user);
     const send = useConciergeStore((s) => s.send);
     const greet = useConciergeStore((s) => s.greet);
     const [text, setText] = useState("");
-    const first = (user?.name ?? TRAVELLER.name).split(" ")[0];
+    const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
+    const first = (me.name || user?.name || "").split(" ")[0];
+
+    const places = catalogo.places();
+    const near = useMemo(() => [...places].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6), [places]);
+    const early = useMemo(
+        () => places.filter((p) => p.category === "experiencias" || p.category === "passeios").sort((a, b) => b.rating - a.rating)[0],
+        [places],
+    );
+    const ready = catalogo.conversations();
 
     const ask = (q: string) => {
         greet();
@@ -40,14 +52,15 @@ export default function Inicio() {
     return (
         <Screen>
             <View style={styles.top}>
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, gap: 4 }}>
                     <View style={styles.city}>
                         <Ionicons name="location" size={14} color={c.primary} />
-                        <Text style={styles.cityText}>{TRAVELLER.city}</Text>
+                        <Text style={styles.cityText}>{t("inicio.regiao")}</Text>
                     </View>
-                    <Text style={styles.hello}>{t("inicio.bomDia", { nome: first })}</Text>
+                    <Text style={styles.hello}>{first ? t("inicio.bomDia", { nome: first }) : t("inicio.bomDiaSemNome")}</Text>
+                    <DemoBadge />
                 </View>
-                <Avatar name={user?.name ?? TRAVELLER.name} size={42} />
+                <Avatar name={me.name || user?.name || ""} colors={me.avatar} size={42} />
             </View>
 
             <Text style={styles.title}>{t("inicio.pergunta")}</Text>
@@ -64,7 +77,7 @@ export default function Inicio() {
                     returnKeyType="send"
                 />
                 <Pressable
-                    onPress={() => (text.trim() ? ask(text) : ask(t("concierge.exemploPedido")))}
+                    onPress={() => (text.trim() ? ask(text) : ask(ready[0] ? tx(ready[0].ask) : t("concierge.exemploPedido")))}
                     style={styles.send}
                     accessibilityRole="button"
                     accessibilityLabel={t("concierge.enviar")}
@@ -74,10 +87,9 @@ export default function Inicio() {
             </View>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-                <Chip label={t("inicio.sugestoes.jantar")} tone="mare" onPress={() => ask(t("inicio.sugestoes.jantar"))} />
-                <Chip label={t("inicio.sugestoes.surf")} tone="mare" onPress={() => ask(t("inicio.sugestoes.surf"))} />
-                <Chip label={t("inicio.sugestoes.bar")} tone="mare" onPress={() => ask(t("inicio.sugestoes.bar"))} />
-                <Chip label={t("inicio.sugestoes.barco")} tone="mare" onPress={() => ask(t("inicio.sugestoes.barco"))} />
+                {ready.length
+                    ? ready.map((r) => <Chip key={r.id} label={tx(r.title)} tone="mare" onPress={() => ask(tx(r.ask))} />)
+                    : [<Chip key="ex" label={t("inicio.sugestoes.jantar")} tone="mare" onPress={() => ask(t("concierge.exemploPedido"))} />]}
             </ScrollView>
 
             <View style={styles.shortcuts}>
@@ -98,19 +110,34 @@ export default function Inicio() {
 
             <View style={styles.pulse}>
                 <View style={styles.pulseDot} />
-                <Text style={styles.pulseText}>{t("inicio.agora")}</Text>
+                <Text style={styles.pulseText}>{places.length ? t("inicio.agora", { n: places.length }) : t("vazio.inicioPulso")}</Text>
             </View>
 
-            <SectionTitle title={t("inicio.perto")} action={t("inicio.verTodos")} onAction={() => router.push("/explorar")} />
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
-                {PLACES.slice(0, 4).map((p) => (
-                    <PlaceCard key={p.id} place={p} />
-                ))}
-            </ScrollView>
-
-            <View style={{ height: 24 }} />
-            <SectionTitle title={t("inicio.amanhecer")} />
-            <PlaceCard place={PLACES[4]} wide />
+            {places.length ? (
+                <>
+                    <SectionTitle title={t("inicio.perto")} action={t("inicio.verTodos")} onAction={() => router.push("/explorar")} />
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
+                        {near.map((p) => (
+                            <PlaceCard key={p.id} place={p} />
+                        ))}
+                    </ScrollView>
+                    {early ? (
+                        <>
+                            <View style={{ height: 24 }} />
+                            <SectionTitle title={t("inicio.amanhecer")} />
+                            <PlaceCard place={early} wide />
+                        </>
+                    ) : null}
+                </>
+            ) : (
+                <FirstHere
+                    icon="compass-outline"
+                    title={t("vazio.lugaresTitulo")}
+                    text={t("vazio.lugaresTexto")}
+                    action={t("vazio.falarConcierge")}
+                    onAction={() => router.push("/concierge")}
+                />
+            )}
         </Screen>
     );
 }
@@ -119,7 +146,7 @@ const styles = StyleSheet.create({
     top: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
     city: { flexDirection: "row", alignItems: "center", gap: 4 },
     cityText: { color: c.primary, fontWeight: "600", fontSize: 13 },
-    hello: { fontSize: 15, color: c.text.secondary, marginTop: 2 },
+    hello: { fontSize: 15, color: c.text.secondary },
     title: { fontFamily: theme.font.title, fontSize: theme.size.screenTitle, lineHeight: 34, color: c.text.primary, letterSpacing: -0.3, marginBottom: 16 },
     askBox: {
         flexDirection: "row",

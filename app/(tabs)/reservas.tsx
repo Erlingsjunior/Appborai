@@ -6,8 +6,10 @@ import { Ionicons } from "@expo/vector-icons";
 import QRCode from "react-native-qrcode-svg";
 import { theme } from "@/constants/Theme";
 import { Screen } from "@/components/Screen";
-import { Button, Card, SegmentedTabs, Stars } from "@/components/UI";
-import { placeById, type Booking } from "@/data/sample";
+import { Button, Card, DemoBadge, FirstHere, Photo, SegmentedTabs, Stars } from "@/components/UI";
+import { catalogo } from "@/services/catalogo";
+import type { Booking } from "@/types/borai";
+import { useTx } from "@/hooks/useTx";
 import { useI18n } from "@/hooks/useI18n";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { NextIdea } from "@/components/NextIdea";
@@ -24,7 +26,9 @@ function dayText(b: Booking, t: (k: string) => string) {
 
 function TicketCard({ b }: { b: Booking }) {
     const { t } = useI18n();
-    const place = placeById(b.placeId)!;
+    const place = catalogo.place(b.placeId);
+    const tx = useTx();
+    if (!place) return null;
     return (
         <Card style={{ overflow: "hidden" }}>
             <View style={styles.ticketHead}>
@@ -50,7 +54,7 @@ function TicketCard({ b }: { b: Booking }) {
             <View style={styles.facts}>
                 <View style={styles.fact}>
                     <Text style={styles.factLabel}>{t("reservas.onde")}</Text>
-                    <Text style={styles.factValue}>{t(`reservas.detalhe.${b.detailKey}`)}</Text>
+                    <Text style={styles.factValue}>{tx(b.detail)}</Text>
                 </View>
                 <View style={styles.fact}>
                     <Text style={styles.factLabel}>{t("reservas.codigo")}</Text>
@@ -70,14 +74,16 @@ function Row({ b, done }: { b: Booking; done?: boolean }) {
     const { t } = useI18n();
     const router = useRouter();
     const rated = useBookingsStore((s) => s.rated[b.id]);
-    const place = placeById(b.placeId)!;
+    const place = catalogo.place(b.placeId);
+    const tx = useTx();
+    if (!place) return null;
     return (
         <Card style={styles.row}>
-            <View style={[styles.rowThumb, { backgroundColor: place.photo[1] }]} />
+            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} height={52} radius={14} style={styles.rowThumb} />
             <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.rowName}>{place.name}</Text>
                 <Text style={styles.when}>
-                    {t(`reservas.detalhe.${b.detailKey}`)} · {b.time}
+                    {tx(b.detail)} · {b.time}
                 </Text>
                 {done ? (
                     <View style={styles.visited}>
@@ -103,6 +109,7 @@ function Row({ b, done }: { b: Booking; done?: boolean }) {
 
 export default function Reservas() {
     const { t } = useI18n();
+    const router = useRouter();
     const [tab, setTab] = useState<"proximas" | "feitas">("proximas");
     const bookings = useBookingsStore((s) => s.bookings);
     const next = bookings.filter((b) => b.status !== "feita");
@@ -110,7 +117,10 @@ export default function Reservas() {
 
     return (
         <Screen>
-            <Text style={styles.title}>{t("reservas.titulo")}</Text>
+            <View style={styles.head}>
+                <Text style={styles.title}>{t("reservas.titulo")}</Text>
+                <DemoBadge />
+            </View>
             <View style={{ marginVertical: 14 }}>
                 <SegmentedTabs
                     tabs={[
@@ -123,18 +133,28 @@ export default function Reservas() {
             </View>
             {tab === "proximas" ? (
                 <View style={{ gap: 12 }}>
-                    {next[0] ? <TicketCard b={next[0]} /> : null}
+                    {next[0] ? (
+                        <TicketCard b={next[0]} />
+                    ) : (
+                        <FirstHere
+                            icon="ticket-outline"
+                            title={t("vazio.reservasTitulo")}
+                            text={t("vazio.reservasTexto")}
+                            action={t("vazio.falarConcierge")}
+                            onAction={() => router.push("/concierge")}
+                        />
+                    )}
                     {next.slice(1).map((b) => (
                         <Row key={b.id} b={b} />
                     ))}
                 </View>
             ) : (
                 <View style={{ gap: 12 }}>
-                    <Text style={styles.doneIntro}>{t("reservas.feitasIntro")}</Text>
+                    <Text style={styles.doneIntro}>{done.length ? t("reservas.feitasIntro") : t("vazio.feitasTexto")}</Text>
                     {done.map((b) => (
                         <Row key={b.id} b={b} done />
                     ))}
-                    <NextIdea placeId="ioga-areia-fina" />
+                    <NextIdea after={catalogo.place(done[0]?.placeId ?? "")} />
                 </View>
             )}
         </Screen>
@@ -142,6 +162,7 @@ export default function Reservas() {
 }
 
 const styles = StyleSheet.create({
+    head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
     title: { fontFamily: theme.font.title, fontSize: theme.size.screenTitle, color: c.text.primary, letterSpacing: -0.3 },
     ticketHead: { flexDirection: "row", alignItems: "center", gap: 8, padding: 16, paddingBottom: 6 },
     place: { fontFamily: theme.font.title, fontSize: 18, color: c.text.primary },

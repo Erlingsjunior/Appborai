@@ -17,7 +17,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { Avatar } from "@/components/UI";
 import { useAuthStore } from "@/stores/authStore";
-import { TRAVELLER } from "@/data/sample";
+import { catalogo } from "@/services/catalogo";
 
 const c = theme.colors;
 const GROUPS: string[][] = [["inicio", "explorar"], ["concierge"], ["reservas", "perfil"]];
@@ -27,6 +27,7 @@ export const TAB_BAR_HEIGHT = 64;
 export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const insets = useSafeAreaInsets();
     const user = useAuthStore((s) => s.user);
+    const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
 
     const renderTab = (name: string) => {
         const route = state.routes.find((r) => r.name === name);
@@ -59,7 +60,7 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
         const icon =
             name === "perfil" ? (
                 <View style={[styles.ring, { borderColor: focused ? c.primary : "transparent" }]}>
-                    <Avatar name={user?.name ?? TRAVELLER.name} size={24} />
+                    <Avatar name={me.name || user?.name || ""} colors={me.avatar} size={24} />
                 </View>
             ) : (
                 options.tabBarIcon?.({ focused, color, size: 24 })

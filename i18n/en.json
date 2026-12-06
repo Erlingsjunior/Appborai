@@ -20,81 +20,11 @@
   "categorias": {
     "comer": "Eat",
     "beber": "Drink",
-    "aulas": "Classes",
     "passeios": "Trips",
-    "bemestar": "Wellness",
-    "hospedagem": "Stays"
-  },
-  "etiquetas": {
-    "vistaMar": "Sea view",
-    "romantico": "Romantic",
-    "frutosDoMar": "Seafood",
-    "semGluten": "Gluten-free option",
-    "iniciantes": "For beginners",
-    "pranchaInclusa": "Board included",
-    "fotosDaAula": "Class photos",
-    "musicaAoVivo": "Live music",
-    "drinquesAutorais": "Signature drinks",
-    "peNaAreia": "Toes in the sand",
-    "praiasDesertas": "Empty beaches",
-    "almocoIncluso": "Lunch included",
-    "familia": "Family friendly",
-    "nascerDoSol": "Sunrise",
-    "todosOsNiveis": "All levels",
-    "tapeteIncluso": "Mat included",
-    "aceitaPet": "Dogs welcome",
-    "cafeDaManha": "Generous breakfast",
-    "silencio": "Real quiet"
-  },
-  "lugares": {
-    "ponta-do-sol": {
-      "tipo": "Creative Bahian cuisine",
-      "bairro": "Downtown",
-      "agora": "Veranda table free at 8 pm",
-      "elogio": "The plantain moqueca is something you remember the whole trip. Ask for the corner table at sunset.",
-      "elogioAutor": "Marcos T. · visited in November",
-      "conselho": "They now confirm your table by message right away."
-    },
-    "onda-mansa": {
-      "tipo": "Surf school",
-      "bairro": "Tiririca Beach",
-      "agora": "7 am class with 3 spots",
-      "elogio": "In two hours I was standing on the board. The teacher has endless patience.",
-      "elogioAutor": "Júlia M. · visited in October",
-      "conselho": "The meeting point now has a sign and a photo in the app."
-    },
-    "mare-alta": {
-      "tipo": "Cocktail bar with music",
-      "bairro": "Pontal",
-      "agora": "Live acoustic set from 9 pm",
-      "elogio": "The cocoa and cachaça drink tastes like Itacaré. Good music at the right volume.",
-      "elogioAutor": "Rafa S. · visited in November",
-      "conselho": "They now keep quieter tables at the back."
-    },
-    "saveiro-boa-vista": {
-      "tipo": "Boat trip along the beaches",
-      "bairro": "Harbour",
-      "agora": "Leaves tomorrow at 8:30 am, spots open",
-      "elogio": "Four beaches, crystal water and a fish lunch on the sand. A perfect day.",
-      "elogioAutor": "Bia and Leo · visited in November",
-      "conselho": "The boat now carries sunscreen and cold water for everyone."
-    },
-    "ioga-areia-fina": {
-      "tipo": "Sunrise yoga on the beach",
-      "bairro": "Concha Beach",
-      "agora": "Class tomorrow at 6 am, 5 spots",
-      "elogio": "Starting the day with the sun rising over the sea changed my trip.",
-      "elogioAutor": "Carla P. · visited in December",
-      "conselho": "There is now a 7 am class for late risers."
-    },
-    "vento-leste": {
-      "tipo": "Quiet inn near the beach",
-      "bairro": "Serra Road",
-      "agora": "2 rooms free this weekend",
-      "elogio": "Breakfast with fruit from the garden and a silence that sends you to bed early.",
-      "elogioAutor": "Duda R. · visited in September",
-      "conselho": "The inn now sends a video of the way in before you arrive."
-    }
+    "bemestar": "Wellbeing",
+    "hospedagem": "Stays",
+    "experiencias": "Experiences",
+    "cultura": "Culture"
   },
   "entrada": {
     "taggedTitulo": "Already on Tagged?",
@@ -116,15 +46,14 @@
     "pergunta": "Decided what you'll discover today?",
     "campo": "Tell me what you'd like to do today",
     "sugestoes": {
-      "jantar": "Dinner for two",
-      "surf": "Surf lesson",
-      "bar": "Bar with live music",
-      "barco": "Boat trip"
+      "jantar": "Dinner for two"
     },
-    "agora": "Right now in Itacaré: 14 places with room for today, and sunset at 5:41 pm.",
+    "agora": "Right now: {n} places with room, from the coast to the mountains.",
     "perto": "Near you",
     "verTodos": "See all",
-    "amanhecer": "For early tomorrow"
+    "amanhecer": "For early tomorrow",
+    "regiao": "São Paulo State",
+    "bomDiaSemNome": "Good morning!"
   },
   "concierge": {
     "titulo": "Your concierge",
@@ -133,45 +62,37 @@
     "digitando": "Putting your answer together",
     "escreva": "Write what you'd like",
     "enviar": "Send",
-    "boasVindas": "Hi! I know Itacaré like a local. Tell me what you'd like to do and I'll take care of the bookings.",
+    "boasVindas": "Hi! I know the São Paulo coast, mountains and countryside like a local. Tell me what you'd like to do and I'll handle the bookings.",
     "exemploPedido": "I'd like a great dinner tonight and surfing early tomorrow. There are two of us.",
     "semConexao": "I lost the connection for a moment. Try again and I'll pick up from here.",
     "plano": {
       "titulo": "Your plan in {city}",
-      "jantar": "Dinner · veranda table",
-      "aulaSurf": "Beginners' class · 2 h",
       "reservarOsDois": "Book both",
       "trocar": "Swap one of them",
       "trocarPedido": "I'd like to swap one of the two",
-      "verReservas": "See my bookings"
+      "verReservas": "See my bookings",
+      "reservar": "Book it"
     },
     "mock": {
-      "perguntaSurf": "Great plan! Just one question: is it your first time surfing?",
-      "respostaPrimeira": "First time for both of us",
-      "respostaJaSurfo": "We've surfed a little",
-      "planoIntro": "Then here's the plan, with time to rest in between:",
-      "planoPergunta": "Shall I book both?",
-      "planoConfirmado": "All set, both are booked. ✦ Your arrival QR codes are waiting in Bookings. Boraí never charges you anything.",
-      "reservando": "I've asked the place's assistant. They check the calendar and I'll let you know here as soon as it's confirmed, usually within minutes.",
-      "surf": "Escola Onda Mansa has a beginners' class tomorrow at 7 am, board included. ★ 4.8 from 198 verified visits.",
-      "reservarAula": "Book the 7 am class",
-      "verOutraEscola": "See another school",
-      "jantar": "What a lovely evening for it. Casa Ponta do Sol has a veranda table at 8 pm, facing the sea. ★ 4.9.",
-      "reservarPontaDoSol": "Book Casa Ponta do Sol",
-      "quero_outra": "Something else",
-      "bar": "Bar Maré Alta has a live acoustic set from 9 pm, right on the sand. Their cocoa drink is famous.",
-      "reservarMareAlta": "Book a table at Maré Alta",
-      "barco": "Saveiro Boa Vista leaves tomorrow at 8:30 am for four beaches, with a fish lunch on the sand.",
-      "reservarSaveiro": "Book the trip",
-      "ioga": "Ioga Areia Fina has a class tomorrow at 6 am, with the sun rising over the sea. All levels.",
-      "reservarIoga": "Book the yoga class",
-      "padrao": "I have good ideas for today. Shall we start with dinner, a class or a trip?"
-    }
+      "planoIntro": "Here's the plan, with time to rest in between:",
+      "planoConfirmado": "All set, you're booked. ✦ Your arrival QR code is already in Bookings. Boraí never charges you anything.",
+      "padrao": "I have great ideas from the coast to the mountains. Want to start with one of these?",
+      "umLugar": "I found a highly rated spot in {cidade}: {lugar}. Shall I book it?",
+      "queroOutro": "Show me {lugar}",
+      "semParceiros": "I've saved your request. The first partners are arriving and I'll let you know here as soon as there's a great match."
+    },
+    "boasVindasSemParceiros": "Hi! Boraí's first partners are arriving. Tell me what you'd like to do: I'll keep your request and let you know as soon as there's a great match."
   },
   "explorar": {
     "titulo": "Explore",
-    "sub": "{n} partners with confirmed booking in Itacaré",
-    "todos": "All"
+    "sub": "{n} partners with confirmed booking in São Paulo State",
+    "todos": "All",
+    "buscar": "Search place, town or dish",
+    "limpar": "Clear search",
+    "achados": "{n} places for you",
+    "nadaTitulo": "How about widening the search?",
+    "nadaTexto": "Another word or region brings up plenty of good places.",
+    "verTudo": "See all places"
   },
   "lugar": {
     "pedidoConcierge": "I'd like to book at {lugar}",
@@ -183,7 +104,16 @@
     "celebram": "What travellers celebrate",
     "conselhoAtendido": "Advice received and acted on",
     "abertoHoje": "Open today, {de} to {ate}",
-    "pedirConcierge": "Ask the concierge"
+    "pedirConcierge": "Ask the concierge",
+    "aPartir": "from, per person",
+    "aPartirNoite": "from, per night",
+    "cardapio": "Menu",
+    "opcoes": "Options and prices",
+    "esteMes": "visited this month",
+    "mesesAtras": "visited {n} months ago",
+    "verTodas": "See all {n} celebrations",
+    "conselhos": "{n} of {total} pieces of advice already acted on",
+    "dono": "owner's reply"
   },
   "reservas": {
     "titulo": "Bookings",
@@ -197,13 +127,7 @@
     "semCobranca": "Boraí never charges you. You pay the bill straight to the place.",
     "visitaComprovada": "Verified visit",
     "avaliar": "Rate",
-    "feitasIntro": "Each verified visit opens your rating for 7 days.",
-    "detalhe": {
-      "varanda": "Veranda",
-      "iniciantes": "Beginners' group",
-      "balcao": "Bar counter",
-      "saida": "Harbour departure"
-    }
+    "feitasIntro": "Each verified visit opens your rating for 7 days."
   },
   "avaliar": {
     "visitaComprovada": "Verified visit",
@@ -217,7 +141,7 @@
     "nota5": "Unforgettable",
     "voltarReservas": "Back to Bookings",
     "alta": {
-      "titulo": "What a great night! ✦",
+      "titulo": "So glad it went this well! ✦",
       "pergunta": "What shone the most? Tap as many as you like.",
       "etiquetas": [
         "Beautiful view",
@@ -285,7 +209,6 @@
     "conselhos": "advice",
     "seguidores": "followers",
     "mesmaConta": "same account as Tagged",
-    "bio": "I travel slowly. Sea in the morning, a good table at night.",
     "seguir": "Follow",
     "seguindo": "Following",
     "roteiro": "See itinerary",
@@ -295,5 +218,73 @@
   },
   "proximo": {
     "titulo": "How about the next one?"
+  },
+  "subtipos": {
+    "caicara": "Coastal seafood",
+    "bistro": "Bistro",
+    "caipira": "Country cooking",
+    "pizzaria": "Wood-fired pizza",
+    "cafe": "Specialty coffee",
+    "barDrinques": "Cocktail bar",
+    "cervejaria": "Craft brewery",
+    "barPraia": "Beach bar",
+    "vinhos": "Wine bar",
+    "surf": "Surf school",
+    "ioga": "Yoga",
+    "escalada": "Climbing",
+    "sup": "Stand up paddle",
+    "culinaria": "Cooking class",
+    "barco": "Boat trip",
+    "cachoeira": "Waterfall trail",
+    "trilha": "Hike to a lookout",
+    "rafting": "Rafting",
+    "spa": "Spa",
+    "massagem": "Massage",
+    "termas": "Hot springs",
+    "ceramica": "Pottery studio",
+    "museu": "Museum",
+    "centroHistorico": "Historic centre walk",
+    "pousada": "Inn",
+    "hotel": "Hotel",
+    "casa": "Whole house"
+  },
+  "regioes": {
+    "todas": "Whole state",
+    "litoral": "Coast",
+    "serra": "Mountains",
+    "interior": "Countryside"
+  },
+  "demo": {
+    "selo": "Demo"
+  },
+  "vazio": {
+    "falarConcierge": "Talk to the concierge",
+    "proximoTitulo": "The concierge has ideas for you",
+    "inicioPulso": "The first partners are arriving. Tell the concierge what you'd like to do.",
+    "lugaresTitulo": "Be the first to discover",
+    "lugaresTexto": "The first partners are joining Boraí. Meanwhile, the concierge is already taking your requests.",
+    "explorarSub": "The first partners arrive soon",
+    "lugarTitulo": "This place has moved in the app",
+    "lugarTexto": "There's plenty more to see in Explore.",
+    "celebracaoTitulo": "The first celebration could be yours",
+    "celebracaoTexto": "Book, show your QR code on arrival and tell us afterwards what shone brightest.",
+    "reservasTitulo": "Your next booking starts here",
+    "reservasTexto": "Ask the concierge or book straight from the place's page. Your arrival QR code shows up here.",
+    "feitasTexto": "Your verified visits show up here, ready to rate.",
+    "avaliarTitulo": "This review is already saved",
+    "avaliarTexto": "Visits to rate are in Bookings, under Done.",
+    "perfilTitulo": "Your first trip starts here",
+    "perfilTexto": "Every verified visit becomes a photo and a memory on your profile.",
+    "bio": "Ready to discover new places."
+  },
+  "reservar": {
+    "botao": "Book",
+    "titulo": "Book at {lugar}",
+    "dia": "Day",
+    "horario": "Time",
+    "pessoas": "People",
+    "estimativa": "About {valor} in total",
+    "estimativaNoite": "About {valor} per night",
+    "confirmar": "Confirm booking"
   }
 }

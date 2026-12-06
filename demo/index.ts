@@ -1,0 +1,7 @@
+/**
+ * 🎭 Porta da demonstração. Só o services/catalogo.ts importa daqui,
+ * e só quando MODO_DEMO está ligado.
+ */
+export { gerarDemo, SEMENTE, type DemoData } from "./gerar";
+export { CONVERSAS_PRONTAS } from "./conversas";
+export { FOTOS } from "./fotos";

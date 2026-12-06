@@ -41,7 +41,7 @@ export default function Entrada() {
     } = useForm<Form>({
         resolver: zodResolver(schema),
         mode: "onBlur",
-        defaultValues: { email: "ana.viaja@email.com", password: "" },
+        defaultValues: { email: "", password: "" },
     });
 
     const onSubmit = handleSubmit(async ({ email, password }) => {

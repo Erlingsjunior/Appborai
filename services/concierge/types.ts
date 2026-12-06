@@ -19,6 +19,7 @@ export type PlanItem = {
     time: string; // "20:00"
     /** "hoje" | "amanhã" — já no idioma do pedido */
     dayLabel: string;
+    dayKey: "hoje" | "amanha";
 };
 
 export type ConciergePlan = {

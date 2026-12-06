@@ -111,6 +111,7 @@ O mesmo conjunto da **Tagged**, para que as peças passem de um app para o outro
 | Idiomas | o mesmo serviço de tradução da Tagged, sem biblioteca (`services/i18nService.ts`) |
 | Letras | Poppins nos títulos e na marca; a letra do sistema no resto |
 | QR Code | `react-native-qrcode-svg` |
+| Demonstração | `@faker-js/faker` em português, com semente fixa (só no modo demonstração) |
 | Login (próximo passo) | Firebase Auth, a mesma conta T.I.Sunami da Tagged e do Blimey |
 
 ---
@@ -151,10 +152,47 @@ Os textos ficam em `i18n/pt-BR.json`, `i18n/en.json` e `i18n/es.json`, com **as 
 ```
 
 - As telas falam **só** com a porta. Nenhuma tela sabe quem está respondendo.
-- Hoje responde o **concierge simulado**: entende pedidos de jantar, surf, bar, barco e ioga nos três idiomas e monta o plano com os lugares de exemplo.
+- Hoje responde o **concierge simulado**: entende pedidos de comer, beber, experiências, passeios, bem-estar, cultura e hospedagem nos três idiomas e monta um plano com um ou dois lugares do catálogo (os mais bem avaliados, de preferência na mesma cidade). Sem parceiros no catálogo, ele guarda o pedido e avisa que os primeiros estão chegando.
 - A **ponte com o motor do BotAí** já está escrita. Quando o motor tiver a rota combinada, basta ligar no `.env`.
 
 📄 Como ligar e o que o motor precisa ter: **[docs/CONCIERGE-MOTOR.md](docs/CONCIERGE-MOTOR.md)**
+
+---
+
+## 🎭 Modo demonstração
+
+Para mostrar o app cheio de vida antes de existirem parceiros de verdade, o Boraí tem um **modo demonstração** com dados **inventados** do estado de São Paulo (litoral, serra e interior):
+
+- **100 viajantes** com nome, cidade, bio e avatar desenhado em cor (nunca foto de pessoa de verdade);
+- **50 lugares** de todas as atividades: comer, beber, experiências (surf, ioga, escalada…), passeios (barco, cachoeira, rafting…), bem-estar, cultura e hospedagem, com preço, horário, cardápio, nota e comentários;
+- **reservas** já feitas e por vir, com avaliações de visita comprovada (nota alta vira celebração, nota baixa vira conselho para o dono);
+- **6 conversas prontas** com o concierge, de um toque.
+
+Todos os nomes de negócio são fictícios. O gerador usa o faker em português com **semente fixa**: quem abre o app vê sempre os mesmos lugares e as mesmas pessoas. Com o modo ligado, aparece um selo discreto **"Demonstração"** na cor Sol.
+
+**Um interruptor só** liga e desliga tudo:
+
+| Onde | Como |
+|---|---|
+| `.env` | `EXPO_PUBLIC_MODO_DEMO=1` liga, `EXPO_PUBLIC_MODO_DEMO=0` desliga |
+| `config/demo.ts` | `DEMO_PADRAO`: vale quando o `.env` não diz nada (hoje: ligado) |
+
+Depois de trocar, reinicie o `npx expo start`. **Desligado**, nenhum dado inventado aparece: as telas mostram os dados reais e, enquanto ainda não há parceiros, um convite caprichado ("Seja o primeiro a descobrir", "Sua próxima reserva começa aqui"), nunca uma tela vazia.
+
+```
+demo/                      tudo que é inventado mora aqui
+├── gerar.ts                   o gerador (semente fixa)
+├── textos.ts                  cidades, tipos de lugar, cardápios, comentários (pt/en/es)
+├── conversas.ts               as conversas prontas do concierge
+└── fotos.ts                   fotos dos lugares (vazio por enquanto: aparece o desenho em cor)
+services/catalogo.ts       a única porta: as telas pedem lugares, viajantes e reservas aqui
+```
+
+As telas nunca importam `demo/` direto, só `services/catalogo.ts`. Quando os parceiros de verdade chegarem (pelo servidor), só o catálogo muda.
+
+| Demonstração ligada | | | Desligada |
+|---|---|---|---|
+| <img src="docs/telas/demo-1-inicio.jpg" width="180"> | <img src="docs/telas/demo-2-explorar.jpg" width="180"> | <img src="docs/telas/demo-3-lugar.jpg" width="180"> | <img src="docs/telas/demo-desligado-inicio.jpg" width="180"> |
 
 ---
 
@@ -223,13 +261,16 @@ components/             peças reaproveitadas
 ├── PlaceCard.tsx           cartão do lugar na lista
 └── NextIdea.tsx            "Que tal o próximo?"
 constants/              tema e idiomas
-data/sample.ts          lugares, reservas e viajante de exemplo
+config/demo.ts          o interruptor do modo demonstração
+demo/                   gerador dos dados inventados (só no modo demonstração)
 i18n/                   textos em pt-BR, en, es
 services/
 ├── concierge/              a porta, o simulado e a ponte com o motor
+├── catalogo.ts             de onde vêm lugares, viajantes e reservas
 ├── auth/taggedAuth.ts      login (rascunho)
 └── i18nService.ts          tradução
 stores/                 estado do app (sessão, conversa, reservas, idioma)
+types/borai.ts          tipos de lugar, viajante e reserva
 docs/                   notas e capturas das telas
 ```
 
@@ -245,10 +286,13 @@ docs/                   notas e capturas das telas
 | ✅ | Português, inglês e espanhol |
 | ✅ | Tema claro, mesma estrutura da Tagged |
 | ✅ | Porta do concierge isolada e ponte com o motor escrita |
+| ✅ | Modo demonstração: 50 lugares e 100 viajantes inventados, com interruptor |
+| ✅ | Explorar com busca, tipo de atividade e região; reserva direto no cartão do lugar |
 | ✅ | Nenhum segredo no repositório; modelo em `.env.example` |
 | ⏳ | Login de verdade com a conta da Tagged ([passo a passo](docs/LOGIN-TAGGED.md)) |
 | ⏳ | Ligar o concierge ao motor do BotAí ([formato combinado](docs/CONCIERGE-MOTOR.md)) |
-| ⏳ | Parceiros reais no lugar dos dados de exemplo |
+| ⏳ | Parceiros reais no catálogo (servidor) |
+| ⏳ | Fotos de verdade nos lugares da demonstração (hoje: desenho em cor) |
 | ⏳ | Lembrete do dia (avisos no celular) |
 | ⏳ | Envio de fotos para o mural do lugar e para o perfil |
 | ⏳ | Mapa na aba Explorar |
