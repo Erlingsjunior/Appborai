@@ -5,12 +5,12 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { Screen } from "@/components/Screen";
-import { Avatar, Chip, DemoBadge, FirstHere, SectionTitle } from "@/components/UI";
+import { Chip, DemoBadge, FirstHere, SectionTitle } from "@/components/UI";
 import { PlaceCard } from "@/components/PlaceCard";
 import { Wordmark } from "@/components/Brand/Wordmark";
 import { catalogo } from "@/services/catalogo";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
-import type { Category } from "@/types/borai";
+import type { Category, Region } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
 import { useConciergeStore } from "@/stores/conciergeStore";
@@ -32,6 +32,7 @@ export default function Inicio() {
     const send = useConciergeStore((s) => s.send);
     const greet = useConciergeStore((s) => s.greet);
     const [text, setText] = useState("");
+    const [regioes, setRegioes] = useState(false);
     const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
     const first = me.name.split(" ")[0];
 
@@ -53,20 +54,57 @@ export default function Inicio() {
 
     return (
         <Screen>
+            {/* Topo: tudo aqui faz algo ao toque. Marca à esquerda, conversa com o concierge à direita. */}
             <View style={styles.top}>
-                <View style={{ flex: 1, gap: 4 }}>
-                    <Wordmark size={30} />
-                    <View style={styles.city}>
-                        <Ionicons name="location" size={14} color={c.primary} />
-                        <Text style={styles.cityText}>{t("inicio.regiao")}</Text>
-                    </View>
-                    <Text style={styles.hello}>{first ? t("inicio.bomDia", { nome: first }) : t("inicio.bomDiaSemNome")}</Text>
-                    <DemoBadge />
-                </View>
-                <Avatar name={me.name} colors={me.avatar} size={42} />
+                <Wordmark size={26} />
+                <Pressable
+                    onPress={() => {
+                        greet();
+                        router.push("/concierge");
+                    }}
+                    style={({ pressed }) => [styles.chatBtn, pressed && { backgroundColor: c.primarySoft }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("inicio.abrirConcierge")}
+                    hitSlop={6}
+                >
+                    <Ionicons name="chatbubble-ellipses-outline" size={24} color={c.primary} />
+                </Pressable>
             </View>
+            <View style={styles.subTop}>
+                <Pressable
+                    onPress={() => setRegioes((v) => !v)}
+                    style={({ pressed }) => [styles.city, pressed && { backgroundColor: c.primarySoft }]}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: regioes }}
+                >
+                    <Ionicons name="location" size={14} color={c.primary} />
+                    <Text style={styles.cityText}>{t("inicio.regiao")}</Text>
+                    <Ionicons name={regioes ? "chevron-up" : "chevron-down"} size={14} color={c.primary} />
+                </Pressable>
+                <DemoBadge />
+            </View>
+            {regioes ? (
+                <View style={styles.regionRow}>
+                    {(["litoral", "serra", "interior"] as Region[]).map((r) => (
+                        <Chip
+                            key={r}
+                            label={t(`regioes.${r}`)}
+                            icon="location-outline"
+                            tone="mare"
+                            onPress={() => {
+                                setRegioes(false);
+                                router.push({ pathname: "/explorar", params: { regiao: r } });
+                            }}
+                        />
+                    ))}
+                </View>
+            ) : null}
 
-            <Text style={styles.title}>{t("inicio.pergunta")}</Text>
+            <Text style={styles.title}>
+                <Text style={styles.hello}>{(first ? t("inicio.bomDia", { nome: first }) : t("inicio.bomDiaSemNome")).replace(/[!.]?$/, ".")}</Text>
+                {"\n"}
+                {t("inicio.pergunta")}
+            </Text>
 
             <View style={styles.askBox}>
                 <Ionicons name="sparkles" size={18} color={c.primary} />
@@ -161,10 +199,13 @@ export default function Inicio() {
 }
 
 const styles = StyleSheet.create({
-    top: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
-    city: { flexDirection: "row", alignItems: "center", gap: 4 },
+    top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+    chatBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+    subTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2, marginBottom: 14 },
+    city: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 6, paddingHorizontal: 8, marginLeft: -8, borderRadius: theme.borderRadius.full },
     cityText: { color: c.primary, fontWeight: "600", fontSize: 13 },
-    hello: { fontSize: 15, color: c.text.secondary },
+    regionRow: { flexDirection: "row", gap: 8, marginTop: -6, marginBottom: 14 },
+    hello: { fontFamily: theme.font.medium, fontSize: 16, lineHeight: 26, color: c.text.secondary, letterSpacing: 0 },
     title: { fontFamily: theme.font.title, fontSize: theme.size.screenTitle, lineHeight: 34, color: c.text.primary, letterSpacing: -0.3, marginBottom: 16 },
     askBox: {
         flexDirection: "row",

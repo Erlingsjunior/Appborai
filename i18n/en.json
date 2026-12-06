@@ -55,7 +55,8 @@
     "amanhecer": "For early tomorrow",
     "regiao": "São Paulo State",
     "bomDiaSemNome": "Good morning!",
-    "ver": "See"
+    "ver": "See",
+    "abrirConcierge": "Chat with the concierge"
   },
   "concierge": {
     "titulo": "Your concierge",

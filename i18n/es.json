@@ -55,7 +55,8 @@
     "amanhecer": "Para mañana temprano",
     "regiao": "Estado de São Paulo",
     "bomDiaSemNome": "¡Buenos días!",
-    "ver": "Ver"
+    "ver": "Ver",
+    "abrirConcierge": "Hablar con el concierge"
   },
   "concierge": {
     "titulo": "Tu conserje",

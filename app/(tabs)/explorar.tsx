@@ -29,7 +29,7 @@ export default function Explorar() {
     const { t } = useI18n();
     const tx = useTx();
     const router = useRouter();
-    const params = useLocalSearchParams<{ categoria?: Category; chamada?: ChamadaKey }>();
+    const params = useLocalSearchParams<{ categoria?: Category; chamada?: ChamadaKey; regiao?: Region }>();
     const [cat, setCat] = useState<Category | "todos">(params.categoria ?? "todos");
     const [chamadaKey, setChamadaKey] = useState<ChamadaKey | undefined>(acharChamada(params.chamada)?.key);
     useEffect(() => {
@@ -43,6 +43,9 @@ export default function Explorar() {
     }, [params.chamada]);
     const [region, setRegion] = useState<Region | "todas">("todas");
     const [q, setQ] = useState("");
+    useEffect(() => {
+        if (params.regiao && REGIONS.includes(params.regiao)) setRegion(params.regiao);
+    }, [params.regiao]);
     useEffect(() => {
         if (params.categoria) setCat(params.categoria);
     }, [params.categoria]);
