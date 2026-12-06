@@ -44,7 +44,7 @@
   },
   "inicio": {
     "bomDia": "Bom dia, {nome}",
-    "pergunta": "Já decidiu o que vai conhecer hoje?",
+    "pergunta": "Já decidiu o que vai {verbo} hoje?",
     "campo": "Conte o que você quer viver hoje",
     "sugestoes": {
       "jantar": "Jantar a dois"
@@ -56,7 +56,17 @@
     "regiao": "Estado de São Paulo",
     "bomDiaSemNome": "Bom dia!",
     "ver": "Ver",
-    "abrirConcierge": "Conversar com o concierge"
+    "abrirConcierge": "Conversar com o concierge",
+    "verbos": [
+      "conhecer",
+      "viver",
+      "provar",
+      "descobrir",
+      "visitar",
+      "sentir",
+      "apreciar",
+      "reservar"
+    ]
   },
   "concierge": {
     "titulo": "Seu concierge",

@@ -44,7 +44,7 @@
   },
   "inicio": {
     "bomDia": "Good morning, {nome}",
-    "pergunta": "Decided what you'll discover today?",
+    "pergunta": "Decided what you'll {verbo} today?",
     "campo": "Tell me what you'd like to do today",
     "sugestoes": {
       "jantar": "Dinner for two"
@@ -56,7 +56,17 @@
     "regiao": "São Paulo State",
     "bomDiaSemNome": "Good morning!",
     "ver": "See",
-    "abrirConcierge": "Chat with the concierge"
+    "abrirConcierge": "Chat with the concierge",
+    "verbos": [
+      "discover",
+      "experience",
+      "taste",
+      "explore",
+      "visit",
+      "feel",
+      "enjoy",
+      "book"
+    ]
   },
   "concierge": {
     "titulo": "Your concierge",

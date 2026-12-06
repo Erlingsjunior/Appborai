@@ -16,6 +16,8 @@ import { useTx } from "@/hooks/useTx";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { useAuthStore } from "@/stores/authStore";
 import { CHAMADAS } from "@/services/chamadas";
+import { VerboQueTroca } from "@/components/VerboQueTroca";
+import { dividirPergunta } from "@/services/verbos";
 
 const c = theme.colors;
 
@@ -25,7 +27,7 @@ const SHORTCUTS: { key: Category; icon: keyof typeof Ionicons.glyphMap }[] = (["
 }));
 
 export default function Inicio() {
-    const { t } = useI18n();
+    const { t, tList } = useI18n();
     const tx = useTx();
     const router = useRouter();
     const user = useAuthStore((s) => s.user);
@@ -100,11 +102,10 @@ export default function Inicio() {
                 </View>
             ) : null}
 
-            <Text style={styles.title}>
-                <Text style={styles.hello}>{(first ? t("inicio.bomDia", { nome: first }) : t("inicio.bomDiaSemNome")).replace(/[!.]?$/, ".")}</Text>
-                {"\n"}
-                {t("inicio.pergunta")}
-            </Text>
+            <View style={styles.titleBox}>
+                <Text style={[styles.title, styles.hello]}>{(first ? t("inicio.bomDia", { nome: first }) : t("inicio.bomDiaSemNome")).replace(/[!.]?$/, ".")}</Text>
+                <VerboQueTroca {...dividirPergunta(t("inicio.pergunta"))} verbos={tList("inicio.verbos")} style={styles.title} />
+            </View>
 
             <View style={styles.askBox}>
                 <Ionicons name="sparkles" size={18} color={c.primary} />
@@ -206,7 +207,8 @@ const styles = StyleSheet.create({
     cityText: { color: c.primary, fontWeight: "600", fontSize: 13 },
     regionRow: { flexDirection: "row", gap: 8, marginTop: -6, marginBottom: 14 },
     hello: { fontFamily: theme.font.medium, fontSize: 16, lineHeight: 26, color: c.text.secondary, letterSpacing: 0 },
-    title: { fontFamily: theme.font.title, fontSize: theme.size.screenTitle, lineHeight: 34, color: c.text.primary, letterSpacing: -0.3, marginBottom: 16 },
+    title: { fontFamily: theme.font.title, fontSize: theme.size.screenTitle, lineHeight: 34, color: c.text.primary, letterSpacing: -0.3 },
+    titleBox: { marginBottom: 16 },
     askBox: {
         flexDirection: "row",
         alignItems: "center",
