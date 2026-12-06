@@ -2,7 +2,7 @@
   "expo": {
     "name": "Boraí",
     "slug": "borai",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "orientation": "portrait",
     "scheme": "borai",
     "userInterfaceStyle": "light",
@@ -25,7 +25,7 @@
         "backgroundImage": "./assets/images/adaptive-icon-fundo.png",
         "backgroundColor": "#0A6E8C"
       },
-      "versionCode": 4,
+      "versionCode": 5,
       "permissions": ["REQUEST_INSTALL_PACKAGES"]
     },
     "web": {
