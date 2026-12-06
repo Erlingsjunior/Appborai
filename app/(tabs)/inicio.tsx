@@ -7,6 +7,7 @@ import { theme } from "@/constants/Theme";
 import { Screen } from "@/components/Screen";
 import { Avatar, Chip, DemoBadge, FirstHere, SectionTitle } from "@/components/UI";
 import { PlaceCard } from "@/components/PlaceCard";
+import { Wordmark } from "@/components/Brand/Wordmark";
 import { catalogo } from "@/services/catalogo";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { Category } from "@/types/borai";
@@ -52,6 +53,7 @@ export default function Inicio() {
         <Screen>
             <View style={styles.top}>
                 <View style={{ flex: 1, gap: 4 }}>
+                    <Wordmark size={30} />
                     <View style={styles.city}>
                         <Ionicons name="location" size={14} color={c.primary} />
                         <Text style={styles.cityText}>{t("inicio.regiao")}</Text>

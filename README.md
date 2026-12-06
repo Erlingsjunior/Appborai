@@ -123,11 +123,24 @@ A tela é clara e calma; a cor só aparece onde há uma decisão. Mesma estrutur
 | Cor | Código | Onde |
 |---|---|---|
 | 🟦 Maré | `#0A6E8C` | botão principal, aba ativa, links |
-| 🟨 Sol | `#E9A23B` | só em estrelas, celebração e "visita comprovada" |
+| 🟨 Sol | `#E9A23B` | o "aí" da marca, estrelas, celebração e "visita comprovada" |
 | ⬜ Fundo | `#F6F6F3` | fundo das telas |
 | ⬛ Texto | `#16191C` | texto principal |
 
 Botões em pílula de 52 px, com o texto sempre inteiro (nunca cortado com reticências). Nenhuma tela fica vazia: sempre há um próximo passo para tocar.
+
+### 🔤 A marca
+
+"**Bor**" em Azul Maré e "**aí**" em dourado Sol (degradê `#F6BC52 → #E9A23B → #D18A16`), com o acento do í desenhado como uma **faísca**. Os arquivos oficiais ficam em `assets/marca/` (vindos da landing):
+
+| Arquivo | Para quê |
+|---|---|
+| `borai-logo.svg` | marca inteira, em fundo claro |
+| `borai-logo-negativo.svg` | marca inteira, em fundo escuro ("Bor" branco) |
+| `borai-icone.svg` | ícone: "B" branco e faísca Sol sobre Maré |
+| `borai-ai.svg` | só o "aí" com a faísca |
+
+No app, a marca aparece sempre pelo componente `components/Brand/Wordmark.tsx` (desenhada em SVG, nunca em texto solto): na Entrada, no topo do Início e no Perfil. Ícone do app, ícone adaptável do Android (fundo Maré), splash e favicon estão em `assets/images/`, gerados a partir desses SVGs.
 
 ---
 
@@ -256,10 +269,11 @@ app/                    telas (Expo Router: cada arquivo é uma tela)
 └── avaliar/[id].tsx        6 · Avaliação
 components/             peças reaproveitadas
 ├── UI/                     botão pílula, etiqueta, estrelas, abas, cartão, foto
-├── Brand/Wordmark.tsx      a marca "Boraí" escrita
+├── Brand/Wordmark.tsx      a marca "Boraí" (SVG oficial)
 ├── BoraiTabBar.tsx         barra de abas (pares + Concierge no meio)
 ├── PlaceCard.tsx           cartão do lugar na lista
 └── NextIdea.tsx            "Que tal o próximo?"
+assets/marca/           logo oficial em SVG · assets/images/ ícone, splash, favicon
 constants/              tema e idiomas
 config/demo.ts          o interruptor do modo demonstração
 demo/                   gerador dos dados inventados (só no modo demonstração)
