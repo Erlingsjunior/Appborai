@@ -129,8 +129,8 @@ export default function Inicio() {
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
                 {ready.length
-                    ? ready.map((r) => <Chip key={r.id} label={tx(r.title)} tone="mare" onPress={() => ask(tx(r.ask))} />)
-                    : [<Chip key="ex" label={t("inicio.sugestoes.jantar")} tone="mare" onPress={() => ask(t("concierge.exemploPedido"))} />]}
+                    ? ready.map((r) => <Chip key={r.id} label={tx(r.title)} tone="resposta" icon="sparkles-outline" onPress={() => ask(tx(r.ask))} />)
+                    : [<Chip key="ex" label={t("inicio.sugestoes.jantar")} tone="resposta" icon="sparkles-outline" onPress={() => ask(t("concierge.exemploPedido"))} />]}
             </ScrollView>
 
             <View style={styles.shortcuts}>

@@ -54,7 +54,7 @@ export default function Perfil() {
             <Photo colors={["#E6F2F6", "#7FB8C9", c.primary]} height={120} radius={0} />
             <View style={styles.body}>
                 <View style={styles.avatarRow}>
-                    <Avatar name={name} colors={me.avatar} size={84} ring />
+                    <Avatar name={name} colors={me.avatar} size={84} ring photo={user?.photoURL} ilustracao />
                     <LanguagePicker />
                 </View>
                 {name ? <Text style={styles.name}>{name}</Text> : null}

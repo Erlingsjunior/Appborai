@@ -184,7 +184,7 @@ export default function Concierge() {
                     {quick?.length ? (
                         <View style={styles.quick}>
                             {quick.map((q) => (
-                                <Chip key={q} label={q} tone="mare" onPress={() => submit(q)} />
+                                <Chip key={q} label={q} tone="resposta" icon="chatbubble-ellipses-outline" onPress={() => submit(q)} />
                             ))}
                         </View>
                     ) : null}

@@ -94,7 +94,7 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
         const icon =
             name === "perfil" ? (
                 <View style={[styles.ring, { borderColor: focused ? c.primary : "transparent" }]}>
-                    <Avatar name={me.name || user?.name || ""} colors={me.avatar} size={22} />
+                    <Avatar name={me.name || user?.name || ""} colors={me.avatar} size={22} photo={user?.photoURL} ilustracao />
                 </View>
             ) : (
                 options.tabBarIcon?.({ focused, color, size: 22 })

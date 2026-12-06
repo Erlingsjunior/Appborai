@@ -6,6 +6,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
     ActivityIndicator,
+    Image,
     Animated,
     Pressable,
     StyleSheet,
@@ -16,6 +17,7 @@ import {
     type ViewStyle,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Circle, Path } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { LANGUAGES, type Language } from "@/constants/languages";
@@ -70,6 +72,9 @@ export function Button({ label, onPress, variant = "cheio", icon, loading, style
 
 /* ───────────── Etiqueta / sugestão tocável ───────────── */
 
+/** Respostas prontas: família dourada (#F6BF4F → #DC8F22), texto marrom escuro (contraste ~8:1). */
+export const RESPOSTA = { bg: "#FEF3D9", pressed: "#FBE2A8", borda: "#DC8F22", fg: "#5C3A06" } as const;
+
 export function Chip({
     label,
     onPress,
@@ -80,17 +85,23 @@ export function Chip({
     label: string;
     onPress?: () => void;
     selected?: boolean;
-    tone?: "neutro" | "mare" | "sol";
+    /** "resposta": resposta pronta para tocar (dourado claro, diferente dos dois balões da conversa) */
+    tone?: "neutro" | "mare" | "sol" | "resposta";
     icon?: keyof typeof Ionicons.glyphMap;
 }) {
-    const bg = selected ? c.primary : tone === "mare" ? c.primarySoft : tone === "sol" ? c.sunSoft : c.surface;
-    const fg = selected ? c.text.light : tone === "sol" ? "#8A5A12" : tone === "mare" ? c.primaryDark : c.text.primary;
+    const resposta = tone === "resposta" && !selected;
+    const bg = selected ? c.primary : resposta ? RESPOSTA.bg : tone === "mare" ? c.primarySoft : tone === "sol" ? c.sunSoft : c.surface;
+    const fg = selected ? c.text.light : resposta ? RESPOSTA.fg : tone === "sol" ? "#8A5A12" : tone === "mare" ? c.primaryDark : c.text.primary;
     return (
         <Pressable
             onPress={onPress}
             disabled={!onPress}
             accessibilityRole={onPress ? "button" : "text"}
-            style={[s.chip, { backgroundColor: bg, borderColor: selected || tone !== "neutro" ? "transparent" : c.border }]}
+            style={({ pressed }) => [
+                s.chip,
+                { backgroundColor: resposta && pressed ? RESPOSTA.pressed : bg, borderColor: resposta ? RESPOSTA.borda : selected || tone !== "neutro" ? "transparent" : c.border },
+                resposta && s.chipResposta,
+            ]}
         >
             {icon ? <Ionicons name={icon} size={14} color={fg} /> : null}
             <Text style={[s.chipText, { color: fg }]}>{label}</Text>
@@ -228,20 +239,49 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
     return <View style={[s.card, style]}>{children}</View>;
 }
 
-/* ───────────── Avatar com inicial ───────────── */
+/* ───────────── Avatar: foto da conta, ilustração ou inicial ───────────── */
+
+/** Ilustração padrão de quem ainda não tem foto: busto desenhado sobre o degradê, com um solzinho. */
+function PessoaDesenhada({ size }: { size: number }) {
+    return (
+        <Svg width={size} height={size} viewBox="0 0 100 100">
+            <Circle cx="76" cy="24" r="9" fill="#F6BF4F" opacity={0.9} />
+            <Path d="M14 100 C16 76 32 66 50 66 C68 66 84 76 86 100 Z" fill="#FDF6EC" />
+            <Circle cx="50" cy="42" r="17" fill="#FDF6EC" />
+            <Path d="M33 40 C33 26 43 21 51 21 C61 21 68 28 67 40 C62 33 54 31 46 33 C40 34 36 37 33 40 Z" fill="#08566E" opacity={0.85} />
+        </Svg>
+    );
+}
 
 export function Avatar({
     name,
     size = 40,
     ring,
     colors = ["#7FB8C9", c.primary],
+    photo,
+    ilustracao,
 }: {
     name: string;
     size?: number;
     ring?: boolean;
-    /** duas cores do desenho (nunca foto de gente de verdade) */
+    /** duas cores do desenho */
     colors?: readonly [string, string];
+    /** foto da conta (a mesma da Tagged), só para a própria pessoa logada */
+    photo?: string | null;
+    /** sem foto: ilustração no lugar da inicial */
+    ilustracao?: boolean;
 }) {
+    const [erro, setErro] = useState(false);
+    if (photo && !erro) {
+        return (
+            <Image
+                source={{ uri: photo }}
+                onError={() => setErro(true)}
+                accessibilityIgnoresInvertColors
+                style={{ width: size, height: size, borderRadius: size / 2, borderWidth: ring ? 2 : 0, borderColor: c.surface, flexShrink: 0, backgroundColor: c.primarySoft }}
+            />
+        );
+    }
     return (
         <LinearGradient
             colors={colors}
@@ -257,7 +297,9 @@ export function Avatar({
                 overflow: "hidden",
             }}
         >
-            {name.trim() ? (
+            {ilustracao ? (
+                <PessoaDesenhada size={size} />
+            ) : name.trim() ? (
                 <Text style={{ color: "#fff", fontFamily: theme.font.title, fontSize: size * 0.4 }}>{name.trim().charAt(0)}</Text>
             ) : (
                 <Ionicons name="person" size={size * 0.5} color="#fff" />
@@ -367,6 +409,7 @@ export const s = StyleSheet.create({
         maxWidth: "100%",
     },
     chipText: { fontSize: 14, fontWeight: "500", flexShrink: 1 },
+    chipResposta: { borderWidth: 1.5, shadowColor: "#DC8F22", shadowOpacity: 0.18, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
     sunDot: {
         position: "absolute",
         right: "18%",
