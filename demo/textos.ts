@@ -521,3 +521,47 @@ export const RESPOSTAS_DONO: Txt[] = [
     T("Obrigado pelo conselho! O ponto de encontro agora tem placa e foto no app.", "Thanks for the advice! The meeting point now has a sign and a photo in the app.", "¡Gracias por el consejo! El punto de encuentro ahora tiene cartel y foto en la app."),
     T("Separamos mesas mais calmas no fundo para quem quer conversar.", "We now keep quieter tables at the back for those who want to talk.", "Ahora reservamos mesas más tranquilas al fondo para quien quiere conversar."),
 ];
+
+/* ───────────── Vida noturna (balada, bar com DJ) ─────────────
+ * Lista à parte e gerada DEPOIS dos outros lugares, com semente própria:
+ * assim os 50 lugares de antes continuam com os mesmos nomes e ids.
+ */
+export const SUBTIPOS_NOITE: SubtypeDef[] = [
+    {
+        key: "balada", category: "beber", regions: ["litoral", "interior"], count: 5,
+        prefixes: ["Balada", "Clube"],
+        photos: [], priceFrom: [40, 120], hours: ["23:00", "05:00"], slots: ["23:00", "00:30"],
+        description: [
+            T("Pista grande, DJ até o sol nascer e um terraço para respirar entre uma música e outra.", "A big dance floor, a DJ until sunrise and a terrace to catch your breath between songs.", "Pista grande, DJ hasta el amanecer y una terraza para respirar entre canción y canción."),
+            T("Noite de house e música brasileira, com som bom e fila que anda rápido.", "A night of house and Brazilian music, with good sound and a line that moves fast.", "Noche de house y música brasileña, con buen sonido y una fila que avanza rápido."),
+        ],
+        menu: [
+            { name: T("Entrada com lista", "Entry on the list", "Entrada con lista"), price: [40, 80] },
+            { name: T("Camarote para 4", "VIP area for 4", "Reservado para 4"), price: [380, 680] },
+            { name: T("Balde de cerveja", "Beer bucket", "Balde de cerveza"), price: [70, 110] },
+        ],
+        tags: [T("DJ até tarde", "DJ until late", "DJ hasta tarde"), T("Pista de dança", "Dance floor", "Pista de baile"), T("Aberto até de manhã", "Open until morning", "Abierto hasta la mañana")],
+        now: [T("Nome na lista até as 23h30", "Name on the list until 11:30 pm", "Nombre en la lista hasta las 23:30"), T("Camarote livre no sábado", "VIP area free on Saturday", "Reservado libre el sábado")],
+        detail: T("Nome na lista da porta", "Name on the door list", "Nombre en la lista de la puerta"), colors: ["#2A1F3D", "#7A3E9D", "#E9A23B"],
+    },
+    {
+        key: "barDj", category: "beber", regions: ["litoral", "interior"], count: 4,
+        prefixes: ["Bar", "Lounge"],
+        photos: [], priceFrom: [35, 90], hours: ["20:00", "03:00"], slots: ["21:00", "22:30", "23:30"],
+        description: [T("Bar com DJ, drinques bem feitos e uma pista pequena que enche depois da meia-noite.", "A bar with a DJ, well-made drinks and a small dance floor that fills up after midnight.", "Bar con DJ, tragos bien hechos y una pista pequeña que se llena después de medianoche.")],
+        menu: [
+            { name: T("Gim-tônica da casa", "House gin and tonic", "Gin tonic de la casa"), price: [34, 48] },
+            { name: T("Drinque autoral", "Signature drink", "Trago de autor"), price: [36, 52] },
+            { name: T("Petiscos para dividir", "Bites to share", "Picoteo para compartir"), price: [42, 68] },
+        ],
+        tags: [T("DJ", "DJ", "DJ"), T("Música ao vivo", "Live music", "Música en vivo"), T("Drinques autorais", "Signature drinks", "Tragos de autor")],
+        now: [T("DJ a partir das 22h, mesa livre perto da pista", "DJ from 10 pm, table free near the floor", "DJ desde las 22 h, mesa libre cerca de la pista")],
+        detail: T("Mesa perto da pista", "Table near the dance floor", "Mesa cerca de la pista"), colors: ["#2A1F3D", "#4FA3BC", "#E9A23B"],
+    },
+];
+
+/** Nomes só da noite (não mexem no sorteio dos nomes de antes). */
+export const NOMES_NOITE: string[] = [
+    "Lua Cheia de Março", "Vagalume Azul", "Coruja Acordada", "Farol da Meia-Noite", "Estrela Cadente Leste",
+    "Maré Alta Noturna", "Cigarra Elétrica", "Sereno da Madrugada", "Tambor de Areia", "Neon do Cais",
+];

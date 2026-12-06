@@ -4,6 +4,7 @@
  * isolada). Hoje responde o concierge simulado; amanhã, o motor do BotAí.
  */
 import React, { useEffect, useRef, useState } from "react";
+import { Animated, Easing } from "react-native";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -86,12 +87,32 @@ function Bubble({ m }: { m: ConciergeMessage }) {
     );
 }
 
+/** Três pontinhos pulando enquanto o concierge pensa. */
 function Typing() {
     const { t } = useI18n();
+    const dots = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
+    useEffect(() => {
+        const loops = dots.map((v, i) =>
+            Animated.loop(
+                Animated.sequence([
+                    Animated.delay(i * 160),
+                    Animated.timing(v, { toValue: 1, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+                    Animated.timing(v, { toValue: 0, duration: 320, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+                    Animated.delay((2 - i) * 160),
+                ]),
+            ),
+        );
+        loops.forEach((l) => l.start());
+        return () => loops.forEach((l) => l.stop());
+    }, [dots]);
     return (
-        <View style={[styles.bubble, styles.theirs, { flexDirection: "row", gap: 8, alignItems: "center" }]}>
-            <Ionicons name="sparkles" size={14} color={c.primary} />
-            <Text style={[styles.bubbleText, { color: c.text.secondary }]}>{t("concierge.digitando")}</Text>
+        <View style={[styles.bubble, styles.theirs, styles.typing]} accessibilityLabel={t("concierge.digitando")} accessibilityLiveRegion="polite">
+            {dots.map((v, i) => (
+                <Animated.View
+                    key={i}
+                    style={[styles.dot, { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }]}
+                />
+            ))}
         </View>
     );
 }
@@ -133,7 +154,8 @@ export default function Concierge() {
                         <Text style={styles.hSub}>{t("concierge.disponivel")}</Text>
                     </View>
                 </View>
-                <DemoBadge />
+                {/* O selo some quando quem respondeu foi o concierge de verdade (motor do BotAí). */}
+                {messages.some((m) => m.source === "motor") ? null : <DemoBadge />}
             </View>
 
             <KeyboardAvoidingView style={{ flex: 1, paddingBottom: TAB_BAR_SPACE - 16 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -173,6 +195,8 @@ export default function Concierge() {
 }
 
 const styles = StyleSheet.create({
+    typing: { flexDirection: "row", gap: 5, alignItems: "center", paddingVertical: 14 },
+    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },
     safe: { flex: 1, backgroundColor: c.background },
     header: {
         flexDirection: "row",

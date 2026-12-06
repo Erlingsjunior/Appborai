@@ -265,7 +265,9 @@
     "pousada": "Inn",
     "hotel": "Hotel",
     "casa": "Whole house",
-    "barbearia": "Barber shop"
+    "barbearia": "Barber shop",
+    "balada": "Nightclub",
+    "barDj": "DJ bar"
   },
   "regioes": {
     "todas": "Whole state",

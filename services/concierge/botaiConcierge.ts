@@ -1,5 +1,6 @@
 /**
- * 🌊 Ponte com o motor do BotAí — PREPARADA, AINDA DESLIGADA.
+ * 🌊 Ponte com o motor do BotAí. Ligada com EXPO_PUBLIC_CONCIERGE_MODO=botai (veja index.ts:
+ * se o motor não responder, o simulado responde no lugar).
  *
  * O motor do BotAí roda no PC do Erling (Node). Quando esta ponte for ligada,
  * o Boraí manda o pedido do viajante para o motor, e o motor:
@@ -21,7 +22,7 @@
 import type { ConciergeClient, ConciergeReply, ConciergeRequest } from "./types";
 
 const MOTOR_URL = process.env.EXPO_PUBLIC_BOTAI_MOTOR_URL ?? "";
-const TIMEOUT_MS = 20_000;
+const TIMEOUT_MS = 30_000;
 
 /** Quando o login existir, devolve o token da sessão (Firebase Auth). */
 export type TokenProvider = () => Promise<string | null>;

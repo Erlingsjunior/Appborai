@@ -38,6 +38,8 @@ export type ConciergeMessage = {
     plan?: ConciergePlan;
     /** Respostas prontas para tocar ("Primeira vez dos dois", "Reservar os dois"). */
     quickReplies?: string[];
+    /** Quem respondeu: o motor do BotAí (concierge de verdade) ou o simulado. */
+    source?: "motor" | "simulado";
 };
 
 export type ConciergeRequest = {

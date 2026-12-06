@@ -9,7 +9,7 @@
 import { faker } from "@faker-js/faker/locale/pt_BR";
 import type { Booking, Category, Place, Region, Review, Traveller } from "@/types/borai";
 import { FOTOS_POR_TIPO } from "./fotos";
-import { AVATAR_CORES, BIOS, CELEBRACOES, CELEBRACOES_POR_CATEGORIA, CIDADES, CONSELHOS, MEIO_TERMO, NOMES, RESPOSTAS_DONO, SUBTIPOS } from "./textos";
+import { AVATAR_CORES, BIOS, CELEBRACOES, CELEBRACOES_POR_CATEGORIA, CIDADES, CONSELHOS, MEIO_TERMO, NOMES, NOMES_NOITE, RESPOSTAS_DONO, SUBTIPOS, SUBTIPOS_NOITE } from "./textos";
 
 export const SEMENTE = 20261206;
 const N_VIAJANTES = 100;
@@ -98,7 +98,8 @@ function gerarAvaliacoes(placeId: string, category: Category, viajantes: Travell
  * mesma categoria (um bar de vinhos pega emprestado do bar de drinques).
  */
 function fotosDoTipo(sub: (typeof SUBTIPOS)[number]): string[] {
-    const own = FOTOS_POR_TIPO[sub.key] ?? [];
+    // Balada e bar com DJ ainda não têm fotos próprias: usam as de bar de drinques (noite, balcão, luz baixa).
+    const own = FOTOS_POR_TIPO[sub.key] ?? (sub.key === "balada" || sub.key === "barDj" ? FOTOS_POR_TIPO.barDrinques ?? [] : []);
     if (own.length >= 3) return own;
     const irmas = SUBTIPOS.filter((s) => s.category === sub.category && s.key !== sub.key).flatMap((s) => FOTOS_POR_TIPO[s.key] ?? []);
     return [...own, ...irmas];
@@ -112,10 +113,10 @@ function galeria(fotos: string[], turno: number): { photoKey?: string; gallery: 
     return { photoKey: gallery[0], gallery };
 }
 
-function gerarLugares(viajantes: Traveller[]): Place[] {
-    const nomes = faker.helpers.shuffle([...NOMES]);
+function gerarLugares(viajantes: Traveller[], subtipos = SUBTIPOS, nomesBase = NOMES): Place[] {
+    const nomes = faker.helpers.shuffle([...nomesBase]);
     const places: Place[] = [];
-    for (const sub of SUBTIPOS) {
+    for (const sub of subtipos) {
         for (let k = 0; k < sub.count; k++) {
             const region = faker.helpers.arrayElement(sub.regions);
             const city = faker.helpers.arrayElement(CIDADES[region]);
@@ -209,6 +210,9 @@ export function gerarDemo(): DemoData {
     const travellers = gerarViajantes();
     const places = gerarLugares(travellers);
     const bookings = gerarReservas(places);
+    // Vida noturna: depois de tudo e com semente própria, para não mudar nada do que já existia.
+    faker.seed(SEMENTE + 1);
+    places.push(...gerarLugares(travellers, SUBTIPOS_NOITE, NOMES_NOITE));
     cache = { travellers, places, bookings, ownerReplies: RESPOSTAS_DONO };
     return cache;
 }

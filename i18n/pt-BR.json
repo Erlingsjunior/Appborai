@@ -265,7 +265,9 @@
     "pousada": "Pousada",
     "hotel": "Hotel",
     "casa": "Casa inteira",
-    "barbearia": "Barbearia"
+    "barbearia": "Barbearia",
+    "balada": "Balada",
+    "barDj": "Bar com DJ"
   },
   "regioes": {
     "todas": "Todo o estado",

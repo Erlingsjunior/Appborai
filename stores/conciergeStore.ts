@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { concierge, type ConciergeMessage } from "@/services/concierge";
 import { getLanguage, t } from "@/services/i18nService";
 import { catalogo } from "@/services/catalogo";
+import { useAuthStore } from "@/stores/authStore";
 
 type ConciergeState = {
     messages: ConciergeMessage[];
@@ -50,7 +51,7 @@ export const useConciergeStore = create<ConciergeState>((set, get) => ({
         try {
             const res = await concierge.send({
                 conversationId: "conversa",
-                travellerId: catalogo.me(null).id,
+                travellerId: useAuthStore.getState().user?.uid ?? "visitante",
                 language: getLanguage(),
                 city: "Estado de São Paulo",
                 text: clean,
