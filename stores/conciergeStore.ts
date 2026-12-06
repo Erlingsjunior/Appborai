@@ -7,10 +7,12 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { concierge, type ConciergeMessage } from "@/services/concierge";
-import { getLanguage, t } from "@/services/i18nService";
+import { getLanguage, t, tList } from "@/services/i18nService";
 import { catalogo } from "@/services/catalogo";
 import { useAuthStore } from "@/stores/authStore";
 import { novaConversa, tituloDaConversa, type Conversa } from "@/services/concierge/conversas";
+import { falaDeChegada, tratamentoDaResposta, vocativo, TRATAMENTOS, type Tratamento } from "@/services/concierge/tratamento";
+import { usePrefsStore } from "@/stores/prefsStore";
 
 const CHAVE = "borai.conversas.v1";
 
@@ -26,6 +28,8 @@ type ConciergeState = {
     greet: () => void;
     /** começa uma conversa nova (a de agora vai para a lista) */
     nova: () => void;
+    /** tocou o sino: conversa nova com uma fala de chegada (ou a pergunta do tratamento, na 1ª vez) */
+    chamar: () => void;
     abrir: (id: string) => void;
     arquivar: (id: string, arquivada?: boolean) => void;
     apagar: (id: string) => void;
@@ -54,6 +58,20 @@ const boasVindas = (): ConciergeMessage => ({
     quickReplies: starters(),
 });
 
+/** Rótulos dos chips de tratamento e a forma de cada um dentro da frase, na língua do app. */
+const rotulos = () => Object.fromEntries(TRATAMENTOS.map((k) => [k, t(`sino.rotulos.${k}`)])) as Record<Exclude<Tratamento, "">, string>;
+const palavras = () => Object.fromEntries(TRATAMENTOS.filter((k) => k !== "nome").map((k) => [k, t(`sino.palavras.${k}`)]));
+const nomeDaPessoa = () => useAuthStore.getState().user?.name ?? "";
+const trat = () => vocativo(usePrefsStore.getState().tratamento, palavras(), nomeDaPessoa());
+
+/** Fala local do sino (não gasta a IA): pede o tratamento na 1ª vez, depois sorteia uma chegada. */
+const chegada = (): ConciergeMessage => {
+    const agora = Date.now();
+    if (usePrefsStore.getState().tratamento === null)
+        return { id: `sino-${agora}`, role: "concierge", text: t("sino.perguntaTratamento"), at: agora, quickReplies: Object.values(rotulos()), pedeTratamento: true };
+    return { id: `sino-${agora}`, role: "concierge", text: falaDeChegada(tList("sino.chegada"), trat()), at: agora, quickReplies: starters() };
+};
+
 /** Só guarda conversas em que a pessoa disse alguma coisa. */
 function salvar(conversas: Conversa[]) {
     const uteis = conversas.filter((c) => c.messages.some((m) => m.role === "viajante"));
@@ -74,8 +92,8 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
         salvar(lista);
     };
 
-    const comecar = () => {
-        const c = novaConversa(boasVindas(), t("conversas.semTitulo"));
+    const comecar = (primeira: ConciergeMessage = boasVindas()) => {
+        const c = novaConversa(primeira, t("conversas.semTitulo"));
         // Conversa vazia (só a boas-vindas) não vira item da lista: é trocada pela nova.
         const resto = get().conversas.filter((x) => x.messages.some((m) => m.role === "viajante"));
         set({ conversas: [c, ...resto], atual: c.id, messages: c.messages });
@@ -109,6 +127,8 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
 
         nova: () => comecar(),
 
+        chamar: () => comecar(chegada()),
+
         abrir: (id) => {
             const c = get().conversas.find((x) => x.id === id);
             if (c) set({ atual: id, messages: c.messages });
@@ -133,6 +153,15 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
             const history = get().messages;
             const mine: ConciergeMessage = { id: `v-${Date.now()}-${seq++}`, role: "viajante", text: clean, at: Date.now() };
             const conversa = get().atual;
+            // Resposta à pergunta do tratamento: guarda e responde aqui mesmo, sem a IA.
+            const ultima = history[history.length - 1];
+            const escolhido = ultima?.pedeTratamento ? tratamentoDaResposta(clean, rotulos()) : null;
+            if (escolhido) {
+                usePrefsStore.getState().setTratamento(escolhido);
+                const ok: ConciergeMessage = { id: `sino-ok-${Date.now()}`, role: "concierge", text: t("sino.combinado", { trat: trat() }), at: Date.now(), quickReplies: starters() };
+                mudar((msgs) => [...msgs, mine, ok]);
+                return;
+            }
             mudar((msgs) => [...msgs, mine], { typing: true });
             try {
                 const res = await concierge.send({
@@ -142,6 +171,8 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
                     city: "Estado de São Paulo",
                     text: clean,
                     history,
+                    treatment: usePrefsStore.getState().tratamento ?? "",
+                    travellerName: nomeDaPessoa(),
                 });
                 // Se a pessoa trocou de conversa enquanto esperava, a resposta vai para a conversa certa.
                 if (get().atual !== conversa) {

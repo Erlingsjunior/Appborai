@@ -377,5 +377,37 @@
     "semTitulo": "Conversation with the concierge",
     "abrir": "See conversations",
     "dica": "Swipe sideways or tap ⋯ to archive or delete."
+  },
+  "sino": {
+    "chegada": [
+      "You rang{trat}?",
+      "Do you need me{trat}?",
+      "At your service{trat}.",
+      "At your command{trat}. Where are we off to today?",
+      "Yes{trat}? How may I help?",
+      "Here I am{trat}. What would you like to do today?",
+      "Right away{trat}. Tell me what you have in mind.",
+      "Welcome back{trat}. A table, an outing or a place to stay?",
+      "With pleasure{trat}. Where shall we begin?",
+      "Entirely at your service{trat}. What's the plan?"
+    ],
+    "perguntaTratamento": "So glad you're here. First of all, how would you like me to address you?",
+    "rotulos": {
+      "senhor": "Sir",
+      "senhora": "Madam",
+      "milady": "Milady",
+      "milorde": "Milord",
+      "nome": "By my name"
+    },
+    "palavras": {
+      "senhor": "sir",
+      "senhora": "madam",
+      "milady": "milady",
+      "milorde": "milord"
+    },
+    "combinado": "Very well{trat}. At your service: where are we off to today?",
+    "perfilTitulo": "How the concierge addresses me",
+    "perfilDica": "You choose; the concierge never guesses.",
+    "semTratamento": "No title"
   }
 }

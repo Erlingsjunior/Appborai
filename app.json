@@ -26,7 +26,10 @@
         "backgroundColor": "#0A6E8C"
       },
       "versionCode": 5,
-      "permissions": ["REQUEST_INSTALL_PACKAGES"]
+      "permissions": [
+        "REQUEST_INSTALL_PACKAGES",
+        "VIBRATE"
+      ]
     },
     "web": {
       "bundler": "metro",

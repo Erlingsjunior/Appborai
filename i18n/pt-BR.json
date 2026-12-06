@@ -377,5 +377,37 @@
     "semTitulo": "Conversa com o concierge",
     "abrir": "Ver conversas",
     "dica": "Deslize para o lado ou toque em ⋯ para arquivar ou apagar."
+  },
+  "sino": {
+    "chegada": [
+      "Me chamou{trat}?",
+      "Precisa de mim{trat}?",
+      "A seu dispor{trat}.",
+      "Às suas ordens{trat}. Para onde vamos hoje?",
+      "Pois não{trat}? Em que posso servir?",
+      "Aqui estou{trat}. O que deseja viver hoje?",
+      "Prontamente{trat}. Conte-me o que tem em mente.",
+      "Boas-vindas de volta{trat}. Mesa, passeio ou um lugar para ficar?",
+      "Com prazer{trat}. Por onde começamos?",
+      "Inteiramente ao seu serviço{trat}. Qual é o plano?"
+    ],
+    "perguntaTratamento": "Que bom ter você aqui. Antes de tudo, como prefere que eu o(a) trate?",
+    "rotulos": {
+      "senhor": "Senhor",
+      "senhora": "Senhora",
+      "milady": "Milady",
+      "milorde": "Milorde",
+      "nome": "Pelo meu nome"
+    },
+    "palavras": {
+      "senhor": "senhor",
+      "senhora": "senhora",
+      "milady": "milady",
+      "milorde": "milorde"
+    },
+    "combinado": "Combinado{trat}. A seu dispor: para onde vamos hoje?",
+    "perfilTitulo": "Como o concierge me trata",
+    "perfilDica": "Você escolhe; o concierge nunca adivinha.",
+    "semTratamento": "Sem tratamento"
   }
 }

@@ -35,6 +35,7 @@ export default function Inicio() {
     const user = useAuthStore((s) => s.user);
     const send = useConciergeStore((s) => s.send);
     const nova = useConciergeStore((s) => s.nova);
+    const chamar = useConciergeStore((s) => s.chamar);
     const [text, setText] = useState("");
     const [regioes, setRegioes] = useState(false);
     const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
@@ -63,7 +64,7 @@ export default function Inicio() {
                 <Wordmark size={26} />
                 <Pressable
                     onPress={() => {
-                        nova();
+                        chamar();
                         router.push("/concierge");
                     }}
                     style={({ pressed }) => [styles.chatBtn, pressed && { backgroundColor: c.primarySoft }]}

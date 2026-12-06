@@ -2,7 +2,7 @@
  * BoraiTabBar — menu flutuante e translúcido, no mesmo jeito da pílula de passos
  * do appborai.com ("Pedir · Plano · Lugar · QR Code · Celebrar"):
  *
- *     ( Início  Explorar  [✦ Concierge]  Reservas  Perfil )
+ *     ( Início  Explorar  [🛎 Concierge]  Reservas  Perfil )
  *
  * - Pílula solta da borda (respeita a área segura), fundo com desfoque, sombra leve.
  * - A aba ativa ganha uma pílula Maré clarinha por dentro que DESLIZA entre as abas.
@@ -11,7 +11,7 @@
  * - O conteúdo das telas passa por baixo (Screen deixa espaço no fim).
  */
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Platform, Pressable, StyleSheet, Text, View, type LayoutRectangle } from "react-native";
+import { Animated, Platform, Pressable, StyleSheet, Text, Vibration, View, type LayoutRectangle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { BlurView } from "expo-blur";
@@ -21,6 +21,7 @@ import { theme } from "@/constants/Theme";
 import { Avatar } from "@/components/UI";
 import { useAuthStore } from "@/stores/authStore";
 import { useTabBarStore } from "@/stores/tabBarStore";
+import { useConciergeStore } from "@/stores/conciergeStore";
 import { catalogo } from "@/services/catalogo";
 
 const c = theme.colors;
@@ -39,6 +40,8 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
     const x = useRef(new Animated.Value(0)).current;
     const w = useRef(new Animated.Value(0)).current;
     const shift = useRef(new Animated.Value(0)).current;
+    const balanco = useRef(new Animated.Value(0)).current;
+    const chamar = useConciergeStore((s) => s.chamar);
     const bottom = Math.max(insets.bottom, 12);
 
     const activeName = state.routes[state.index]?.name;
@@ -75,18 +78,40 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
         };
 
         if (name === "concierge") {
+            // O sino de balcão: balança, vibra de leve e abre uma conversa nova com a fala de chegada.
+            const tocar = () => {
+                Animated.sequence([
+                    Animated.timing(balanco, { toValue: 1, duration: 60, useNativeDriver: true }),
+                    Animated.timing(balanco, { toValue: -1, duration: 90, useNativeDriver: true }),
+                    Animated.timing(balanco, { toValue: 0.5, duration: 70, useNativeDriver: true }),
+                    Animated.timing(balanco, { toValue: 0, duration: 80, useNativeDriver: true }),
+                ]).start();
+                if (Platform.OS === "android") Vibration.vibrate(18);
+                chamar();
+                navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+                navigation.navigate(route.name, route.params);
+            };
+            const rotate = balanco.interpolate({ inputRange: [-1, 1], outputRange: ["-16deg", "16deg"] });
             return (
                 <Pressable
                     key={route.key}
-                    onPress={onPress}
+                    onPress={tocar}
                     onLayout={onLayout}
                     accessibilityRole="button"
                     accessibilityState={focused ? { selected: true } : {}}
                     accessibilityLabel={label}
-                    style={({ pressed }) => [styles.pill, { backgroundColor: pressed || focused ? c.primaryDark : c.primary }]}
+                    style={styles.sinoTab}
                 >
-                    <Sino size={17} color="#fff" strokeWidth={2} />
-                    <Text style={styles.pillText}>{label}</Text>
+                    {({ pressed }) => (
+                        <>
+                            <Animated.View style={[styles.sinoBola, { backgroundColor: pressed || focused ? c.primaryDark : c.primary, transform: [{ rotate }, { scale: pressed ? 0.94 : 1 }] }]}>
+                                <Sino size={28} color="#fff" strokeWidth={1.9} />
+                            </Animated.View>
+                            <Text style={[styles.label, { color: c.primary }]} numberOfLines={1}>
+                                {label}
+                            </Text>
+                        </>
+                    )}
                 </Pressable>
             );
         }
@@ -180,5 +205,7 @@ const styles = StyleSheet.create({
         marginHorizontal: 2,
     },
     pillText: { color: "#fff", fontFamily: theme.font.title, fontSize: 13 },
+    sinoTab: { alignItems: "center", justifyContent: "center", height: "100%", paddingHorizontal: 6 },
+    sinoBola: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
     ring: { borderWidth: 1.5, borderRadius: 15, padding: 1.5 },
 });

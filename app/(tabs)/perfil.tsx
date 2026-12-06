@@ -17,6 +17,8 @@ import { useTx } from "@/hooks/useTx";
 import { useI18n } from "@/hooks/useI18n";
 import { useAuthStore } from "@/stores/authStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
+import { usePrefsStore } from "@/stores/prefsStore";
+import { TRATAMENTOS } from "@/services/concierge/tratamento";
 import { acoesDoPerfil, TAGGED_EDITAR, TAGGED_PERFIL_WEB, type AcaoPerfil } from "@/services/perfil";
 
 const c = theme.colors;
@@ -25,6 +27,8 @@ export default function Perfil() {
     const { t } = useI18n();
     const router = useRouter();
     const { user, logout } = useAuthStore();
+    const tratamento = usePrefsStore((s) => s.tratamento);
+    const setTratamento = usePrefsStore((s) => s.setTratamento);
     const bookings = useBookingsStore((s) => s.bookings);
     const done = bookings.filter((b) => b.status === "feita");
     const [tab, setTab] = useState<"fotos" | "visitas">("fotos");
@@ -81,6 +85,17 @@ export default function Perfil() {
                     {me.cities.map((city) => (
                         <Chip key={city} label={city} icon="location-outline" tone="mare" />
                     ))}
+                </View>
+
+                <View style={styles.trat}>
+                    <Text style={styles.tratTitulo}>{t("sino.perfilTitulo")}</Text>
+                    <Text style={styles.tratDica}>{t("sino.perfilDica")}</Text>
+                    <View style={styles.cities}>
+                        {TRATAMENTOS.map((k) => (
+                            <Chip key={k} label={t(`sino.rotulos.${k}`)} tone="resposta" selected={tratamento === k} onPress={() => setTratamento(k)} />
+                        ))}
+                        <Chip label={t("sino.semTratamento")} tone="resposta" selected={tratamento === ""} onPress={() => setTratamento("")} />
+                    </View>
                 </View>
 
                 <SegmentedTabs
@@ -162,5 +177,8 @@ const styles = StyleSheet.create({
     visitName: { fontWeight: "700", fontSize: 15, color: c.text.primary },
     visitWhen: { fontSize: 13, color: c.text.secondary },
     footer: { alignItems: "center", marginTop: 28, gap: 2 },
+    trat: { gap: 4, marginBottom: 16 },
+    tratTitulo: { fontFamily: theme.font.title, fontSize: 15, color: c.text.primary },
+    tratDica: { fontSize: 13, color: c.text.secondary, marginBottom: 6 },
     footerText: { fontSize: 13, color: c.text.secondary },
 });

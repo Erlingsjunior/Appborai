@@ -66,6 +66,8 @@ export type ConciergeMessage = {
     quickReplies?: string[];
     /** Quem respondeu: o motor do BotAí (concierge de verdade) ou o simulado. */
     source?: "motor" | "simulado";
+    /** fala local do sino que pede o tratamento (a resposta não vai para a IA) */
+    pedeTratamento?: boolean;
 };
 
 export type ConciergeRequest = {
@@ -78,6 +80,10 @@ export type ConciergeRequest = {
     text: string;
     /** conversa até aqui, do mais antigo ao mais novo */
     history: ConciergeMessage[];
+    /** como a pessoa escolheu ser tratada ("senhor", "milady"…); "" = sem tratamento */
+    treatment?: "senhor" | "senhora" | "milady" | "milorde" | "nome" | "";
+    /** nome de exibição da pessoa (para "Às suas ordens, Ana") */
+    travellerName?: string;
 };
 
 export type ConciergeReply = {

@@ -377,5 +377,37 @@
     "semTitulo": "Conversación con el concierge",
     "abrir": "Ver conversaciones",
     "dica": "Desliza hacia el lado o toca ⋯ para archivar o borrar."
+  },
+  "sino": {
+    "chegada": [
+      "¿Me llamó{trat}?",
+      "¿Me necesita{trat}?",
+      "A su disposición{trat}.",
+      "A sus órdenes{trat}. ¿Adónde vamos hoy?",
+      "¿Dígame{trat}? ¿En qué puedo servirle?",
+      "Aquí estoy{trat}. ¿Qué desea vivir hoy?",
+      "Enseguida{trat}. Cuénteme qué tiene en mente.",
+      "Bienvenido de nuevo{trat}. ¿Una mesa, un paseo o un lugar donde quedarse?",
+      "Con gusto{trat}. ¿Por dónde empezamos?",
+      "Enteramente a su servicio{trat}. ¿Cuál es el plan?"
+    ],
+    "perguntaTratamento": "Qué gusto tenerle aquí. Antes que nada, ¿cómo prefiere que le trate?",
+    "rotulos": {
+      "senhor": "Señor",
+      "senhora": "Señora",
+      "milady": "Milady",
+      "milorde": "Milord",
+      "nome": "Por mi nombre"
+    },
+    "palavras": {
+      "senhor": "señor",
+      "senhora": "señora",
+      "milady": "milady",
+      "milorde": "milord"
+    },
+    "combinado": "Entendido{trat}. A su disposición: ¿adónde vamos hoy?",
+    "perfilTitulo": "Cómo me trata el concierge",
+    "perfilDica": "Usted elige; el concierge nunca adivina.",
+    "semTratamento": "Sin tratamiento"
   }
 }
