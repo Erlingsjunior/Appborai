@@ -565,3 +565,9 @@ export const NOMES_NOITE: string[] = [
     "Lua Cheia de Março", "Vagalume Azul", "Coruja Acordada", "Farol da Meia-Noite", "Estrela Cadente Leste",
     "Maré Alta Noturna", "Cigarra Elétrica", "Sereno da Madrugada", "Tambor de Areia", "Neon do Cais",
 ];
+
+/** Nomes do complemento (lugares que faltavam em alguma região). Lista à parte: não mexe nos nomes de antes. */
+export const NOMES_COMPLEMENTO: string[] = [
+    "Guará Vermelho", "Mangue Manso", "Ostra Clara", "Caxeta Branca", "Boto Cinza", "Restinga Alta", "Canal do Mar Pequeno",
+    "Pitangueira Velha", "Cerejeira do Mato", "Jabuticaba Preta", "Gralha Azul", "Pinheirinho Bravo", "Bambuzal Sereno", "Lago Espelhado",
+];

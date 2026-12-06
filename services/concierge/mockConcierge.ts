@@ -10,7 +10,16 @@
 import { catalogo } from "@/services/catalogo";
 import { t } from "@/services/i18nService";
 import type { Place, Region } from "@/types/borai";
-import type { ConciergeClient, ConciergeMessage, ConciergePlan, ConciergeReply, ConciergeRequest, PlanItem } from "./types";
+import type { ConciergeClient, ConciergeMessage, ConciergeOption, ConciergePlan, ConciergeReply, ConciergeRequest, PlanItem } from "./types";
+import { agruparOpcoes, escolhas, ultimaComOpcoes } from "./opcoes";
+
+/** O texto que o botão "Escolher" manda. O mesmo texto é lido de volta para saber o que foi escolhido. */
+export const fraseEscolha = (o: Pick<ConciergeOption, "name" | "group">) => t("concierge.opcoes.escolho", { lugar: o.name, etapa: o.group });
+
+/** Viagem ou fim de semana: o concierge oferece onde ficar primeiro. */
+const VIAGEM = ["fim de semana", "final de semana", "weekend", "fin de semana", "viagem", "trip", "viaje", "feriado", "holiday", "dormir", "noites", "nights", "noches"];
+
+const ETAPA: Record<string, string> = { hospedagem: "ondeFicar", comer: "ondeComer", beber: "ondeBeber", experiencias: "oQueFazer", passeios: "passeio", bemestar: "bemEstar", cultura: "cultura" };
 
 let seq = 0;
 const nextId = () => `m-${Date.now()}-${seq++}`;
@@ -211,6 +220,23 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
         return [say(t("concierge.mock.semParceiros"))];
     }
 
+    // Tocou em "Escolher" num cartão: anoto e peço a próxima etapa; com tudo escolhido, monto o plano.
+    const iOpc = ultimaComOpcoes(req.history);
+    if (iOpc >= 0) {
+        const opts = req.history[iOpc].options!;
+        const escolhida = opts.find((o) => fraseEscolha(o) === raw.trim());
+        if (escolhida) {
+            const conversa: ConciergeMessage[] = [...req.history, { id: "agora", role: "viajante", text: raw.trim(), at: Date.now() }];
+            const feitas = escolhas(conversa, iOpc, fraseEscolha);
+            const etapas = agruparOpcoes(opts);
+            const falta = etapas.find((e) => !feitas[e.group]);
+            if (falta) return [say(t("concierge.mock.escolhaAnotada", { lugar: escolhida.name, etapa: falta.group }))];
+            const pedido = norm([...req.history.slice(0, iOpc)].reverse().find((m) => m.role === "viajante")?.text ?? "");
+            const lista = etapas.map((e) => catalogo.place(feitas[e.group])).filter((x): x is Place => !!x);
+            return [say(t("concierge.mock.planoDasEscolhas"), { plan: plan(lista, peopleIn(pedido), whenIn(pedido, req.language)) })];
+        }
+    }
+
     const when = whenIn(text, req.language);
 
     // Pediu um lugar pelo nome ("Quero reservar no Bistrô Cajá Manso"): já separo e pergunto o que falta.
@@ -227,7 +253,7 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
     }
 
     const city = places.map((p) => p.city).find((c) => text.includes(norm(c)));
-    const region = (Object.keys(REGIOES) as Region[]).find((r) => firstIndex(text, REGIOES[r]) >= 0);
+    const region = (Object.keys(REGIOES) as Region[]).find((r) => firstIndex(text, REGIOES[r]) >= 0) ?? places.find((p) => p.city === city)?.region;
     const found = wanted(text, places).slice(0, 2);
     const keys = found.map((f) => f.key);
     // Dia de cada pedido, lido no pedaço da frase onde ele aparece ("jantar hoje e surf amanhã").
@@ -245,6 +271,41 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
     if (!keys.length) {
         return [say(t("concierge.mock.padrao"), { quickReplies: catalogo.conversations().slice(0, 3).map((c) => c.ask[lang(req)]) })];
     }
+
+    // Opções: até 3 por etapa (onde ficar primeiro, quando é viagem), para a pessoa escolher.
+    const etapas = [...keys];
+    const temHosp = keys.some((k) => k === "cat:hospedagem" || places.find((p) => p.subtype === k)?.category === "hospedagem");
+    if (!temHosp && firstIndex(text, VIAGEM) >= 0) etapas.unshift("cat:hospedagem");
+    const l = lang(req);
+    const options: ConciergeOption[] = [];
+    let ref: Place | undefined;
+    for (const k of etapas.slice(0, 3)) {
+        const tres: Place[] = [];
+        for (let i = 0; i < 3; i++) {
+            const p = pick(k, places, region ?? ref?.region, city ?? ref?.city, tres.map((x) => x.id));
+            if (p) tres.push(p);
+        }
+        if (!tres.length) continue;
+        ref = ref ?? tres[0];
+        const cat = k.startsWith("cat:") ? k.slice(4) : tres[0].category;
+        const group = k.startsWith("cat:") ? t(`concierge.etapas.${ETAPA[cat] ?? "oQueFazer"}`) : t(`subtipos.${k}`);
+        for (const p of tres)
+            options.push({
+                group,
+                placeId: p.id,
+                name: p.name,
+                category: p.category,
+                city: p.city,
+                region: p.region,
+                rating: p.rating,
+                visits: p.visits,
+                priceFrom: p.priceFrom,
+                description: p.description[l],
+                reason: [p.now[l], ...p.tags.slice(0, 2).map((x) => x[l])].join(" · "),
+                inside: p.description[l],
+            });
+    }
+    if (options.length) return [say(t("concierge.mock.opcoesIntro"), { options })];
 
     const chosen: Place[] = [];
     const chosenWhens: (When | undefined)[] = [];

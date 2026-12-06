@@ -18,6 +18,9 @@ import { TAB_BAR_SPACE } from "@/stores/tabBarStore";
 import { catalogo } from "@/services/catalogo";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { ConciergeMessage, ConciergePlan } from "@/services/concierge";
+import { OpcoesConcierge } from "@/components/OpcoesConcierge";
+import { escolhas } from "@/services/concierge/opcoes";
+import { fraseEscolha } from "@/services/concierge/mockConcierge";
 
 const c = theme.colors;
 
@@ -75,13 +78,15 @@ function PlanCard({ plan }: { plan: ConciergePlan }) {
     );
 }
 
-function Bubble({ m }: { m: ConciergeMessage }) {
+function Bubble({ m, escolhidas }: { m: ConciergeMessage; escolhidas?: Record<string, string> }) {
     const mine = m.role === "viajante";
+    const send = useConciergeStore((s) => s.send);
     return (
         <View style={{ alignItems: mine ? "flex-end" : "flex-start", gap: 8 }}>
             <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
                 <Text style={[styles.bubbleText, mine && { color: "#fff" }]}>{m.text}</Text>
             </View>
+            {m.options?.length ? <OpcoesConcierge options={m.options} escolhas={escolhidas ?? {}} onEscolher={(o) => send(fraseEscolha(o))} /> : null}
             {m.plan ? <PlanCard plan={m.plan} /> : null}
         </View>
     );
@@ -119,7 +124,8 @@ function Typing() {
 
 export default function Concierge() {
     const { t, language } = useI18n();
-    const { messages, typing, send, greet } = useConciergeStore();
+    const { messages, typing, send, greet, nova } = useConciergeStore();
+    const router = useRouter();
     const [text, setText] = useState("");
     const scroll = useRef<ScrollView>(null);
 
@@ -148,21 +154,31 @@ export default function Concierge() {
                     <Ionicons name="sparkles" size={20} color="#fff" />
                 </View>
                 <View style={{ flex: 1 }}>
-                    <Text style={styles.hTitle}>{t("concierge.titulo")}</Text>
+                    <Text style={styles.hTitle} numberOfLines={1}>
+                        {t("concierge.titulo")}
+                    </Text>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                         <View style={styles.online} />
                         <Text style={styles.hSub}>{t("concierge.disponivel")}</Text>
                     </View>
                 </View>
-                {/* O selo some quando quem respondeu foi o concierge de verdade (motor do BotAí). */}
-                {messages.some((m) => m.source === "motor") ? null : <DemoBadge />}
+                <Pressable onPress={() => router.push("/conversas")} style={styles.hBtn} accessibilityRole="button" accessibilityLabel={t("conversas.titulo")} hitSlop={6}>
+                    <Ionicons name="list" size={20} color={c.primaryDark} />
+                </Pressable>
+                <Pressable onPress={nova} style={styles.hBtn} accessibilityRole="button" accessibilityLabel={t("conversas.nova")} hitSlop={6}>
+                    <Ionicons name="create-outline" size={20} color={c.primaryDark} />
+                </Pressable>
             </View>
 
             <KeyboardAvoidingView style={{ flex: 1, paddingBottom: TAB_BAR_SPACE - 16 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
                 <ScrollView ref={scroll} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-                    <Text style={styles.when}>{t("concierge.hoje", { hora: now })}</Text>
-                    {messages.map((m) => (
-                        <Bubble key={m.id} m={m} />
+                    <View style={styles.whenRow}>
+                        <Text style={styles.when}>{t("concierge.hoje", { hora: now })}</Text>
+                        {/* O selo some quando quem respondeu foi o concierge de verdade (motor do BotAí). */}
+                        {messages.some((m) => m.source === "motor") ? null : <DemoBadge />}
+                    </View>
+                    {messages.map((m, i) => (
+                        <Bubble key={m.id} m={m} escolhidas={m.options?.length ? escolhas(messages, i, fraseEscolha) : undefined} />
                     ))}
                     {typing ? <Typing /> : null}
                     {quick?.length ? (
@@ -208,12 +224,14 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: c.border,
     },
+    hBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.primarySoft, alignItems: "center", justifyContent: "center" },
     avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.primary, alignItems: "center", justifyContent: "center" },
     hTitle: { fontFamily: theme.font.title, fontSize: 17, color: c.text.primary },
     hSub: { fontSize: 13, color: c.success, fontWeight: "600" },
     online: { width: 7, height: 7, borderRadius: 4, backgroundColor: c.success },
     list: { padding: 16, gap: 12, paddingBottom: 24 },
-    when: { alignSelf: "center", fontSize: 12, color: c.text.secondary, marginBottom: 4 },
+    whenRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 4 },
+    when: { fontSize: 12, color: c.text.secondary },
     bubble: { maxWidth: "84%", paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18 },
     mine: { backgroundColor: c.primary, borderBottomRightRadius: 6 },
     theirs: { backgroundColor: c.primarySoft, borderBottomLeftRadius: 6 },

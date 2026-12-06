@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useFonts, Poppins_500Medium, Poppins_600SemiBold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
 import { theme } from "@/constants/Theme";
 import { useI18nStore } from "@/stores/i18nStore";
+import { useConciergeStore } from "@/stores/conciergeStore";
 import { UpdateModal } from "@/components/UpdateModal";
 import { checkForUpdate, type AppUpdateInfo } from "@/services/appUpdateService";
 
@@ -69,6 +70,7 @@ export default function RootLayout() {
 
     useEffect(() => {
         hydrate();
+        useConciergeStore.getState().hydrate();
     }, [hydrate]);
 
     useEffect(() => {

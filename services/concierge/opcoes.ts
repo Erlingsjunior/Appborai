@@ -1,0 +1,78 @@
+/**
+ * 🃏 Opções do concierge: até 3 por etapa ("Onde ficar", "Jantar romântico"), 9 no total.
+ * Arquivo puro (sem React Native) para os testes rodarem no Node.
+ */
+import type { ConciergeMessage, ConciergeOption } from "./types";
+
+export const MAX_POR_ETAPA = 3;
+export const MAX_OPCOES = 9;
+
+const str = (v: unknown, max = 400) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : Number(v) || 0);
+
+/** Confere as opções que chegaram: só lugares que o app conhece, no máximo 3 por etapa e 9 no total. */
+export function limparOpcoes(raw: unknown, lugarExiste: (id: string) => boolean): ConciergeOption[] {
+    if (!Array.isArray(raw)) return [];
+    const porEtapa: Record<string, number> = {};
+    const vistos = new Set<string>();
+    const out: ConciergeOption[] = [];
+    for (const o of raw) {
+        const placeId = str(o?.placeId, 120);
+        const group = str(o?.group, 80);
+        const name = str(o?.name, 120);
+        if (!placeId || !group || !name || !lugarExiste(placeId)) continue;
+        const chave = `${group}|${placeId}`;
+        if (vistos.has(chave) || (porEtapa[group] ?? 0) >= MAX_POR_ETAPA || out.length >= MAX_OPCOES) continue;
+        vistos.add(chave);
+        porEtapa[group] = (porEtapa[group] ?? 0) + 1;
+        const priceFrom = num(o.priceFrom);
+        out.push({
+            group,
+            placeId,
+            name,
+            category: str(o.category, 40),
+            city: str(o.city, 80),
+            region: str(o.region, 40),
+            rating: num(o.rating),
+            visits: num(o.visits),
+            ...(priceFrom > 0 ? { priceFrom } : {}),
+            description: str(o.description),
+            reason: str(o.reason),
+            inside: str(o.inside),
+            ...(str(o.time, 8) ? { time: str(o.time, 8) } : {}),
+        });
+    }
+    return out;
+}
+
+/** As etapas na ordem em que chegaram, cada uma com suas opções. */
+export function agruparOpcoes(options: ConciergeOption[]): { group: string; items: ConciergeOption[] }[] {
+    const grupos: { group: string; items: ConciergeOption[] }[] = [];
+    for (const o of options) {
+        const g = grupos.find((x) => x.group === o.group);
+        if (g) g.items.push(o);
+        else grupos.push({ group: o.group, items: [o] });
+    }
+    return grupos;
+}
+
+/**
+ * O que a pessoa já escolheu nas opções da mensagem `indice`: olha as mensagens dela depois
+ * dessa (o texto de "Escolher" é fixo, montado por `frase`). A última escolha de cada etapa vale.
+ */
+export function escolhas(messages: ConciergeMessage[], indice: number, frase: (o: ConciergeOption) => string): Record<string, string> {
+    const options = messages[indice]?.options ?? [];
+    const out: Record<string, string> = {};
+    for (const m of messages.slice(indice + 1)) {
+        if (m.role !== "viajante") continue;
+        const o = options.find((x) => frase(x) === m.text.trim());
+        if (o) out[o.group] = o.placeId;
+    }
+    return out;
+}
+
+/** Índice da última mensagem do concierge que trouxe opções (ou -1). */
+export function ultimaComOpcoes(messages: ConciergeMessage[]): number {
+    for (let i = messages.length - 1; i >= 0; i--) if (messages[i].options?.length) return i;
+    return -1;
+}

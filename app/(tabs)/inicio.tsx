@@ -30,7 +30,7 @@ export default function Inicio() {
     const router = useRouter();
     const user = useAuthStore((s) => s.user);
     const send = useConciergeStore((s) => s.send);
-    const greet = useConciergeStore((s) => s.greet);
+    const nova = useConciergeStore((s) => s.nova);
     const [text, setText] = useState("");
     const [regioes, setRegioes] = useState(false);
     const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
@@ -46,7 +46,7 @@ export default function Inicio() {
     const comVaga = useMemo(() => places.filter(CHAMADAS[0].filtro).length, [places]);
 
     const ask = (q: string) => {
-        greet();
+        nova();
         send(q);
         setText("");
         router.push("/concierge");
@@ -59,7 +59,7 @@ export default function Inicio() {
                 <Wordmark size={26} />
                 <Pressable
                     onPress={() => {
-                        greet();
+                        nova();
                         router.push("/concierge");
                     }}
                     style={({ pressed }) => [styles.chatBtn, pressed && { backgroundColor: c.primarySoft }]}

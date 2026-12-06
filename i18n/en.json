@@ -85,9 +85,32 @@
       "semParceiros": "I've saved your request. The first partners are arriving and I'll let you know here as soon as there's a great match.",
       "lugarEscolhido": "Great choice! I've set aside {lugar} for {dia} at {hora}, for {pessoas}. Want another day, time or group size? Just tell me.",
       "ajustado": "Done! I've changed it to {dia} at {hora}, for {pessoas}.",
-      "somosQuatro": "We're 4"
+      "somosQuatro": "We're 4",
+      "opcoesIntro": "I picked up to 3 options for each part of your request. Tap Choose on the one that suits you best.",
+      "escolhaAnotada": "Noted: {lugar}. Now choose {etapa}.",
+      "planoDasEscolhas": "Done, here is the plan with your choices. Check the times and book."
     },
-    "boasVindasSemParceiros": "Hi! Boraí's first partners are arriving. Tell me what you'd like to do: I'll keep your request and let you know as soon as there's a great match."
+    "boasVindasSemParceiros": "Hi! Boraí's first partners are arriving. Tell me what you'd like to do: I'll keep your request and let you know as soon as there's a great match.",
+    "opcoes": {
+      "escolho": "I choose {lugar} for {etapa}",
+      "escolher": "Choose",
+      "escolhido": "Chosen",
+      "aPartirDe": "from R$ {v}",
+      "porNoite": "/night",
+      "porPessoa": "/person",
+      "comoEDentro": "What it's like inside",
+      "porQue": "Why it fits",
+      "visitas": "{n} visits"
+    },
+    "etapas": {
+      "ondeFicar": "Where to stay",
+      "ondeComer": "Where to eat",
+      "ondeBeber": "Where to drink",
+      "oQueFazer": "What to do",
+      "passeio": "Tour",
+      "bemEstar": "Wellness",
+      "cultura": "Culture"
+    }
   },
   "explorar": {
     "titulo": "Explore",
@@ -328,5 +351,19 @@
     "culturaAberta": "Culture: studios and museums open",
     "passeioCedo": "Tours leaving early tomorrow",
     "bemEstarLivre": "Wellness with free slots"
+  },
+  "conversas": {
+    "titulo": "Conversations",
+    "nova": "New conversation",
+    "arquivadas": "Archived",
+    "arquivar": "Archive",
+    "desarquivar": "Back to the list",
+    "apagar": "Delete",
+    "apagarPergunta": "Delete this conversation? This can't be undone.",
+    "cancelar": "Cancel",
+    "vazia": "Your conversations with the concierge live here. Start a new one and say what you want to do.",
+    "semTitulo": "Conversation with the concierge",
+    "abrir": "See conversations",
+    "dica": "Swipe sideways or tap ⋯ to archive or delete."
   }
 }

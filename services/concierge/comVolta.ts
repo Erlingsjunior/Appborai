@@ -4,6 +4,7 @@
  * quem responde é o concierge simulado, sem mensagem de erro na tela.
  * Arquivo puro (sem React Native) para os testes rodarem no Node.
  */
+import { limparOpcoes } from "./opcoes";
 import type { ConciergeClient, ConciergeMessage, ConciergeReply, ConciergeRequest } from "./types";
 
 /**
@@ -19,6 +20,7 @@ export function limparRespostaDoMotor(reply: unknown, lugarExiste: (id: string) 
         const text = typeof m?.text === "string" ? m.text.trim() : "";
         if (!text) return;
         const items = Array.isArray(m.plan?.items) ? m.plan!.items.filter((it) => it && lugarExiste(String(it.placeId))) : [];
+        const options = limparOpcoes(m.options, lugarExiste);
         const quickReplies = Array.isArray(m.quickReplies) ? m.quickReplies.filter((q) => typeof q === "string" && q.trim()).slice(0, 3) : [];
         messages.push({
             id: typeof m.id === "string" && m.id ? m.id : `motor-${agora}-${i}`,
@@ -26,7 +28,9 @@ export function limparRespostaDoMotor(reply: unknown, lugarExiste: (id: string) 
             text,
             at: typeof m.at === "number" ? m.at : agora,
             source: "motor",
-            ...(m.plan && items.length ? { plan: { ...m.plan, people: Math.max(1, Number(m.plan.people) || 2), items } } : {}),
+            ...(options.length ? { options } : {}),
+            // Enquanto há opções para escolher, o plano ainda não vem.
+            ...(!options.length && m.plan && items.length ? { plan: { ...m.plan, people: Math.max(1, Number(m.plan.people) || 2), items } } : {}),
             ...(quickReplies.length ? { quickReplies } : {}),
         });
     });

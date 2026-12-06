@@ -9,7 +9,22 @@
 import { faker } from "@faker-js/faker/locale/pt_BR";
 import type { Booking, Category, Place, Region, Review, Traveller } from "@/types/borai";
 import { FOTOS_POR_TIPO } from "./fotos";
-import { AVATAR_CORES, BIOS, CELEBRACOES, CELEBRACOES_POR_CATEGORIA, CIDADES, CONSELHOS, MEIO_TERMO, NOMES, NOMES_NOITE, RESPOSTAS_DONO, SUBTIPOS, SUBTIPOS_NOITE } from "./textos";
+import {
+    AVATAR_CORES,
+    BIOS,
+    CELEBRACOES,
+    CELEBRACOES_POR_CATEGORIA,
+    CIDADES,
+    CONSELHOS,
+    MEIO_TERMO,
+    NOMES,
+    NOMES_COMPLEMENTO,
+    NOMES_NOITE,
+    RESPOSTAS_DONO,
+    SUBTIPOS,
+    SUBTIPOS_NOITE,
+    type SubtypeDef,
+} from "./textos";
 
 export const SEMENTE = 20261206;
 const N_VIAJANTES = 100;
@@ -24,11 +39,27 @@ const slug = (s: string) =>
 
 /** De onde os viajantes inventados vêm (cidades grandes de verdade; as pessoas é que são inventadas). */
 const CIDADES_DE_ORIGEM = [
-    "São Paulo", "Campinas", "Santos", "Ribeirão Preto", "Sorocaba", "São José dos Campos", "Rio de Janeiro", "Belo Horizonte",
-    "Curitiba", "Porto Alegre", "Brasília", "Salvador", "Recife", "Florianópolis", "Lisboa", "Buenos Aires", "Montevidéu", "Santiago",
+    "São Paulo",
+    "Campinas",
+    "Santos",
+    "Ribeirão Preto",
+    "Sorocaba",
+    "São José dos Campos",
+    "Rio de Janeiro",
+    "Belo Horizonte",
+    "Curitiba",
+    "Porto Alegre",
+    "Brasília",
+    "Salvador",
+    "Recife",
+    "Florianópolis",
+    "Lisboa",
+    "Buenos Aires",
+    "Montevidéu",
+    "Santiago",
 ];
 
-const round5 =(n: number) => Math.round(n / 5) * 5;
+const round5 = (n: number) => Math.round(n / 5) * 5;
 
 function gerarViajantes(): Traveller[] {
     const usados = new Set<string>();
@@ -99,7 +130,7 @@ function gerarAvaliacoes(placeId: string, category: Category, viajantes: Travell
  */
 function fotosDoTipo(sub: (typeof SUBTIPOS)[number]): string[] {
     // Balada e bar com DJ ainda não têm fotos próprias: usam as de bar de drinques (noite, balcão, luz baixa).
-    const own = FOTOS_POR_TIPO[sub.key] ?? (sub.key === "balada" || sub.key === "barDj" ? FOTOS_POR_TIPO.barDrinques ?? [] : []);
+    const own = FOTOS_POR_TIPO[sub.key] ?? (sub.key === "balada" || sub.key === "barDj" ? (FOTOS_POR_TIPO.barDrinques ?? []) : []);
     if (own.length >= 3) return own;
     const irmas = SUBTIPOS.filter((s) => s.category === sub.category && s.key !== sub.key).flatMap((s) => FOTOS_POR_TIPO[s.key] ?? []);
     return [...own, ...irmas];
@@ -120,40 +151,85 @@ function gerarLugares(viajantes: Traveller[], subtipos = SUBTIPOS, nomesBase = N
         for (let k = 0; k < sub.count; k++) {
             const region = faker.helpers.arrayElement(sub.regions);
             const city = faker.helpers.arrayElement(CIDADES[region]);
-            const name = `${sub.prefixes[k % sub.prefixes.length]} ${nomes.pop()}`;
-            const id = slug(name);
-            const reviews = gerarAvaliacoes(id, sub.category, viajantes);
-            const mean = reviews.reduce((s, r) => s + r.stars, 0) / reviews.length;
-            const priceFrom = round5(faker.number.int({ min: sub.priceFrom[0], max: sub.priceFrom[1] }));
-            places.push({
-                id,
-                name,
-                category: sub.category,
-                subtype: sub.key,
-                city,
-                region,
-                // A média mostrada considera também visitas antigas sem texto: fica perto da média dos comentários.
-                rating: Math.min(5, Math.round((mean * 0.4 + faker.number.float({ min: 4.45, max: 4.95 }) * 0.6) * 10) / 10),
-                visits: faker.number.int({ min: 38, max: 480 }),
-                distanceKm: faker.number.float({ min: 0.3, max: 9, fractionDigits: 1 }),
-                price: priceFrom < 60 ? 1 : priceFrom < 150 ? 2 : priceFrom < 400 ? 3 : 4,
-                priceFrom,
-                opens: sub.hours[0],
-                closes: sub.hours[1],
-                description: faker.helpers.arrayElement(sub.description),
-                now: faker.helpers.arrayElement(sub.now),
-                menu: sub.menu.map((m) => ({ name: m.name, price: round5(faker.number.int({ min: m.price[0], max: m.price[1] })) - 0.1 })),
-                tags: sub.tags,
-                // A capa gira entre as fotos do tipo (vizinhos na lista não repetem capa); a galeria traz até 5.
-                ...galeria(fotosDoTipo(sub), k),
-                colors: sub.colors,
-                reviews,
-                slots: sub.slots,
-                bookingDetail: sub.detail,
-            });
+            places.push(criarLugar(sub, k, region, city, `${sub.prefixes[k % sub.prefixes.length]} ${nomes.pop()}`, viajantes));
         }
     }
     return places;
+}
+
+/** Um lugar. A ordem dos sorteios aqui é a mesma de sempre: mudar a ordem muda todos os lugares. */
+function criarLugar(sub: SubtypeDef, k: number, region: Region, city: string, name: string, viajantes: Traveller[]): Place {
+    const id = slug(name);
+    const reviews = gerarAvaliacoes(id, sub.category, viajantes);
+    const mean = reviews.reduce((s, r) => s + r.stars, 0) / reviews.length;
+    const priceFrom = round5(faker.number.int({ min: sub.priceFrom[0], max: sub.priceFrom[1] }));
+    return {
+        id,
+        name,
+        category: sub.category,
+        subtype: sub.key,
+        city,
+        region,
+        // A média mostrada considera também visitas antigas sem texto: fica perto da média dos comentários.
+        rating: Math.min(5, Math.round((mean * 0.4 + faker.number.float({ min: 4.45, max: 4.95 }) * 0.6) * 10) / 10),
+        visits: faker.number.int({ min: 38, max: 480 }),
+        distanceKm: faker.number.float({ min: 0.3, max: 9, fractionDigits: 1 }),
+        price: priceFrom < 60 ? 1 : priceFrom < 150 ? 2 : priceFrom < 400 ? 3 : 4,
+        priceFrom,
+        opens: sub.hours[0],
+        closes: sub.hours[1],
+        description: faker.helpers.arrayElement(sub.description),
+        now: faker.helpers.arrayElement(sub.now),
+        menu: sub.menu.map((m) => ({
+            name: m.name,
+            price: round5(faker.number.int({ min: m.price[0], max: m.price[1] })) - 0.1,
+        })),
+        tags: sub.tags,
+        // A capa gira entre as fotos do tipo (vizinhos na lista não repetem capa); a galeria traz até 5.
+        ...galeria(fotosDoTipo(sub), k),
+        colors: sub.colors,
+        reviews,
+        slots: sub.slots,
+        bookingDetail: sub.detail,
+    };
+}
+
+/** Cidades do litoral sul (onde o motor procura quando pedem "litoral sul"). */
+const LITORAL_SUL = ["Iguape", "Cananéia"];
+/** Categorias que toda região precisa ter pelo menos 3 (para o concierge sempre oferecer 3 opções). */
+const BASICAS: Category[] = ["hospedagem", "comer", "beber", "passeios"];
+const MINIMO = 3;
+
+/**
+ * Completa o catálogo: pelo menos 3 lugares de cada categoria básica em cada região,
+ * e 3 hospedagens no litoral sul. Roda depois de tudo, com semente própria: nada do que
+ * já existia muda de nome nem de id.
+ */
+function gerarComplemento(existentes: Place[], viajantes: Traveller[]): Place[] {
+    const nomes = faker.helpers.shuffle([...NOMES_COMPLEMENTO]);
+    const novos: Place[] = [];
+    const todos = () => [...existentes, ...novos];
+    const pedidos: { category: Category; region: Region; cidades?: string[] }[] = [];
+    for (const category of BASICAS)
+        for (const region of ["litoral", "serra", "interior"] as Region[]) {
+            const faltam = MINIMO - todos().filter((p) => p.category === category && p.region === region).length;
+            for (let i = 0; i < faltam; i++) pedidos.push({ category, region });
+        }
+    const sulHosp = todos().filter((p) => p.category === "hospedagem" && LITORAL_SUL.includes(p.city)).length;
+    for (let i = sulHosp; i < MINIMO; i++)
+        pedidos.push({
+            category: "hospedagem",
+            region: "litoral",
+            cidades: LITORAL_SUL,
+        });
+    pedidos.forEach((ped, i) => {
+        const opcoes = SUBTIPOS.filter((s) => s.category === ped.category && s.regions.includes(ped.region));
+        const sub = opcoes.length ? opcoes[i % opcoes.length] : SUBTIPOS.find((s) => s.category === ped.category)!;
+        const city = faker.helpers.arrayElement(ped.cidades ?? CIDADES[ped.region]);
+        const k = sub.count + i;
+        novos.push(criarLugar(sub, k, ped.region, city, `${sub.prefixes[k % sub.prefixes.length]} ${nomes.pop()}`, viajantes));
+    });
+    return novos;
 }
 
 const codigo = () => `BRA-${faker.string.alphanumeric({ length: 4, casing: "upper", exclude: ["0", "O", "1", "I"] })}`;
@@ -213,6 +289,8 @@ export function gerarDemo(): DemoData {
     // Vida noturna: depois de tudo e com semente própria, para não mudar nada do que já existia.
     faker.seed(SEMENTE + 1);
     places.push(...gerarLugares(travellers, SUBTIPOS_NOITE, NOMES_NOITE));
+    faker.seed(SEMENTE + 2);
+    places.push(...gerarComplemento(places, travellers));
     cache = { travellers, places, bookings, ownerReplies: RESPOSTAS_DONO };
     return cache;
 }

@@ -1,14 +1,35 @@
+/**
+ * 🛎️ Conversas com o concierge.
+ * Cada vez que a pessoa pede algo pelo campo do Início ou pelo balão do topo, começa uma
+ * conversa nova. As antigas ficam na lista (dá para arquivar ou apagar) e ficam salvas no aparelho.
+ * A memória da pessoa (gostos, favoritos) não mora aqui: ela continua guardada à parte.
+ */
 import { create } from "zustand";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { concierge, type ConciergeMessage } from "@/services/concierge";
 import { getLanguage, t } from "@/services/i18nService";
 import { catalogo } from "@/services/catalogo";
 import { useAuthStore } from "@/stores/authStore";
+import { novaConversa, tituloDaConversa, type Conversa } from "@/services/concierge/conversas";
+
+const CHAVE = "borai.conversas.v1";
 
 type ConciergeState = {
+    conversas: Conversa[];
+    atual: string | null;
+    /** mensagens da conversa aberta */
     messages: ConciergeMessage[];
     typing: boolean;
+    carregado: boolean;
     send: (text: string) => Promise<void>;
+    /** abre a conversa atual (ou começa uma) com a boas-vindas */
     greet: () => void;
+    /** começa uma conversa nova (a de agora vai para a lista) */
+    nova: () => void;
+    abrir: (id: string) => void;
+    arquivar: (id: string, arquivada?: boolean) => void;
+    apagar: (id: string) => void;
+    hydrate: () => Promise<void>;
 };
 
 let seq = 0;
@@ -25,44 +46,114 @@ function starters(): string[] {
     return [t("concierge.exemploPedido")];
 }
 
-export const useConciergeStore = create<ConciergeState>((set, get) => ({
-    messages: [],
-    typing: false,
-    greet: () => {
-        if (get().messages.length) return;
-        set({
-            messages: [
-                {
-                    id: "boas-vindas",
-                    role: "concierge",
-                    text: t(catalogo.places().length ? "concierge.boasVindas" : "concierge.boasVindasSemParceiros"),
-                    at: Date.now(),
-                    quickReplies: starters(),
-                },
-            ],
+const boasVindas = (): ConciergeMessage => ({
+    id: `boas-vindas-${Date.now()}`,
+    role: "concierge",
+    text: t(catalogo.places().length ? "concierge.boasVindas" : "concierge.boasVindasSemParceiros"),
+    at: Date.now(),
+    quickReplies: starters(),
+});
+
+/** Só guarda conversas em que a pessoa disse alguma coisa. */
+function salvar(conversas: Conversa[]) {
+    const uteis = conversas.filter((c) => c.messages.some((m) => m.role === "viajante"));
+    AsyncStorage.setItem(CHAVE, JSON.stringify(uteis)).catch(() => {});
+}
+
+export const useConciergeStore = create<ConciergeState>((set, get) => {
+    /** troca as mensagens da conversa aberta e atualiza título e data */
+    const mudar = (fn: (msgs: ConciergeMessage[]) => ConciergeMessage[], extra: Partial<ConciergeState> = {}) => {
+        const { conversas, atual } = get();
+        const lista = conversas.map((c) => {
+            if (c.id !== atual) return c;
+            const messages = fn(c.messages);
+            return { ...c, messages, updatedAt: Date.now(), title: tituloDaConversa(messages, t("conversas.semTitulo")) };
         });
-    },
-    send: async (text) => {
-        const clean = text.trim();
-        if (!clean) return;
-        const mine: ConciergeMessage = { id: `v-${Date.now()}-${seq++}`, role: "viajante", text: clean, at: Date.now() };
-        const history = get().messages;
-        set({ messages: [...history, mine], typing: true });
-        try {
-            const res = await concierge.send({
-                conversationId: "conversa",
-                travellerId: useAuthStore.getState().user?.uid ?? "visitante",
-                language: getLanguage(),
-                city: "Estado de São Paulo",
-                text: clean,
-                history,
-            });
-            set((s) => ({ messages: [...s.messages, ...res.messages], typing: false }));
-        } catch {
-            set((s) => ({
-                typing: false,
-                messages: [...s.messages, { id: `e-${Date.now()}`, role: "concierge", text: t("concierge.semConexao"), at: Date.now() }],
-            }));
-        }
-    },
-}));
+        const aberta = lista.find((c) => c.id === atual);
+        set({ conversas: lista, messages: aberta?.messages ?? [], ...extra });
+        salvar(lista);
+    };
+
+    const comecar = () => {
+        const c = novaConversa(boasVindas(), t("conversas.semTitulo"));
+        // Conversa vazia (só a boas-vindas) não vira item da lista: é trocada pela nova.
+        const resto = get().conversas.filter((x) => x.messages.some((m) => m.role === "viajante"));
+        set({ conversas: [c, ...resto], atual: c.id, messages: c.messages });
+    };
+
+    return {
+        conversas: [],
+        atual: null,
+        messages: [],
+        typing: false,
+        carregado: false,
+
+        hydrate: async () => {
+            if (get().carregado) return;
+            try {
+                const raw = await AsyncStorage.getItem(CHAVE);
+                const salvas = raw ? (JSON.parse(raw) as Conversa[]) : [];
+                if (Array.isArray(salvas)) set({ conversas: [...get().conversas, ...salvas.filter((s) => !get().conversas.some((c) => c.id === s.id))] });
+            } catch {
+                // sem memória do aparelho: segue com a lista vazia
+            }
+            set({ carregado: true });
+        },
+
+        greet: () => {
+            const { atual, conversas } = get();
+            const aberta = conversas.find((c) => c.id === atual && !c.archived);
+            if (aberta) set({ messages: aberta.messages });
+            else comecar();
+        },
+
+        nova: () => comecar(),
+
+        abrir: (id) => {
+            const c = get().conversas.find((x) => x.id === id);
+            if (c) set({ atual: id, messages: c.messages });
+        },
+
+        arquivar: (id, arquivada = true) => {
+            const lista = get().conversas.map((c) => (c.id === id ? { ...c, archived: arquivada } : c));
+            set({ conversas: lista, ...(get().atual === id && arquivada ? { atual: null, messages: [] } : {}) });
+            salvar(lista);
+        },
+
+        apagar: (id) => {
+            const lista = get().conversas.filter((c) => c.id !== id);
+            set({ conversas: lista, ...(get().atual === id ? { atual: null, messages: [] } : {}) });
+            salvar(lista);
+        },
+
+        send: async (text) => {
+            const clean = text.trim();
+            if (!clean) return;
+            if (!get().atual) comecar();
+            const history = get().messages;
+            const mine: ConciergeMessage = { id: `v-${Date.now()}-${seq++}`, role: "viajante", text: clean, at: Date.now() };
+            const conversa = get().atual;
+            mudar((msgs) => [...msgs, mine], { typing: true });
+            try {
+                const res = await concierge.send({
+                    conversationId: conversa ?? "conversa",
+                    travellerId: useAuthStore.getState().user?.uid ?? "visitante",
+                    language: getLanguage(),
+                    city: "Estado de São Paulo",
+                    text: clean,
+                    history,
+                });
+                // Se a pessoa trocou de conversa enquanto esperava, a resposta vai para a conversa certa.
+                if (get().atual !== conversa) {
+                    const lista = get().conversas.map((c) => (c.id === conversa ? { ...c, messages: [...c.messages, ...res.messages], updatedAt: Date.now() } : c));
+                    set({ conversas: lista, typing: false });
+                    salvar(lista);
+                    return;
+                }
+                mudar((msgs) => [...msgs, ...res.messages], { typing: false });
+            } catch {
+                mudar((msgs) => [...msgs, { id: `e-${Date.now()}`, role: "concierge", text: t("concierge.semConexao"), at: Date.now() }], { typing: false });
+            }
+        },
+    };
+});

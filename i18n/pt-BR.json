@@ -85,9 +85,32 @@
       "semParceiros": "Guardei seu pedido. Os primeiros parceiros estão chegando e eu te aviso aqui assim que tiver o lugar certo.",
       "lugarEscolhido": "Ótima escolha! Separei {lugar} para {dia}, às {hora}, para {pessoas}. Quer outro dia, horário ou número de pessoas? É só me dizer.",
       "ajustado": "Feito! Ajustei para {dia}, às {hora}, para {pessoas}.",
-      "somosQuatro": "Somos 4"
+      "somosQuatro": "Somos 4",
+      "opcoesIntro": "Separei até 3 opções para cada parte do seu pedido. Toque em Escolher na que mais combina com vocês.",
+      "escolhaAnotada": "Anotado: {lugar}. Agora escolha {etapa}.",
+      "planoDasEscolhas": "Pronto, montei o plano com o que você escolheu. Confira os horários e é só reservar."
     },
-    "boasVindasSemParceiros": "Oi! Os primeiros parceiros do Boraí estão chegando. Me conte o que você quer viver: eu guardo o pedido e aviso assim que tiver lugar certo para você."
+    "boasVindasSemParceiros": "Oi! Os primeiros parceiros do Boraí estão chegando. Me conte o que você quer viver: eu guardo o pedido e aviso assim que tiver lugar certo para você.",
+    "opcoes": {
+      "escolho": "Escolho o {lugar} para {etapa}",
+      "escolher": "Escolher",
+      "escolhido": "Escolhido",
+      "aPartirDe": "a partir de R$ {v}",
+      "porNoite": "/noite",
+      "porPessoa": "/pessoa",
+      "comoEDentro": "Como é lá dentro",
+      "porQue": "Por que combina",
+      "visitas": "{n} visitas"
+    },
+    "etapas": {
+      "ondeFicar": "Onde ficar",
+      "ondeComer": "Onde comer",
+      "ondeBeber": "Onde beber",
+      "oQueFazer": "O que fazer",
+      "passeio": "Passeio",
+      "bemEstar": "Bem-estar",
+      "cultura": "Cultura"
+    }
   },
   "explorar": {
     "titulo": "Explorar",
@@ -328,5 +351,19 @@
     "culturaAberta": "Cultura: ateliês e museus abertos",
     "passeioCedo": "Passeios com saída amanhã cedo",
     "bemEstarLivre": "Bem-estar com horário livre"
+  },
+  "conversas": {
+    "titulo": "Conversas",
+    "nova": "Nova conversa",
+    "arquivadas": "Arquivadas",
+    "arquivar": "Arquivar",
+    "desarquivar": "Voltar para a lista",
+    "apagar": "Apagar",
+    "apagarPergunta": "Apagar esta conversa? Não dá para desfazer.",
+    "cancelar": "Cancelar",
+    "vazia": "Suas conversas com o concierge ficam aqui. Comece uma nova e conte o que quer viver.",
+    "semTitulo": "Conversa com o concierge",
+    "abrir": "Ver conversas",
+    "dica": "Deslize para o lado ou toque em ⋯ para arquivar ou apagar."
   }
 }
