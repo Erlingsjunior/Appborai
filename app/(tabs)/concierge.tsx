@@ -33,7 +33,7 @@ function PlanCard({ plan }: { plan: ConciergePlan }) {
                 <Text style={styles.planTitle}>{plan.title}</Text>
                 <View style={styles.people}>
                     <Ionicons name="people" size={13} color={c.primaryDark} />
-                    <Text style={styles.peopleText}>{t("comum.pessoas", { n: plan.people })}</Text>
+                    <Text style={styles.peopleText}>{(plan.people === 1 ? t("comum.pessoa") : t("comum.pessoas", { n: plan.people }))}</Text>
                 </View>
             </View>
             {plan.items.map((it) => {

@@ -36,7 +36,7 @@ function TicketCard({ b }: { b: Booking }) {
                 <View style={{ flex: 1 }}>
                     <Text style={styles.place}>{place.name}</Text>
                     <Text style={styles.when}>
-                        {dayText(b, t)} · {b.time} · {t("comum.pessoas", { n: b.people })}
+                        {dayText(b, t)} · {b.time} · {(b.people === 1 ? t("comum.pessoa") : t("comum.pessoas", { n: b.people }))}
                     </Text>
                 </View>
                 <View style={styles.okPill}>

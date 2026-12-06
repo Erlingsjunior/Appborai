@@ -15,7 +15,8 @@
     "visitas": "{n} visits",
     "pessoas": "{n} people",
     "idioma": "Language",
-    "voltar": "Back"
+    "voltar": "Back",
+    "pessoa": "1 person"
   },
   "categorias": {
     "comer": "Eat",
@@ -80,8 +81,8 @@
       "umLugar": "I found a highly rated spot in {cidade}: {lugar}. Shall I book it?",
       "queroOutro": "Show me {lugar}",
       "semParceiros": "I've saved your request. The first partners are arriving and I'll let you know here as soon as there's a great match.",
-      "lugarEscolhido": "Great choice! I've set aside {lugar} for {dia} at {hora}, for {n} people. Want another day, time or group size? Just tell me.",
-      "ajustado": "Done! I've changed it to {dia} at {hora}, for {n} people.",
+      "lugarEscolhido": "Great choice! I've set aside {lugar} for {dia} at {hora}, for {pessoas}. Want another day, time or group size? Just tell me.",
+      "ajustado": "Done! I've changed it to {dia} at {hora}, for {pessoas}.",
       "somosQuatro": "We're 4"
     },
     "boasVindasSemParceiros": "Hi! Boraí's first partners are arriving. Tell me what you'd like to do: I'll keep your request and let you know as soon as there's a great match."

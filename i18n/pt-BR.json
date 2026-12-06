@@ -15,7 +15,8 @@
     "visitas": "{n} visitas",
     "pessoas": "{n} pessoas",
     "idioma": "Idioma",
-    "voltar": "Voltar"
+    "voltar": "Voltar",
+    "pessoa": "1 pessoa"
   },
   "categorias": {
     "comer": "Comer",
@@ -80,8 +81,8 @@
       "umLugar": "Achei um lugar muito bem avaliado em {cidade}: {lugar}. Quer que eu reserve?",
       "queroOutro": "Quero ver {lugar}",
       "semParceiros": "Guardei seu pedido. Os primeiros parceiros estão chegando e eu te aviso aqui assim que tiver o lugar certo.",
-      "lugarEscolhido": "Ótima escolha! Separei {lugar} para {dia}, às {hora}, para {n} pessoas. Quer outro dia, horário ou número de pessoas? É só me dizer.",
-      "ajustado": "Feito! Ajustei para {dia}, às {hora}, para {n} pessoas.",
+      "lugarEscolhido": "Ótima escolha! Separei {lugar} para {dia}, às {hora}, para {pessoas}. Quer outro dia, horário ou número de pessoas? É só me dizer.",
+      "ajustado": "Feito! Ajustei para {dia}, às {hora}, para {pessoas}.",
       "somosQuatro": "Somos 4"
     },
     "boasVindasSemParceiros": "Oi! Os primeiros parceiros do Boraí estão chegando. Me conte o que você quer viver: eu guardo o pedido e aviso assim que tiver lugar certo para você."

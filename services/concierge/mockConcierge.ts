@@ -176,6 +176,8 @@ function lastPlan(history: ConciergeMessage[]): ConciergePlan | undefined {
     return undefined;
 }
 
+const gente = (n: number) => (n === 1 ? t("comum.pessoa") : t("comum.pessoas", { n }));
+
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function reply(req: ConciergeRequest): ConciergeMessage[] {
@@ -199,7 +201,7 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
         const pl = plan([byName], peopleIn(text), when);
         const it = pl.items[0];
         return [
-            say(t("concierge.mock.lugarEscolhido", { lugar: byName.name, dia: it.dayLabel, hora: it.time, n: pl.people }), {
+            say(t("concierge.mock.lugarEscolhido", { lugar: byName.name, dia: it.dayLabel, hora: it.time, pessoas: gente(pl.people) }), {
                 plan: pl,
                 quickReplies: [cap(t("comum.amanha")), t("concierge.mock.somosQuatro")],
             }),
@@ -216,7 +218,7 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
         const kept = prev.items.map((i) => catalogo.place(i.placeId)).filter((p): p is Place => !!p);
         const pl = plan(kept, peopleIn(text, prev.people), when ?? { dayKey: prev.items[0].dayKey, dayLabel: prev.items[0].dayLabel, dateLabel: prev.items[0].dateLabel, time: prev.items[0].time });
         const it = pl.items[0];
-        return [say(t("concierge.mock.ajustado", { dia: it.dayLabel, hora: it.time, n: pl.people }), { plan: pl })];
+        return [say(t("concierge.mock.ajustado", { dia: it.dayLabel, hora: it.time, pessoas: gente(pl.people) }), { plan: pl })];
     }
 
     if (!keys.length) {
@@ -238,7 +240,7 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
 
     return [
         say(t(chosen.length > 1 ? "concierge.mock.planoIntro" : "concierge.mock.umLugar", { lugar: chosen[0].name, cidade: chosen[0].city }), {
-            plan: plan(chosen, peopleIn(text), when),
+            plan: plan(chosen, peopleIn(text, chosen[0].category === "bemestar" ? 1 : 2), when),
             quickReplies: others.map((o) => t("concierge.mock.queroOutro", { lugar: o.name })),
         }),
     ];
