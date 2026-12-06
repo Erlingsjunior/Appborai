@@ -7,12 +7,10 @@ import React, { useEffect, useRef, useState } from "react";
 import {
     ActivityIndicator,
     Animated,
-    Image,
     Pressable,
     StyleSheet,
     Text,
     View,
-    type ImageSourcePropType,
     type StyleProp,
     type TextStyle,
     type ViewStyle,
@@ -23,6 +21,9 @@ import { theme } from "@/constants/Theme";
 import { LANGUAGES, type Language } from "@/constants/languages";
 import { useI18n } from "@/hooks/useI18n";
 import { MODO_DEMO } from "@/config/demo";
+import { FocusImage, type FotoRef } from "./FocusImage";
+
+export { FocusImage, type FotoRef } from "./FocusImage";
 
 const c = theme.colors;
 
@@ -101,7 +102,7 @@ export function Chip({
 
 export function Photo({
     colors,
-    source,
+    foto,
     icon,
     height = 150,
     radius = theme.borderRadius.lg,
@@ -109,8 +110,8 @@ export function Photo({
     children,
 }: {
     colors: readonly [string, string, string];
-    /** foto de verdade; sem ela, aparece o desenho em cor */
-    source?: ImageSourcePropType;
+    /** foto de verdade, com tamanho e foco; sem ela, aparece o desenho em cor */
+    foto?: FotoRef;
     /** ícone da atividade, mostrado enquanto não há foto */
     icon?: keyof typeof Ionicons.glyphMap;
     height?: number;
@@ -118,29 +119,16 @@ export function Photo({
     style?: StyleProp<ViewStyle>;
     children?: React.ReactNode;
 }) {
-    // Mede o cartão e passa largura/altura em pixels: no web, a foto importada traz o tamanho
-    // original (1080 px) e, sem pixels explícitos, aparece "com zoom".
-    const [box, setBox] = useState<{ w: number; h: number } | null>(null);
     return (
         <LinearGradient
             colors={colors}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={[{ height, borderRadius: radius, overflow: "hidden", justifyContent: "flex-end" }, style]}
-            onLayout={(e) => {
-                const { width: w, height: h } = e.nativeEvent.layout;
-                if (!box || box.w !== w || box.h !== h) setBox({ w, h });
-            }}
         >
-            {source ? (
-                box ? (
-                    <Image
-                        source={source}
-                        resizeMode="cover"
-                        style={{ position: "absolute", top: 0, left: 0, width: box.w, height: box.h }}
-                        accessibilityIgnoresInvertColors
-                    />
-                ) : null
+            {foto ? (
+                // Corte pelo foco (o assunto da foto), não pelo centro.
+                <FocusImage foto={foto} style={StyleSheet.absoluteFill} />
             ) : icon ? (
                 <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
                     <Ionicons name={icon} size={Math.min(64, height * 0.38)} color="rgba(255,255,255,0.85)" />
@@ -388,7 +376,7 @@ export const s = StyleSheet.create({
         backgroundColor: "rgba(255,255,255,0.55)",
     },
     horizon: { position: "absolute", left: 0, right: 0, height: 1.5, backgroundColor: "rgba(255,255,255,0.35)" },
-    support: { fontSize: theme.size.support, color: c.text.secondary },
+    support: { fontSize: theme.size.support, color: c.text.secondary, fontWeight: "400" },
     track: {
         flexDirection: "row",
         backgroundColor: c.track.bg,

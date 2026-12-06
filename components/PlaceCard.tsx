@@ -28,7 +28,7 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
             accessibilityLabel={place.name}
             style={({ pressed }) => [styles.card, wide ? { width: "100%" } : { width: 220 }, pressed && { opacity: 0.92 }]}
         >
-            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={wide ? 150 : 120} radius={0}>
+            <Photo colors={place.colors} foto={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={wide ? 150 : 120} radius={0}>
                 <View style={styles.badge}>
                     <Text style={styles.badgeText}>{t(`categorias.${place.category}`)}</Text>
                 </View>
@@ -72,10 +72,10 @@ const styles = StyleSheet.create({
     badgeText: { fontSize: 12, fontWeight: "600", color: c.primaryDark },
     body: { padding: 12, gap: 4 },
     name: { fontFamily: theme.font.title, fontSize: theme.size.cardTitle, color: c.text.primary, letterSpacing: -0.3 },
-    kind: { fontSize: theme.size.support, color: c.text.secondary },
+    kind: { fontSize: theme.size.support, color: c.text.secondary, fontWeight: "400" },
     row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6, marginTop: 2 },
     dist: { flexDirection: "row", alignItems: "center", gap: 3 },
-    distText: { fontSize: 12, color: c.text.secondary },
+    distText: { fontSize: theme.size.support, color: c.text.secondary, fontWeight: "400" },
     live: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
     liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: c.success },
     liveText: { fontSize: 12, color: c.success, fontWeight: "600", flexShrink: 1 },

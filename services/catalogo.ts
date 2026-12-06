@@ -7,10 +7,10 @@
  *
  * As telas só falam com este arquivo; nenhuma tela importa demo/ direto.
  */
-import type { ImageSourcePropType } from "react-native";
+import type { FotoRef } from "@/components/UI/FocusImage";
 import { MODO_DEMO } from "@/config/demo";
 import type { Booking, DemoConversation, Place, Traveller, Txt } from "@/types/borai";
-import { CONVERSAS_PRONTAS, FOTOS, gerarDemo } from "@/demo";
+import { CONVERSAS_PRONTAS, FOTOS, FOTOS_FOCO, FOTOS_MEDIDAS, gerarDemo } from "@/demo";
 
 const demo = MODO_DEMO ? gerarDemo() : null;
 
@@ -69,16 +69,20 @@ export const catalogo = {
         return demo ? CONVERSAS_PRONTAS : [];
     },
 
-    photo(key?: string): ImageSourcePropType | undefined {
-        if (!key) return undefined;
-        return demo ? FOTOS[key] : undefined;
+    /** Foto com tamanho original e ponto de foco (para o corte pelo assunto). */
+    photo(key?: string): FotoRef | undefined {
+        if (!key || !demo) return undefined;
+        const source = FOTOS[key];
+        const medida = FOTOS_MEDIDAS[key];
+        if (!source || !medida) return undefined;
+        return { source, width: medida[0], height: medida[1], focus: FOTOS_FOCO[key] };
     },
 
     /** Fotos da galeria do lugar (capa primeiro), só as que existem no banco. */
-    gallery(place: Place): ImageSourcePropType[] {
+    gallery(place: Place): FotoRef[] {
         if (!demo) return [];
         const keys = [...new Set([place.photoKey, ...(place.gallery ?? [])].filter(Boolean) as string[])];
-        return keys.map((k) => FOTOS[k]).filter(Boolean);
+        return keys.map((k) => catalogo.photo(k)).filter((f): f is FotoRef => !!f);
     },
 
     /** Resposta que o dono escolheu publicar junto com um conselho ("Ouvimos e mudamos"). */

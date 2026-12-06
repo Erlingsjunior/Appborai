@@ -91,7 +91,7 @@ export default function Perfil() {
                 ) : tab === "fotos" ? (
                     <View style={styles.grid}>
                         {visited.map((p) => (
-                            <Photo key={p.id} colors={p.colors} source={catalogo.photo(p.photoKey)} icon={CATEGORY_ICON[p.category]} height={140} radius={14} style={styles.cell}>
+                            <Photo key={p.id} colors={p.colors} foto={catalogo.photo(p.photoKey)} icon={CATEGORY_ICON[p.category]} height={140} radius={14} style={styles.cell}>
                                 <Text style={styles.cellCity}>{p.city}</Text>
                             </Photo>
                         ))}
@@ -103,7 +103,7 @@ export default function Perfil() {
                             if (!p) return null;
                             return (
                                 <Card key={b.id} style={styles.visit}>
-                                    <Photo colors={p.colors} source={catalogo.photo(p.photoKey)} icon={CATEGORY_ICON[p.category]} height={44} radius={12} style={styles.visitThumb} />
+                                    <Photo colors={p.colors} foto={catalogo.photo(p.photoKey)} icon={CATEGORY_ICON[p.category]} height={44} radius={12} style={styles.visitThumb} />
                                     <View style={{ flex: 1 }}>
                                         <Text style={styles.visitName}>{p.name}</Text>
                                         <Text style={styles.visitWhen}>{b.dateLabel}</Text>

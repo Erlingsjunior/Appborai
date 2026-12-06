@@ -40,7 +40,7 @@ export function NextIdea({ after }: { after?: Place }) {
 
     return (
         <View style={styles.card}>
-            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={96} radius={12} />
+            <Photo colors={place.colors} foto={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={96} radius={12} />
             <Text style={styles.kicker}>{t("proximo.titulo")}</Text>
             <Text style={styles.name}>{place.name}</Text>
             <Text style={styles.text}>{tx(place.now)}</Text>
@@ -110,7 +110,7 @@ export function MoreIdeas({ after }: { after: Place }) {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
                 {list.map((p) => (
                     <Pressable key={p.id} onPress={() => router.push(`/lugar/${p.id}`)} style={styles.moreCard} accessibilityRole="button" accessibilityLabel={p.name}>
-                        <Photo colors={p.colors} source={catalogo.photo(p.photoKey)} icon={CATEGORY_ICON[p.category]} height={110} radius={0} />
+                        <Photo colors={p.colors} foto={catalogo.photo(p.photoKey)} icon={CATEGORY_ICON[p.category]} height={110} radius={0} />
                         <View style={{ padding: 12, gap: 4, flex: 1 }}>
                             <Text style={styles.moreName}>{p.name}</Text>
                             <Text style={styles.moreKind}>

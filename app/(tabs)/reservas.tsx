@@ -80,7 +80,7 @@ function Row({ b, done }: { b: Booking; done?: boolean }) {
     if (!place) return null;
     return (
         <Card style={styles.row}>
-            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={52} radius={14} style={styles.rowThumb} />
+            <Photo colors={place.colors} foto={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={52} radius={14} style={styles.rowThumb} />
             <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.rowName}>{place.name}</Text>
                 <Text style={styles.when}>

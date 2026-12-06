@@ -92,7 +92,7 @@ export default function Avaliar() {
                 <Ionicons name="chevron-back" size={22} color={c.text.primary} />
             </Pressable>
 
-            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={120} />
+            <Photo colors={place.colors} foto={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={120} />
             <View style={styles.verified}>
                 <Ionicons name="shield-checkmark" size={14} color="#8A5A12" />
                 <Text style={styles.verifiedText}>{t("avaliar.visitaComprovada")}</Text>

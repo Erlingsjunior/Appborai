@@ -199,7 +199,9 @@ demo/                      tudo que é inventado mora aqui
 ├── gerar.ts                   o gerador (semente fixa)
 ├── textos.ts                  cidades, tipos de lugar, cardápios, comentários (pt/en/es)
 ├── conversas.ts               as conversas prontas do concierge
-└── fotos.ts                   fotos dos lugares (vazio por enquanto: aparece o desenho em cor)
+├── fotos.ts                   162 fotos livres dos lugares (créditos em assets/demo/lugares/CREDITOS.md)
+├── fotosMedidas.ts            tamanho original de cada foto
+└── fotosFoco.ts               ponto de foco de cada foto, marcado à mão (o cartão enquadra o assunto)
 services/catalogo.ts       a única porta: as telas pedem lugares, viajantes e reservas aqui
 ```
 
@@ -270,7 +272,7 @@ app/                    telas (Expo Router: cada arquivo é uma tela)
 ├── lugar/[id].tsx          4 · Cartão do lugar
 └── avaliar/[id].tsx        6 · Avaliação
 components/             peças reaproveitadas
-├── UI/                     botão pílula, etiqueta, estrelas, abas, cartão, foto
+├── UI/                     botão pílula, etiqueta, estrelas, abas, cartão, foto (FocusImage: corte pelo foco, vindo da Tagged)
 ├── Brand/Wordmark.tsx      a marca "Boraí" (SVG oficial)
 ├── BoraiTabBar.tsx         barra de abas (pares + Concierge no meio)
 ├── PlaceCard.tsx           cartão do lugar na lista
@@ -308,7 +310,7 @@ docs/                   notas e capturas das telas
 | ⏳ | Login de verdade com a conta da Tagged ([passo a passo](docs/LOGIN-TAGGED.md)) |
 | ⏳ | Ligar o concierge ao motor do BotAí ([formato combinado](docs/CONCIERGE-MOTOR.md)) |
 | ⏳ | Parceiros reais no catálogo (servidor) |
-| ⏳ | Fotos de verdade nos lugares da demonstração (hoje: desenho em cor) |
+| ✅ | Fotos de verdade nos lugares da demonstração, enquadradas pelo ponto de foco |
 | ⏳ | Lembrete do dia (avisos no celular) |
 | ⏳ | Envio de fotos para o mural do lugar e para o perfil |
 | ⏳ | Mapa na aba Explorar |

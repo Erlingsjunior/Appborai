@@ -1,15 +1,16 @@
 /**
  * Galeria do lugar: fotos lado a lado, arrasta com o dedo, pontinhos embaixo.
+ * Cada foto é enquadrada pelo ponto de foco (FocusImage), não pelo centro.
  * Com 0 ou 1 foto, vira a Photo simples (mesma aparência de antes).
  * `children` fica por cima (barra com voltar e favoritar).
  */
 import React, { useState } from "react";
-import { Image, type ImageSourcePropType, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import type { Ionicons } from "@expo/vector-icons";
-import { Photo } from "@/components/UI";
+import { FocusImage, type FotoRef, Photo } from "@/components/UI";
 
 type Props = {
-    sources: ImageSourcePropType[];
+    sources: FotoRef[];
     colors: readonly [string, string, string];
     icon?: keyof typeof Ionicons.glyphMap;
     height: number;
@@ -22,7 +23,7 @@ export function Gallery({ sources, colors, icon, height, children }: Props) {
 
     if (sources.length <= 1) {
         return (
-            <Photo colors={colors} source={sources[0]} icon={icon} height={height} radius={0}>
+            <Photo colors={colors} foto={sources[0]} icon={icon} height={height} radius={0}>
                 {children}
             </Photo>
         );
@@ -39,7 +40,7 @@ export function Gallery({ sources, colors, icon, height, children }: Props) {
                 accessibilityRole="adjustable"
             >
                 {sources.map((s, i) => (
-                    <Image key={i} source={s} style={{ width, height }} resizeMode="cover" />
+                    <FocusImage key={i} foto={s} box={{ width, height }} />
                 ))}
             </ScrollView>
             <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>

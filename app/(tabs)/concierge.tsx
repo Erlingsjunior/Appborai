@@ -40,7 +40,7 @@ function PlanCard({ plan }: { plan: ConciergePlan }) {
                 const place = catalogo.place(it.placeId);
                 return (
                     <Pressable key={it.placeId} style={styles.planItem} onPress={() => router.push(`/lugar/${it.placeId}`)}>
-                        <Photo colors={place?.colors ?? [c.primarySoft, c.primary, c.primaryDark]} source={catalogo.photo(place?.photoKey)} icon={place ? CATEGORY_ICON[place.category] : undefined} height={44} radius={12} style={styles.planThumb} />
+                        <Photo colors={place?.colors ?? [c.primarySoft, c.primary, c.primaryDark]} foto={catalogo.photo(place?.photoKey)} icon={place ? CATEGORY_ICON[place.category] : undefined} height={44} radius={12} style={styles.planThumb} />
                         <View style={{ flex: 1 }}>
                             <Text style={styles.planName}>{place?.name}</Text>
                             <Text style={styles.planLabel}>{it.label}</Text>

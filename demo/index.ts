@@ -5,3 +5,5 @@
 export { gerarDemo, SEMENTE, type DemoData } from "./gerar";
 export { CONVERSAS_PRONTAS } from "./conversas";
 export { FOTOS, FOTOS_POR_TIPO } from "./fotos";
+export { FOTOS_MEDIDAS } from "./fotosMedidas";
+export { FOTOS_FOCO } from "./fotosFoco";
