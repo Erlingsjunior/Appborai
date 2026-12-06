@@ -21,10 +21,11 @@ import { dividirPergunta } from "@/services/verbos";
 
 const c = theme.colors;
 
-const SHORTCUTS: { key: Category; icon: keyof typeof Ionicons.glyphMap }[] = (["comer", "experiencias", "passeios", "hospedagem"] as const).map((key) => ({
-    key,
-    icon: CATEGORY_ICON[key],
-}));
+/** Atalhos: categorias abrem o Explorar filtrado; "Negócios" (ainda sem lugares próprios) pede ao concierge. */
+const SHORTCUTS: { key: Category | "negocios"; icon: keyof typeof Ionicons.glyphMap }[] = [
+    ...(["comer", "experiencias", "passeios", "hospedagem", "cultura"] as const).map((key) => ({ key, icon: CATEGORY_ICON[key] })),
+    { key: "negocios", icon: "briefcase-outline" },
+];
 
 export default function Inicio() {
     const { t, tList } = useI18n();
@@ -134,23 +135,23 @@ export default function Inicio() {
                     : [<Chip key="ex" label={t("inicio.sugestoes.jantar")} tone="resposta" icon="sparkles-outline" onPress={() => ask(t("concierge.exemploPedido"))} />]}
             </ScrollView>
 
-            <View style={styles.shortcuts}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.shortcutsScroll} contentContainerStyle={styles.shortcuts}>
                 {SHORTCUTS.map((s) => (
                     <Pressable
                         key={s.key}
                         style={({ pressed }) => [styles.shortcut, pressed && { backgroundColor: c.primarySoft }]}
-                        onPress={() => router.push({ pathname: "/explorar", params: { categoria: s.key } })}
+                        onPress={() => (s.key === "negocios" ? ask(t("inicio.negociosPedido")) : router.push({ pathname: "/explorar", params: { categoria: s.key } }))}
                         accessibilityRole="button"
                     >
                         <View style={styles.shortcutIcon}>
                             <Ionicons name={s.icon} size={22} color={c.primary} />
                         </View>
                         <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                            {t(`categorias.${s.key}`)}
+                            {s.key === "negocios" ? t("inicio.negocios") : t(`categorias.${s.key}`)}
                         </Text>
                     </Pressable>
                 ))}
-            </View>
+            </ScrollView>
 
             {comVaga ? (
                 <Pressable
@@ -224,8 +225,9 @@ const styles = StyleSheet.create({
     askInput: { flex: 1, fontSize: 15, color: c.text.primary, height: "100%" },
     send: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.primary, alignItems: "center", justifyContent: "center" },
     chips: { gap: 8, paddingVertical: 14, paddingRight: 16 },
-    shortcuts: { flexDirection: "row", justifyContent: "space-between", marginBottom: 18 },
-    shortcut: { alignItems: "center", gap: 6, paddingVertical: 6, paddingHorizontal: 0, borderRadius: theme.borderRadius.md, width: "24%" },
+    shortcutsScroll: { marginHorizontal: -16, marginBottom: 18, flexGrow: 0 },
+    shortcuts: { flexDirection: "row", gap: 4, paddingHorizontal: 12 },
+    shortcut: { alignItems: "center", gap: 6, paddingVertical: 6, paddingHorizontal: 0, borderRadius: theme.borderRadius.md, width: 80 },
     shortcutIcon: {
         width: 56,
         height: 56,
