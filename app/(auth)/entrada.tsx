@@ -83,7 +83,7 @@ export default function Entrada() {
                             keyboardType="email-address"
                             autoComplete="email"
                             placeholder="voce@email.com"
-                            placeholderTextColor={c.text.disabled}
+                            placeholderTextColor={c.text.secondary}
                             style={[styles.input, errors.email && { borderColor: c.error }]}
                         />
                     )}
@@ -103,7 +103,7 @@ export default function Entrada() {
                                 secureTextEntry={!showPassword}
                                 autoComplete="password"
                                 placeholder="••••••••"
-                                placeholderTextColor={c.text.disabled}
+                                placeholderTextColor={c.text.secondary}
                                 onSubmitEditing={onSubmit}
                                 style={[styles.input, { paddingRight: 48 }, errors.password && { borderColor: c.error }]}
                             />
@@ -188,5 +188,5 @@ const styles = StyleSheet.create({
     link: { color: c.primary, fontWeight: "600", fontSize: 14 },
     notice: { flexDirection: "row", gap: 8, marginTop: 14, padding: 12, borderRadius: theme.borderRadius.md, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border },
     noticeText: { flex: 1, fontSize: 13, color: c.text.secondary, lineHeight: 18 },
-    family: { textAlign: "center", color: c.text.disabled, fontSize: 12, marginTop: 24, letterSpacing: 0.5 },
+    family: { textAlign: "center", color: c.text.secondary, fontSize: 12, marginTop: 24, letterSpacing: 0.5 },
 });

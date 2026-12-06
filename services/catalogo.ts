@@ -74,6 +74,13 @@ export const catalogo = {
         return demo ? FOTOS[key] : undefined;
     },
 
+    /** Fotos da galeria do lugar (capa primeiro), só as que existem no banco. */
+    gallery(place: Place): ImageSourcePropType[] {
+        if (!demo) return [];
+        const keys = [...new Set([place.photoKey, ...(place.gallery ?? [])].filter(Boolean) as string[])];
+        return keys.map((k) => FOTOS[k]).filter(Boolean);
+    },
+
     /** Resposta que o dono escolheu publicar junto com um conselho ("Ouvimos e mudamos"). */
     ownerReply(place: Place): Txt | undefined {
         if (!demo) return undefined;

@@ -11,6 +11,7 @@ import { theme } from "@/constants/Theme";
 import { Avatar, Button, Card, Chip, DemoBadge, FirstHere, Photo, Stars } from "@/components/UI";
 import { distanceLabel } from "@/components/PlaceCard";
 import { MoreIdeas, NextIdea } from "@/components/NextIdea";
+import { Gallery } from "@/components/Gallery";
 import { catalogo } from "@/services/catalogo";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { Booking, Place } from "@/types/borai";
@@ -156,7 +157,7 @@ export default function Lugar() {
     return (
         <SafeAreaView style={styles.safe} edges={["bottom"]}>
             <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-                <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={280} radius={0}>
+                <Gallery sources={catalogo.gallery(place)} colors={place.colors} icon={CATEGORY_ICON[place.category]} height={280}>
                     <SafeAreaView edges={["top"]} style={styles.topBar}>
                         <Pressable onPress={back} style={styles.round} accessibilityRole="button" accessibilityLabel={t("comum.voltar")}>
                             <Ionicons name="chevron-back" size={22} color={c.text.primary} />
@@ -165,7 +166,7 @@ export default function Lugar() {
                             <Ionicons name="heart-outline" size={20} color={c.text.primary} />
                         </View>
                     </SafeAreaView>
-                </Photo>
+                </Gallery>
 
                 <View style={styles.body}>
                     <DemoBadge style={{ marginBottom: 6 }} />

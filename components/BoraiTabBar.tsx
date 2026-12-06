@@ -121,7 +121,7 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
     return (
         <Animated.View pointerEvents="box-none" style={[styles.wrap, { bottom, transform: [{ translateY: shift }] }]}>
             <View style={styles.shadow}>
-                <BlurView intensity={40} tint="light" style={styles.glass}>
+                <BlurView intensity={80} tint="light" experimentalBlurMethod="dimezisBlurView" style={styles.glass}>
                     {box ? <Animated.View style={[styles.active, { left: x, width: w }]} /> : null}
                     {ORDER.map(renderTab)}
                 </BlurView>
@@ -135,9 +135,9 @@ const styles = StyleSheet.create({
     shadow: {
         borderRadius: theme.borderRadius.full,
         shadowColor: "#16191C",
-        shadowOpacity: 0.12,
-        shadowRadius: 18,
-        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.14,
+        shadowRadius: 24,
+        shadowOffset: { width: 0, height: 10 },
         elevation: 8,
     },
     glass: {
@@ -147,10 +147,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: 6,
         borderRadius: theme.borderRadius.full,
         overflow: "hidden",
-        borderWidth: 1,
-        borderColor: "rgba(255,255,255,0.7)",
-        // Fundo semiopaco: garante leitura mesmo onde o desfoque não existe.
-        backgroundColor: Platform.OS === "android" ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.72)",
+        // Vidro: fundo translúcido + desfoque forte + filete branco bem leve.
+        // O branco a 62% ainda garante leitura (≥4.5:1) sobre qualquer foto.
+        borderWidth: StyleSheet.hairlineWidth * 2,
+        borderColor: "rgba(255,255,255,0.55)",
+        backgroundColor: Platform.OS === "android" ? "rgba(255,255,255,0.82)" : "rgba(255,255,255,0.62)",
+        ...(Platform.OS === "web" ? ({ backdropFilter: "blur(22px) saturate(180%)", WebkitBackdropFilter: "blur(22px) saturate(180%)" } as object) : null),
     },
     active: {
         position: "absolute",

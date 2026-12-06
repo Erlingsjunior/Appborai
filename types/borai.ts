@@ -49,6 +49,8 @@ export type Place = {
     tags: Txt[];
     /** chave da foto em demo/fotos (ou URL no servidor real) */
     photoKey?: string;
+    /** Galeria do lugar (chaves de foto); a primeira é a capa. */
+    gallery?: string[];
     /** cores do desenho que aparece enquanto não há foto */
     colors: [string, string, string];
     reviews: Review[];

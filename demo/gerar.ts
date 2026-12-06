@@ -92,6 +92,14 @@ function gerarAvaliacoes(placeId: string, category: Category, viajantes: Travell
     });
 }
 
+/** Capa + galeria: começa em fotos[turno] e segue a roda, até 5 fotos. */
+function galeria(fotos: string[], turno: number): { photoKey?: string; gallery: string[] } {
+    if (!fotos.length) return { gallery: [] };
+    const n = Math.min(5, fotos.length);
+    const gallery = Array.from({ length: n }, (_, i) => fotos[(turno + i) % fotos.length]);
+    return { photoKey: gallery[0], gallery };
+}
+
 function gerarLugares(viajantes: Traveller[]): Place[] {
     const nomes = faker.helpers.shuffle([...NOMES]);
     const places: Place[] = [];
@@ -124,7 +132,8 @@ function gerarLugares(viajantes: Traveller[]): Place[] {
                 now: faker.helpers.arrayElement(sub.now),
                 menu: sub.menu.map((m) => ({ name: m.name, price: round5(faker.number.int({ min: m.price[0], max: m.price[1] })) - 0.1 })),
                 tags: sub.tags,
-                photoKey: sub.photos[photoTurn++ % sub.photos.length],
+                // A capa gira entre as fotos do tipo (vizinhos na lista não repetem capa); a galeria traz até 5.
+                ...galeria(sub.photos, photoTurn++),
                 colors: sub.colors,
                 reviews,
                 slots: sub.slots,
