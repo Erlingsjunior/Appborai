@@ -6,6 +6,7 @@ import { theme } from "@/constants/Theme";
 import type { Place } from "@/types/borai";
 import { catalogo } from "@/services/catalogo";
 import { useTx } from "@/hooks/useTx";
+import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import { useI18n } from "@/hooks/useI18n";
 import { Photo, RatingInline } from "@/components/UI";
 
@@ -27,7 +28,7 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
             accessibilityLabel={place.name}
             style={({ pressed }) => [styles.card, wide ? { width: "100%" } : { width: 220 }, pressed && { opacity: 0.92 }]}
         >
-            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} height={wide ? 150 : 120} radius={0}>
+            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={wide ? 150 : 120} radius={0}>
                 <View style={styles.badge}>
                     <Text style={styles.badgeText}>{t(`categorias.${place.category}`)}</Text>
                 </View>

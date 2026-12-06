@@ -13,7 +13,9 @@ import { Button, Chip, DemoBadge, Photo } from "@/components/UI";
 import { useI18n } from "@/hooks/useI18n";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
+import { TAB_BAR_SPACE } from "@/stores/tabBarStore";
 import { catalogo } from "@/services/catalogo";
+import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { ConciergeMessage, ConciergePlan } from "@/services/concierge";
 
 const c = theme.colors;
@@ -38,7 +40,7 @@ function PlanCard({ plan }: { plan: ConciergePlan }) {
                 const place = catalogo.place(it.placeId);
                 return (
                     <Pressable key={it.placeId} style={styles.planItem} onPress={() => router.push(`/lugar/${it.placeId}`)}>
-                        <Photo colors={place?.colors ?? [c.primarySoft, c.primary, c.primaryDark]} source={catalogo.photo(place?.photoKey)} height={44} radius={12} style={styles.planThumb} />
+                        <Photo colors={place?.colors ?? [c.primarySoft, c.primary, c.primaryDark]} source={catalogo.photo(place?.photoKey)} icon={place ? CATEGORY_ICON[place.category] : undefined} height={44} radius={12} style={styles.planThumb} />
                         <View style={{ flex: 1 }}>
                             <Text style={styles.planName}>{place?.name}</Text>
                             <Text style={styles.planLabel}>{it.label}</Text>
@@ -134,7 +136,7 @@ export default function Concierge() {
                 <DemoBadge />
             </View>
 
-            <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+            <KeyboardAvoidingView style={{ flex: 1, paddingBottom: TAB_BAR_SPACE - 16 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
                 <ScrollView ref={scroll} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
                     <Text style={styles.when}>{t("concierge.hoje", { hora: now })}</Text>
                     {messages.map((m) => (

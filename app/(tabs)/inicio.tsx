@@ -8,6 +8,7 @@ import { Screen } from "@/components/Screen";
 import { Avatar, Chip, DemoBadge, FirstHere, SectionTitle } from "@/components/UI";
 import { PlaceCard } from "@/components/PlaceCard";
 import { catalogo } from "@/services/catalogo";
+import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { Category } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
@@ -16,12 +17,10 @@ import { useAuthStore } from "@/stores/authStore";
 
 const c = theme.colors;
 
-const SHORTCUTS: { key: Category; icon: keyof typeof Ionicons.glyphMap }[] = [
-    { key: "comer", icon: "restaurant-outline" },
-    { key: "experiencias", icon: "body-outline" },
-    { key: "passeios", icon: "boat-outline" },
-    { key: "hospedagem", icon: "bed-outline" },
-];
+const SHORTCUTS: { key: Category; icon: keyof typeof Ionicons.glyphMap }[] = (["comer", "experiencias", "passeios", "hospedagem"] as const).map((key) => ({
+    key,
+    icon: CATEGORY_ICON[key],
+}));
 
 export default function Inicio() {
     const { t } = useI18n();

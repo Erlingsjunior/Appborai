@@ -19,7 +19,7 @@ export const lightMare = {
         card: "#FFFFFF",
         text: {
             primary: "#16191C",
-            secondary: "#6E7378",
+            secondary: "#5F6469",
             disabled: "#B5B9BD",
             light: "#FFFFFF",
             accent: "#0A6E8C",

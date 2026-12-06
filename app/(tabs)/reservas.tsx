@@ -8,6 +8,7 @@ import { theme } from "@/constants/Theme";
 import { Screen } from "@/components/Screen";
 import { Button, Card, DemoBadge, FirstHere, Photo, SegmentedTabs, Stars } from "@/components/UI";
 import { catalogo } from "@/services/catalogo";
+import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { Booking } from "@/types/borai";
 import { useTx } from "@/hooks/useTx";
 import { useI18n } from "@/hooks/useI18n";
@@ -79,7 +80,7 @@ function Row({ b, done }: { b: Booking; done?: boolean }) {
     if (!place) return null;
     return (
         <Card style={styles.row}>
-            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} height={52} radius={14} style={styles.rowThumb} />
+            <Photo colors={place.colors} source={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={52} radius={14} style={styles.rowThumb} />
             <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.rowName}>{place.name}</Text>
                 <Text style={styles.when}>

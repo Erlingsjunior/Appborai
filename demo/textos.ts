@@ -304,6 +304,20 @@ export const SUBTIPOS: SubtypeDef[] = [
         now: [T("Day use com lugares hoje", "Day passes available today", "Day use con lugares hoy")],
         detail: T("Piscinas", "Pools", "Piscinas"), colors: ["#E6F2F6", "#7FB8C9", "#2E6B4F"],
     },
+    {
+        key: "barbearia", category: "bemestar", regions: ["litoral", "serra"], count: 1,
+        prefixes: ["Barbearia"],
+        photos: [], priceFrom: [50, 70], hours: ["09:00", "20:00"], slots: ["10:00", "14:00", "18:00"],
+        description: [T("Cadeira de barbeiro antiga, toalha quente e conversa boa. Corte na tesoura ou na máquina.", "A vintage barber chair, hot towels and good conversation. Scissor or clipper cuts.", "Silla de barbero antigua, toalla caliente y buena charla. Corte a tijera o a máquina.")],
+        menu: [
+            { name: T("Corte", "Haircut", "Corte"), price: [50, 70] },
+            { name: T("Barba com toalha quente", "Beard trim with hot towel", "Barba con toalla caliente"), price: [40, 55] },
+            { name: T("Corte + barba", "Haircut + beard", "Corte + barba"), price: [85, 115] },
+        ],
+        tags: [T("Toalha quente", "Hot towel", "Toalla caliente"), T("Café por conta da casa", "Coffee on the house", "Café cortesía de la casa")],
+        now: [T("Cadeira livre amanhã às 10h", "Chair free tomorrow at 10 am", "Silla libre mañana a las 10 h")],
+        detail: T("Corte + barba", "Haircut + beard", "Corte + barba"), colors: ["#F2EDE6", "#B08968", "#3B2F2A"],
+    },
     // ── Cultura ───────────────────────────────────────────
     {
         key: "ceramica", category: "cultura", regions: ["serra", "interior"], count: 2,
@@ -350,10 +364,10 @@ export const SUBTIPOS: SubtypeDef[] = [
         ],
         tags: [T("Café da manhã farto", "Generous breakfast", "Desayuno abundante"), T("Aceita cachorro", "Dogs welcome", "Acepta perros"), T("Silêncio de verdade", "Real quiet", "Silencio de verdad")],
         now: [T("2 quartos livres neste fim de semana", "2 rooms free this weekend", "2 habitaciones libres este fin de semana")],
-        detail: T("Quarto com varanda", "Room with porch", "Habitación con porche"), colors: ["#E6F2F6", "#9CCB9A", "#2E6B4F"],
+        detail: T("Suíte com varanda e rede", "Suite with porch and hammock", "Suite con porche y hamaca"), colors: ["#E6F2F6", "#9CCB9A", "#2E6B4F"],
     },
     {
-        key: "hotel", category: "hospedagem", regions: ["serra", "interior"], count: 2,
+        key: "hotel", category: "hospedagem", regions: ["serra", "interior"], count: 1,
         prefixes: ["Hotel", "Hotel Fazenda"],
         photos: ["hotel-1", "hotel-2"], priceFrom: [420, 980], hours: ["00:00", "23:59"], slots: ["14:00", "15:00"],
         description: [T("Hotel pequeno, com lareira no quarto, piscina aquecida e trilha saindo do jardim.", "A small hotel with a fireplace in the room, a heated pool and a trail from the garden.", "Hotel pequeño, con chimenea en la habitación, piscina climatizada y sendero desde el jardín.")],
@@ -419,14 +433,74 @@ export const CELEBRACOES: Txt[] = [
     T("O concierge acertou em cheio. Foi o ponto alto da viagem.", "The concierge nailed it. The highlight of our trip.", "El conserje dio en el clavo. Lo mejor del viaje."),
     T("Tudo do jeito que as fotos mostravam, ou melhor.", "Everything just like the photos, or better.", "Todo como en las fotos, o mejor."),
     T("Chegamos, leram o QR e fomos recebidos pelo nome. Que capricho.", "We arrived, they scanned the QR and greeted us by name. Such care.", "Llegamos, leyeron el QR y nos recibieron por el nombre. Qué detalle."),
-    T("Perfeito para casal. Pedimos a mesa do canto e foi mágico.", "Perfect for couples. We asked for the corner table and it was magic.", "Perfecto para parejas. Pedimos la mesa del rincón y fue mágico."),
-    T("As crianças amaram e nós também. Programa para a família toda.", "The kids loved it and so did we. A plan for the whole family.", "A los niños les encantó y a nosotros también. Plan para toda la familia."),
-    T("Preço justo, porção generosa e vista de cartão-postal.", "Fair price, generous portions and a postcard view.", "Precio justo, porción generosa y vista de postal."),
-    T("O guia tinha paciência de sobra. Me senti seguro o tempo todo.", "The guide had endless patience. I felt safe the whole time.", "El guía tenía paciencia de sobra. Me sentí seguro todo el tiempo."),
-    T("Silêncio, cheiro de mato e café passado na hora. Descanso de verdade.", "Silence, the smell of the woods and fresh coffee. Real rest.", "Silencio, olor a monte y café recién colado. Descanso de verdad."),
     T("Saímos com vontade de voltar na próxima estação.", "We left wanting to come back next season.", "Salimos con ganas de volver la próxima temporada."),
     T("Detalhe que faz diferença: lembraram do nosso aniversário.", "A detail that matters: they remembered our anniversary.", "Un detalle que marca la diferencia: recordaron nuestro aniversario."),
+    T("Reservei pelo concierge em dois minutos e estava tudo pronto quando chegamos.", "Booked through the concierge in two minutes and everything was ready when we arrived.", "Reservé con el conserje en dos minutos y todo estaba listo al llegar."),
+    T("Daqueles lugares que a gente recomenda para os amigos no mesmo dia.", "One of those places you recommend to friends the same day.", "De esos lugares que recomiendas a los amigos el mismo día."),
 ];
+
+/** Celebrações com a cara de cada tipo de atividade. Somadas às gerais, nenhuma se repete no mesmo lugar. */
+export const CELEBRACOES_POR_CATEGORIA: Record<Category, Txt[]> = {
+    comer: [
+        T("Perfeito para casal. Pedimos a mesa do canto e foi mágico.", "Perfect for couples. We asked for the corner table and it was magic.", "Perfecto para parejas. Pedimos la mesa del rincón y fue mágico."),
+        T("Preço justo, porção generosa e vista de cartão-postal.", "Fair price, generous portions and a postcard view.", "Precio justo, porción generosa y vista de postal."),
+        T("O peixe chegou do barco de manhã e a gente sentiu no prato.", "The fish came off the boat that morning and you could taste it.", "El pescado llegó del barco esa mañana y se notó en el plato."),
+        T("A sobremesa da casa vale a viagem sozinha. Peça sem medo.", "The house dessert is worth the trip on its own. Order it.", "El postre de la casa vale el viaje. Pídelo sin miedo."),
+        T("Garçom atencioso, indicou o prato certo para dividir.", "Attentive waiter who suggested the perfect dish to share.", "Mesero atento, nos recomendó el plato justo para compartir."),
+        T("Comida com tempero de casa de vó. Saí abraçado.", "Food that tastes like grandma's. I left feeling hugged.", "Comida con sazón de abuela. Salí abrazado."),
+        T("Chegamos sem fome e saímos pedindo a receita.", "We arrived not hungry and left asking for the recipe.", "Llegamos sin hambre y salimos pidiendo la receta."),
+        T("Pão quentinho, café forte e um bolo que ainda lembro.", "Warm bread, strong coffee and a cake I still think about.", "Pan calentito, café fuerte y un pastel que aún recuerdo."),
+    ],
+    beber: [
+        T("O drinque da casa tem gosto de férias. Pedi três.", "The house cocktail tastes like holidays. I had three.", "El trago de la casa sabe a vacaciones. Pedí tres."),
+        T("Música na altura certa para conversar e dançar um pouco.", "Music at just the right volume to talk and dance a little.", "Música al volumen justo para charlar y bailar un poco."),
+        T("O pôr do sol daqui com uma cerveja gelada não tem igual.", "Sunset here with a cold beer is unbeatable.", "El atardecer aquí con una cerveza fría no tiene igual."),
+        T("O pessoal do balcão explicou cada rótulo com carinho.", "The bar team explained every label with real care.", "El equipo de la barra explicó cada etiqueta con cariño."),
+        T("Petisco bom de verdade, não é só para acompanhar.", "Bar snacks that are good in their own right.", "Picoteo bueno de verdad, no solo para acompañar."),
+        T("Ambiente leve, gente simpática e preço honesto.", "Easygoing vibe, friendly people and honest prices.", "Ambiente relajado, gente simpática y precio honesto."),
+    ],
+    experiencias: [
+        T("O instrutor tinha paciência de sobra. Me senti seguro o tempo todo.", "The instructor had endless patience. I felt safe the whole time.", "El instructor tenía paciencia de sobra. Me sentí seguro todo el tiempo."),
+        T("Nunca tinha tentado e na primeira hora já estava de pé.", "I'd never tried it and was standing up within the first hour.", "Nunca lo había intentado y en la primera hora ya estaba de pie."),
+        T("Equipamento novinho e explicação clara antes de começar.", "Brand-new gear and a clear briefing before we started.", "Equipo nuevo y explicación clara antes de empezar."),
+        T("Turma pequena, cada um com atenção. Valeu muito.", "Small group, everyone got attention. Totally worth it.", "Grupo pequeño, atención para cada uno. Valió mucho."),
+        T("Ainda mandaram as fotos da aula no mesmo dia.", "They even sent us the class photos the same day.", "Hasta mandaron las fotos de la clase el mismo día."),
+        T("Saí cansado, feliz e com vontade de fazer de novo amanhã.", "I left tired, happy and wanting to do it again tomorrow.", "Salí cansado, feliz y con ganas de repetir mañana."),
+        T("Começar o dia assim mudou o resto da viagem.", "Starting the day like this changed the rest of the trip.", "Empezar el día así cambió el resto del viaje."),
+    ],
+    passeios: [
+        T("As crianças amaram e nós também. Programa para a família toda.", "The kids loved it and so did we. A plan for the whole family.", "A los niños les encantó y a nosotros también. Plan para toda la familia."),
+        T("O guia conhecia cada pedra e cada história do caminho.", "The guide knew every rock and every story along the way.", "El guía conocía cada piedra y cada historia del camino."),
+        T("Água transparente, parada para mergulho e lanche caprichado.", "Crystal-clear water, a swim stop and a lovely snack.", "Agua transparente, parada para nadar y un refrigerio cuidado."),
+        T("Saída no horário, colete para todos e muita risada.", "Left on time, life jackets for everyone and lots of laughs.", "Salida puntual, chaleco para todos y muchas risas."),
+        T("Vista de tirar o fôlego lá de cima. Leve a câmera.", "A breathtaking view from the top. Bring your camera.", "Vista que quita el aliento desde arriba. Lleva la cámara."),
+        T("Dia inteiro de natureza e voltamos leves.", "A whole day in nature and we came back feeling light.", "Un día entero de naturaleza y volvimos livianos."),
+    ],
+    bemestar: [
+        T("Saí de lá dez anos mais novo. Mãos de fada.", "I left feeling ten years younger. Magic hands.", "Salí diez años más joven. Manos de hada."),
+        T("Silêncio, aroma bom e chá no final. Descanso de verdade.", "Silence, lovely scents and tea at the end. Real rest.", "Silencio, buen aroma y té al final. Descanso de verdad."),
+        T("Atendimento pontual e cuidadoso do começo ao fim.", "Punctual, caring service from start to finish.", "Atención puntual y cuidadosa de principio a fin."),
+        T("Corte do jeito que pedi e ainda ganhei um café.", "Cut exactly how I asked, plus a free coffee.", "Corte tal como lo pedí y encima un café."),
+        T("Depois da trilha, foi exatamente o que o corpo pedia.", "After the hike, it was exactly what my body needed.", "Después del sendero, fue justo lo que el cuerpo pedía."),
+        T("Ambiente limpo, toalhas quentes e música baixinha.", "Spotless space, warm towels and soft music.", "Ambiente limpio, toallas calientes y música suave."),
+    ],
+    cultura: [
+        T("Aprendi a história da cidade de um jeito que a escola não ensinou.", "I learned the town's history in a way school never taught me.", "Aprendí la historia de la ciudad como la escuela no me enseñó."),
+        T("Saí com uma peça feita por mim e um sorriso enorme.", "I left with a piece I made myself and a huge smile.", "Salí con una pieza hecha por mí y una sonrisa enorme."),
+        T("O artesão explica cada passo com uma paciência rara.", "The artisan explains every step with rare patience.", "El artesano explica cada paso con una paciencia rara."),
+        T("Acervo pequeno e precioso, com guia apaixonado.", "A small, precious collection with a passionate guide.", "Acervo pequeño y precioso, con un guía apasionado."),
+        T("Programa perfeito para um dia nublado.", "The perfect plan for a cloudy day.", "El plan perfecto para un día nublado."),
+    ],
+    hospedagem: [
+        T("Silêncio, cheiro de mato e café passado na hora. Descanso de verdade.", "Silence, the smell of the woods and fresh coffee. Real rest.", "Silencio, olor a monte y café recién colado. Descanso de verdad."),
+        T("Café da manhã farto, com frutas do quintal e bolo quente.", "A generous breakfast with garden fruit and warm cake.", "Desayuno abundante, con frutas del huerto y pastel caliente."),
+        T("Nosso cachorro foi recebido com tigela de água e caminha.", "Our dog was welcomed with a water bowl and a little bed.", "Nuestro perro fue recibido con un bebedero y una camita."),
+        T("A rede na varanda virou o lugar preferido da viagem.", "The hammock on the porch became our favourite spot of the trip.", "La hamaca del porche se volvió nuestro lugar favorito del viaje."),
+        T("Quarto limpinho, cama ótima e chuveiro forte.", "Spotless room, great bed and a strong shower.", "Habitación impecable, cama excelente y buena ducha."),
+        T("Os donos deram dicas de praias que nenhum guia mostra.", "The owners tipped us off to beaches no guidebook mentions.", "Los dueños nos dieron datos de playas que ninguna guía muestra."),
+        T("Dormimos com o barulho do mar e acordamos com passarinho.", "We fell asleep to the sea and woke up to birdsong.", "Dormimos con el ruido del mar y despertamos con pajaritos."),
+    ],
+};
 
 export const MEIO_TERMO: Txt[] = [
     T("Lugar bonito; a espera podia ser menor.", "Lovely place; the wait could be shorter.", "Lugar bonito; la espera podría ser menor."),

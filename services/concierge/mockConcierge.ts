@@ -48,13 +48,14 @@ const PALAVRAS: Record<string, string[]> = {
     museu: ["museu", "museum", "museo"],
     centroHistorico: ["historico", "historic", "colonial"],
     pousada: ["pousada", "inn", "posada"],
+    barbearia: ["barbearia", "barber", "barberia", "barba", "beard", "haircut", "corte de cabelo", "corte de pelo"],
     hotel: ["hotel"],
     casa: ["casa inteira", "chale", "cabin", "whole house"],
 };
 
 /** Pedidos gerais, quando a pessoa não diz o tipo exato. */
 const GERAIS: Record<string, string[]> = {
-    comer: ["jantar", "almoco", "comer", "dinner", "lunch", "eat", "cena", "cenar", "almuerzo", "restaurante", "restaurant"],
+    comer: ["mesa para", "table for", "jantar", "almoco", "comer", "dinner", "lunch", "eat", "cena", "cenar", "almuerzo", "restaurante", "restaurant"],
     beber: ["beber", "bar", "drink"],
     hospedagem: ["dormir", "hospedagem", "sleep", "stay", "alojamiento", "quarto", "room"],
 };
@@ -98,29 +99,84 @@ function pick(key: string, places: Place[], region?: Region, city?: string, skip
     return by(pool.filter((p) => city && p.city === city)) ?? by(pool.filter((p) => region && p.region === region)) ?? by(pool);
 }
 
+type When = { dayKey: PlanItem["dayKey"]; dayLabel: string; dateLabel?: string; time?: string };
+
+const DIAS: string[][] = [
+    ["domingo", "sunday"],
+    ["segunda", "monday", "lunes"],
+    ["terca", "tuesday", "martes"],
+    ["quarta", "wednesday", "miercoles"],
+    ["quinta", "thursday", "jueves"],
+    ["sexta", "friday", "viernes"],
+    ["sabado", "saturday"],
+];
+const HORA = /\b(\d{1,2})(?:h|:)(\d{2})?(?!\d)|\b(\d{1,2}) ?(am|pm)\b/;
+
+/** Quando a pessoa quer ir: "hoje", "amanhã", "sábado", "às 8h", "8 pm". */
+function whenIn(text: string, language: string): When | undefined {
+    const m = text.match(HORA);
+    let time: string | undefined;
+    if (m) {
+        let h = Number(m[1] ?? m[3]);
+        if (m[4] === "pm" && h < 12) h += 12;
+        if (h <= 23) time = `${String(h).padStart(2, "0")}:${m[2] ?? "00"}`;
+    }
+    const day = DIAS.findIndex((names) => firstIndex(text, names) >= 0);
+    if (day >= 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + (((day - d.getDay() + 7) % 7) || 7));
+        return {
+            dayKey: "data",
+            dayLabel: d.toLocaleDateString(language, { weekday: "long" }),
+            dateLabel: d.toLocaleDateString(language, { weekday: "short", day: "2-digit", month: "2-digit" }),
+            time,
+        };
+    }
+    if (firstIndex(text, ["amanha", "tomorrow", "manana"]) >= 0) return { dayKey: "amanha", dayLabel: t("comum.amanha"), time };
+    if (firstIndex(text, ["hoje", "today", "tonight", "hoy", "esta noche"]) >= 0) return { dayKey: "hoje", dayLabel: t("comum.hoje"), time };
+    return time ? { dayKey: "hoje", dayLabel: t("comum.hoje"), time } : undefined;
+}
+
 /**
  * Um item do plano. O primeiro escolhe o dia pelo tipo (jantar hoje, aula amanhã cedo).
  * O segundo fica no mesmo dia se o primeiro é amanhã, sempre num horário depois do primeiro.
  */
-function item(p: Place, prev?: PlanItem): PlanItem {
+function item(p: Place, prev?: PlanItem, when?: When): PlanItem {
     const own = DIA_HOJE.has(p.category) ? "hoje" : "amanha";
-    const dayKey = prev?.dayKey === "amanha" ? "amanha" : own;
+    const keep = prev && prev.dayKey !== "hoje";
+    const dayKey = when && !prev ? when.dayKey : keep ? prev.dayKey : own;
     const later = prev && prev.dayKey === dayKey ? p.slots.find((s) => s > prev.time) : undefined;
     return {
         placeId: p.id,
         label: `${t(`subtipos.${p.subtype}`)} · ${p.city}`,
-        time: later ?? p.slots[Math.min(1, p.slots.length - 1)],
-        dayLabel: t(dayKey === "hoje" ? "comum.hoje" : "comum.amanha"),
+        time: (!prev && when?.time) || later || p.slots[Math.min(1, p.slots.length - 1)],
+        dayLabel: when && !prev ? when.dayLabel : keep ? prev.dayLabel : t(dayKey === "hoje" ? "comum.hoje" : "comum.amanha"),
+        dateLabel: when && !prev ? when.dateLabel : keep ? prev.dateLabel : undefined,
         dayKey,
     };
 }
 
 const say = (text: string, extra: Partial<ConciergeMessage> = {}): ConciergeMessage => ({ id: nextId(), role: "concierge", text, at: Date.now(), ...extra });
 
-function peopleIn(text: string) {
-    const m = text.match(/\b([2-9])\b/) ?? (/(somos dois|dos dois|two of us|para dos|somos dos|a dois|for two)/.test(text) ? ["", "2"] : null);
-    return m ? Number(m[1]) : 2;
+/** Quantas pessoas: "para 4", "somos dois", "casal", "sozinho". Sem dizer, dois. */
+function peopleIn(text: string, fallback = 2) {
+    const clean = text.replace(new RegExp(HORA.source, "g"), " ");
+    const m = clean.match(/\b([1-9]|1[0-2])\b/);
+    if (m) return Number(m[1]);
+    if (/\b(sozinh[oa]|alone|solo|so eu)\b/.test(clean)) return 1;
+    if (/\b(casal|couple|pareja|somos dois|somos duas|dos dois|two of us|para dos|somos dos|a dois|for two)\b/.test(clean)) return 2;
+    if (/\b(tres|three)\b/.test(clean)) return 3;
+    if (/\b(quatro|four|cuatro)\b/.test(clean)) return 4;
+    return fallback;
 }
+
+/** O plano mais recente da conversa, para o concierge seguir dele ("e se for amanhã?"). */
+function lastPlan(history: ConciergeMessage[]): ConciergePlan | undefined {
+    for (let i = history.length - 1; i >= 0; i--) if (history[i].plan) return history[i].plan;
+    return undefined;
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function reply(req: ConciergeRequest): ConciergeMessage[] {
     const places = catalogo.places();
@@ -135,15 +191,33 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
         return [say(t("concierge.mock.semParceiros"))];
     }
 
-    // Pediu um lugar pelo nome ("Quero o Bistrô Cajá Manso")
+    const when = whenIn(text, req.language);
+
+    // Pediu um lugar pelo nome ("Quero reservar no Bistrô Cajá Manso"): já separo e pergunto o que falta.
     const byName = places.find((p) => text.includes(norm(p.name)));
     if (byName) {
-        return [say(t("concierge.mock.umLugar", { lugar: byName.name, cidade: byName.city }), { plan: plan([byName], peopleIn(text)) })];
+        const pl = plan([byName], peopleIn(text), when);
+        const it = pl.items[0];
+        return [
+            say(t("concierge.mock.lugarEscolhido", { lugar: byName.name, dia: it.dayLabel, hora: it.time, n: pl.people }), {
+                plan: pl,
+                quickReplies: [cap(t("comum.amanha")), t("concierge.mock.somosQuatro")],
+            }),
+        ];
     }
 
     const city = places.map((p) => p.city).find((c) => text.includes(norm(c)));
     const region = (Object.keys(REGIOES) as Region[]).find((r) => firstIndex(text, REGIOES[r]) >= 0);
     const keys = wanted(text, places).slice(0, 2);
+
+    // Só mudou o dia, a hora ou as pessoas: ajusto o último plano da conversa.
+    const prev = lastPlan(req.history);
+    if (!keys.length && prev && (when || /\d|somos|we're|we are|casal|couple|pareja/.test(text))) {
+        const kept = prev.items.map((i) => catalogo.place(i.placeId)).filter((p): p is Place => !!p);
+        const pl = plan(kept, peopleIn(text, prev.people), when ?? { dayKey: prev.items[0].dayKey, dayLabel: prev.items[0].dayLabel, dateLabel: prev.items[0].dateLabel, time: prev.items[0].time });
+        const it = pl.items[0];
+        return [say(t("concierge.mock.ajustado", { dia: it.dayLabel, hora: it.time, n: pl.people }), { plan: pl })];
+    }
 
     if (!keys.length) {
         return [say(t("concierge.mock.padrao"), { quickReplies: catalogo.conversations().slice(0, 3).map((c) => c.ask[lang(req)]) })];
@@ -164,17 +238,17 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
 
     return [
         say(t(chosen.length > 1 ? "concierge.mock.planoIntro" : "concierge.mock.umLugar", { lugar: chosen[0].name, cidade: chosen[0].city }), {
-            plan: plan(chosen, peopleIn(text)),
+            plan: plan(chosen, peopleIn(text), when),
             quickReplies: others.map((o) => t("concierge.mock.queroOutro", { lugar: o.name })),
         }),
     ];
 }
 
-function plan(list: Place[], people: number): ConciergePlan {
+function plan(list: Place[], people: number, when?: When): ConciergePlan {
     return {
         title: t("concierge.plano.titulo", { city: list[0].city }),
         people,
-        items: list.reduce<PlanItem[]>((acc, p) => [...acc, item(p, acc[acc.length - 1])], []),
+        items: list.reduce<PlanItem[]>((acc, p) => [...acc, item(p, acc[acc.length - 1], when)], []),
     };
 }
 

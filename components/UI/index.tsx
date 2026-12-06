@@ -102,6 +102,7 @@ export function Chip({
 export function Photo({
     colors,
     source,
+    icon,
     height = 150,
     radius = theme.borderRadius.lg,
     style,
@@ -110,6 +111,8 @@ export function Photo({
     colors: readonly [string, string, string];
     /** foto de verdade; sem ela, aparece o desenho em cor */
     source?: ImageSourcePropType;
+    /** ícone da atividade, mostrado enquanto não há foto */
+    icon?: keyof typeof Ionicons.glyphMap;
     height?: number;
     radius?: number;
     style?: StyleProp<ViewStyle>;
@@ -124,6 +127,10 @@ export function Photo({
         >
             {source ? (
                 <Image source={source} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+            ) : icon ? (
+                <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
+                    <Ionicons name={icon} size={Math.min(64, height * 0.38)} color="rgba(255,255,255,0.85)" />
+                </View>
             ) : (
                 <>
                     {/* sol e horizonte, só para o desenho ter vida */}
@@ -244,6 +251,8 @@ export function Avatar({
                 justifyContent: "center",
                 borderWidth: ring ? 2 : 0,
                 borderColor: c.surface,
+                flexShrink: 0,
+                overflow: "hidden",
             }}
         >
             {name.trim() ? (

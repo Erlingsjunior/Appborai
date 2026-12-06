@@ -7,8 +7,8 @@
  * (config/demo.ts); com ele desligado, nada daqui aparece.
  */
 import { faker } from "@faker-js/faker/locale/pt_BR";
-import type { Booking, Place, Region, Review, Traveller } from "@/types/borai";
-import { AVATAR_CORES, BIOS, CELEBRACOES, CIDADES, CONSELHOS, MEIO_TERMO, NOMES, RESPOSTAS_DONO, SUBTIPOS } from "./textos";
+import type { Booking, Category, Place, Region, Review, Traveller } from "@/types/borai";
+import { AVATAR_CORES, BIOS, CELEBRACOES, CELEBRACOES_POR_CATEGORIA, CIDADES, CONSELHOS, MEIO_TERMO, NOMES, RESPOSTAS_DONO, SUBTIPOS } from "./textos";
 
 export const SEMENTE = 20261206;
 const N_VIAJANTES = 100;
@@ -56,19 +56,30 @@ function gerarViajantes(): Traveller[] {
     });
 }
 
-function gerarAvaliacoes(placeId: string, viajantes: Traveller[]): Review[] {
+function gerarAvaliacoes(placeId: string, category: Category, viajantes: Traveller[]): Review[] {
     const n = faker.number.int({ min: 4, max: 9 });
+    // Cada lugar tira os textos de montes embaralhados: o mesmo comentário nunca aparece duas vezes no mesmo lugar.
+    const montes = {
+        celebracao: faker.helpers.shuffle([...CELEBRACOES_POR_CATEGORIA[category], ...CELEBRACOES]),
+        meio: faker.helpers.shuffle([...MEIO_TERMO]),
+        conselho: faker.helpers.shuffle([...CONSELHOS]),
+    };
     const autores = faker.helpers.arrayElements(viajantes.slice(1), n);
     return autores.map((a, i) => {
-        const stars = faker.helpers.weightedArrayElement([
+        let stars = faker.helpers.weightedArrayElement([
             { weight: 52, value: 5 },
             { weight: 30, value: 4 },
             { weight: 9, value: 3 },
             { weight: 6, value: 2 },
             { weight: 3, value: 1 },
         ]);
-        const kind = stars >= 4 ? "celebracao" : stars === 3 ? "meio" : "conselho";
-        const text = faker.helpers.arrayElement(kind === "celebracao" ? CELEBRACOES : kind === "meio" ? MEIO_TERMO : CONSELHOS);
+        let kind: Review["kind"] = stars >= 4 ? "celebracao" : stars === 3 ? "meio" : "conselho";
+        // Monte acabou (raro): a visita conta como celebração, que tem texto de sobra.
+        if (!montes[kind].length) {
+            kind = "celebracao";
+            stars = 4;
+        }
+        const text = montes[kind].pop()!;
         return {
             id: `${placeId}-r${i}`,
             authorId: a.id,
@@ -91,7 +102,7 @@ function gerarLugares(viajantes: Traveller[]): Place[] {
             const city = faker.helpers.arrayElement(CIDADES[region]);
             const name = `${sub.prefixes[k % sub.prefixes.length]} ${nomes.pop()}`;
             const id = slug(name);
-            const reviews = gerarAvaliacoes(id, viajantes);
+            const reviews = gerarAvaliacoes(id, sub.category, viajantes);
             const mean = reviews.reduce((s, r) => s + r.stars, 0) / reviews.length;
             const priceFrom = round5(faker.number.int({ min: sub.priceFrom[0], max: sub.priceFrom[1] }));
             places.push({

@@ -79,7 +79,10 @@
       "padrao": "Tenho boas ideias do litoral à serra. Quer começar por um destes?",
       "umLugar": "Achei um lugar muito bem avaliado em {cidade}: {lugar}. Quer que eu reserve?",
       "queroOutro": "Quero ver {lugar}",
-      "semParceiros": "Guardei seu pedido. Os primeiros parceiros estão chegando e eu te aviso aqui assim que tiver o lugar certo."
+      "semParceiros": "Guardei seu pedido. Os primeiros parceiros estão chegando e eu te aviso aqui assim que tiver o lugar certo.",
+      "lugarEscolhido": "Ótima escolha! Separei {lugar} para {dia}, às {hora}, para {n} pessoas. Quer outro dia, horário ou número de pessoas? É só me dizer.",
+      "ajustado": "Feito! Ajustei para {dia}, às {hora}, para {n} pessoas.",
+      "somosQuatro": "Somos 4"
     },
     "boasVindasSemParceiros": "Oi! Os primeiros parceiros do Boraí estão chegando. Me conte o que você quer viver: eu guardo o pedido e aviso assim que tiver lugar certo para você."
   },
@@ -113,7 +116,12 @@
     "mesesAtras": "visitou há {n} meses",
     "verTodas": "Ver as {n} celebrações",
     "conselhos": "{n} de {total} conselhos recebidos já foram atendidos",
-    "dono": "resposta do dono"
+    "dono": "resposta do dono",
+    "ctaTitulo": "Gostou do que os viajantes contaram? Reserve você também.",
+    "ctaBotao": "Pedir ao concierge para reservar aqui",
+    "verHorarios": "Ver horários",
+    "maisIdeias": "Que tal também?",
+    "pedirCurto": "Pedir ao concierge"
   },
   "reservas": {
     "titulo": "Reservas",
@@ -246,7 +254,8 @@
     "centroHistorico": "Passeio no centro histórico",
     "pousada": "Pousada",
     "hotel": "Hotel",
-    "casa": "Casa inteira"
+    "casa": "Casa inteira",
+    "barbearia": "Barbearia"
   },
   "regioes": {
     "todas": "Todo o estado",

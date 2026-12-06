@@ -79,7 +79,10 @@
       "padrao": "I have great ideas from the coast to the mountains. Want to start with one of these?",
       "umLugar": "I found a highly rated spot in {cidade}: {lugar}. Shall I book it?",
       "queroOutro": "Show me {lugar}",
-      "semParceiros": "I've saved your request. The first partners are arriving and I'll let you know here as soon as there's a great match."
+      "semParceiros": "I've saved your request. The first partners are arriving and I'll let you know here as soon as there's a great match.",
+      "lugarEscolhido": "Great choice! I've set aside {lugar} for {dia} at {hora}, for {n} people. Want another day, time or group size? Just tell me.",
+      "ajustado": "Done! I've changed it to {dia} at {hora}, for {n} people.",
+      "somosQuatro": "We're 4"
     },
     "boasVindasSemParceiros": "Hi! Boraí's first partners are arriving. Tell me what you'd like to do: I'll keep your request and let you know as soon as there's a great match."
   },
@@ -113,7 +116,12 @@
     "mesesAtras": "visited {n} months ago",
     "verTodas": "See all {n} celebrations",
     "conselhos": "{n} of {total} pieces of advice already acted on",
-    "dono": "owner's reply"
+    "dono": "owner's reply",
+    "ctaTitulo": "Liked what travellers said? Book it for yourself.",
+    "ctaBotao": "Ask the concierge to book here",
+    "verHorarios": "See times",
+    "maisIdeias": "You might also like",
+    "pedirCurto": "Ask the concierge"
   },
   "reservas": {
     "titulo": "Bookings",
@@ -246,7 +254,8 @@
     "centroHistorico": "Historic centre walk",
     "pousada": "Inn",
     "hotel": "Hotel",
-    "casa": "Whole house"
+    "casa": "Whole house",
+    "barbearia": "Barber shop"
   },
   "regioes": {
     "todas": "Whole state",

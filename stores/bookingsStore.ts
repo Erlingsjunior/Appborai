@@ -44,7 +44,7 @@ export const useBookingsStore = create<BookingsState>((set, get) => ({
         plan.items
             .filter((it) => !bookings.some((b) => b.placeId === it.placeId && b.status !== "feita"))
             .reverse()
-            .forEach((it) => add({ placeId: it.placeId, dayLabelKey: it.dayKey, time: it.time, people: plan.people }));
+            .forEach((it) => add({ placeId: it.placeId, dayLabelKey: it.dayKey, dateLabel: it.dateLabel, time: it.time, people: plan.people }));
     },
     rate: (bookingId, stars) => set((s) => ({ rated: { ...s.rated, [bookingId]: stars } })),
 }));

@@ -1,43 +1,76 @@
 /**
- * BoraiTabBar — a barra de abas da Tagged (AnimatedTabBar) adaptada:
+ * BoraiTabBar — menu flutuante e translúcido, no mesmo jeito da pílula de passos
+ * do appborai.com ("Pedir · Plano · Lugar · QR Code · Celebrar"):
  *
- *     [Início  Explorar]   [ ◉ Concierge ]   [Reservas  Perfil]
+ *     ( Início  Explorar  [✦ Concierge]  Reservas  Perfil )
  *
- * Pares mais próximos entre si (ergonomia de uma mão, como na Tagged),
- * Concierge no meio em pílula Maré (o coração do app) e a aba Perfil com
- * a foto/inicial da pessoa e um fio fino na cor da marca.
- * Ainda falta (vem da Tagged quando fizer sentido): esconder ao rolar
- * para baixo (TabBarVisibilityContext + reanimated).
+ * - Pílula solta da borda (respeita a área segura), fundo com desfoque, sombra leve.
+ * - A aba ativa ganha uma pílula Maré clarinha por dentro que DESLIZA entre as abas.
+ * - O Concierge fica no meio, sempre em destaque (pílula Maré).
+ * - Some ao rolar para baixo e volta ao rolar para cima (stores/tabBarStore).
+ * - O conteúdo das telas passa por baixo (Screen deixa espaço no fim).
  */
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Animated, Platform, Pressable, StyleSheet, Text, View, type LayoutRectangle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { Avatar } from "@/components/UI";
 import { useAuthStore } from "@/stores/authStore";
+import { useTabBarStore } from "@/stores/tabBarStore";
 import { catalogo } from "@/services/catalogo";
 
 const c = theme.colors;
-const GROUPS: string[][] = [["inicio", "explorar"], ["concierge"], ["reservas", "perfil"]];
+const ORDER = ["inicio", "explorar", "concierge", "reservas", "perfil"];
 
 export const TAB_BAR_HEIGHT = 64;
 
 export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const insets = useSafeAreaInsets();
     const user = useAuthStore((s) => s.user);
+    const hidden = useTabBarStore((s) => s.hidden);
+    const setHidden = useTabBarStore((s) => s.setHidden);
     const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
+
+    const [boxes, setBoxes] = useState<Record<string, LayoutRectangle>>({});
+    const x = useRef(new Animated.Value(0)).current;
+    const w = useRef(new Animated.Value(0)).current;
+    const shift = useRef(new Animated.Value(0)).current;
+    const bottom = Math.max(insets.bottom, 12);
+
+    const activeName = state.routes[state.index]?.name;
+    const box = boxes[activeName];
+
+    // Trocou de aba: o menu sempre volta.
+    useEffect(() => setHidden(false), [state.index, setHidden]);
+
+    useEffect(() => {
+        if (!box) return;
+        Animated.parallel([
+            Animated.spring(x, { toValue: box.x, useNativeDriver: false, friction: 9, tension: 80 }),
+            Animated.spring(w, { toValue: box.width, useNativeDriver: false, friction: 9, tension: 80 }),
+        ]).start();
+    }, [box, x, w]);
+
+    useEffect(() => {
+        Animated.timing(shift, { toValue: hidden ? TAB_BAR_HEIGHT + bottom + 24 : 0, duration: 220, useNativeDriver: true }).start();
+    }, [hidden, bottom, shift]);
 
     const renderTab = (name: string) => {
         const route = state.routes.find((r) => r.name === name);
         if (!route) return null;
         const { options } = descriptors[route.key];
-        const focused = state.routes[state.index]?.key === route.key;
+        const focused = activeName === name;
         const label = (options.title ?? name) as string;
         const onPress = () => {
             const ev = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!focused && !ev.defaultPrevented) navigation.navigate(route.name, route.params);
+        };
+        const onLayout = (e: { nativeEvent: { layout: LayoutRectangle } }) => {
+            const l = e.nativeEvent.layout;
+            setBoxes((b) => (b[name]?.x === l.x && b[name]?.width === l.width ? b : { ...b, [name]: l }));
         };
 
         if (name === "concierge") {
@@ -45,12 +78,13 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
                 <Pressable
                     key={route.key}
                     onPress={onPress}
+                    onLayout={onLayout}
                     accessibilityRole="button"
                     accessibilityState={focused ? { selected: true } : {}}
                     accessibilityLabel={label}
                     style={({ pressed }) => [styles.pill, { backgroundColor: pressed || focused ? c.primaryDark : c.primary }]}
                 >
-                    <Ionicons name="sparkles" size={18} color="#fff" />
+                    <Ionicons name="sparkles" size={16} color="#fff" />
                     <Text style={styles.pillText}>{label}</Text>
                 </Pressable>
             );
@@ -60,60 +94,88 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
         const icon =
             name === "perfil" ? (
                 <View style={[styles.ring, { borderColor: focused ? c.primary : "transparent" }]}>
-                    <Avatar name={me.name || user?.name || ""} colors={me.avatar} size={24} />
+                    <Avatar name={me.name || user?.name || ""} colors={me.avatar} size={22} />
                 </View>
             ) : (
-                options.tabBarIcon?.({ focused, color, size: 24 })
+                options.tabBarIcon?.({ focused, color, size: 22 })
             );
 
         return (
             <Pressable
                 key={route.key}
                 onPress={onPress}
+                onLayout={onLayout}
                 accessibilityRole="button"
                 accessibilityState={focused ? { selected: true } : {}}
                 accessibilityLabel={label}
                 style={styles.tab}
             >
                 {icon}
-                <Text style={[styles.label, { color }]}>{label}</Text>
+                <Text style={[styles.label, { color }]} numberOfLines={1} adjustsFontSizeToFit>
+                    {label}
+                </Text>
             </Pressable>
         );
     };
 
     return (
-        <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-            {GROUPS.map((g, i) => (
-                <View key={i} style={styles.pair}>
-                    {g.map(renderTab)}
-                </View>
-            ))}
-        </View>
+        <Animated.View pointerEvents="box-none" style={[styles.wrap, { bottom, transform: [{ translateY: shift }] }]}>
+            <View style={styles.shadow}>
+                <BlurView intensity={40} tint="light" style={styles.glass}>
+                    {box ? <Animated.View style={[styles.active, { left: x, width: w }]} /> : null}
+                    {ORDER.map(renderTab)}
+                </BlurView>
+            </View>
+        </Animated.View>
     );
 }
 
 const styles = StyleSheet.create({
-    bar: {
-        flexDirection: "row",
-        justifyContent: "space-around",
-        alignItems: "center",
-        backgroundColor: c.surface,
-        borderTopWidth: 1,
-        borderTopColor: c.border,
-        paddingTop: 8,
-        paddingHorizontal: 4,
+    wrap: { position: "absolute", left: 14, right: 14 },
+    shadow: {
+        borderRadius: theme.borderRadius.full,
+        shadowColor: "#16191C",
+        shadowOpacity: 0.12,
+        shadowRadius: 18,
+        shadowOffset: { width: 0, height: 6 },
+        elevation: 8,
     },
-    pair: { flexDirection: "row", alignItems: "center", gap: 2 },
-    tab: { alignItems: "center", justifyContent: "center", paddingVertical: 4, paddingHorizontal: 4, minWidth: 58 },
-    label: { fontSize: 11, marginTop: 3, fontWeight: "600" },
+    glass: {
+        flexDirection: "row",
+        alignItems: "center",
+        height: TAB_BAR_HEIGHT,
+        paddingHorizontal: 6,
+        borderRadius: theme.borderRadius.full,
+        overflow: "hidden",
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.7)",
+        // Fundo semiopaco: garante leitura mesmo onde o desfoque não existe.
+        backgroundColor: Platform.OS === "android" ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.72)",
+    },
+    active: {
+        position: "absolute",
+        top: 6,
+        bottom: 6,
+        borderRadius: theme.borderRadius.full,
+        backgroundColor: c.primarySoft,
+        borderWidth: 1,
+        borderColor: "rgba(10,110,140,0.12)",
+        shadowColor: "#000",
+        shadowOpacity: 0.08,
+        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 1 },
+    },
+    tab: { flex: 1, alignItems: "center", justifyContent: "center", height: "100%", paddingHorizontal: 2 },
+    label: { fontSize: 11, marginTop: 2, fontWeight: "600" },
     pill: {
         flexDirection: "row",
         alignItems: "center",
-        gap: 6,
-        paddingHorizontal: 16,
-        height: 44,
+        gap: 5,
+        paddingHorizontal: 13,
+        height: 48,
         borderRadius: theme.borderRadius.full,
+        marginHorizontal: 2,
     },
-    pillText: { color: "#fff", fontFamily: theme.font.title, fontSize: 14 },
-    ring: { borderWidth: 1.5, borderRadius: 16, padding: 1.5 },
+    pillText: { color: "#fff", fontFamily: theme.font.title, fontSize: 13 },
+    ring: { borderWidth: 1.5, borderRadius: 15, padding: 1.5 },
 });

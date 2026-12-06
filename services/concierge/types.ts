@@ -17,9 +17,11 @@ export type PlanItem = {
     /** "Jantar · mesa na varanda" — já no idioma do pedido */
     label: string;
     time: string; // "20:00"
-    /** "hoje" | "amanhã" — já no idioma do pedido */
+    /** "hoje" | "amanhã" | "sábado" — já no idioma do pedido */
     dayLabel: string;
-    dayKey: "hoje" | "amanha";
+    dayKey: "hoje" | "amanha" | "data";
+    /** data curta para o bilhete ("sáb., 12/12"), quando dayKey = "data" */
+    dateLabel?: string;
 };
 
 export type ConciergePlan = {

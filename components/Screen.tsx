@@ -2,8 +2,12 @@ import React from "react";
 import { ScrollView, StyleSheet, View, type ScrollViewProps } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { theme } from "@/constants/Theme";
+import { TAB_BAR_SPACE, onScrollHideTabBar } from "@/stores/tabBarStore";
 
-/** Fundo da tela + área segura + rolagem. Miolo com 16px de margem. */
+/**
+ * Fundo da tela + área segura + rolagem. Miolo com 16px de margem.
+ * O conteúdo passa por baixo do menu flutuante: sobra espaço no fim e o menu some ao rolar para baixo.
+ */
 export function Screen({
     children,
     scroll = true,
@@ -15,15 +19,17 @@ export function Screen({
         <SafeAreaView style={styles.safe} edges={edges}>
             {scroll ? (
                 <ScrollView
-                    contentContainerStyle={[padded && styles.pad, { paddingBottom: 32 }]}
+                    contentContainerStyle={[padded && styles.pad, { paddingBottom: TAB_BAR_SPACE }]}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
+                    onScroll={onScrollHideTabBar}
+                    scrollEventThrottle={16}
                     {...rest}
                 >
                     {children}
                 </ScrollView>
             ) : (
-                <View style={[{ flex: 1 }, padded && styles.pad]}>{children}</View>
+                <View style={[{ flex: 1, paddingBottom: TAB_BAR_SPACE }, padded && styles.pad]}>{children}</View>
             )}
         </SafeAreaView>
     );
