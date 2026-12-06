@@ -265,6 +265,7 @@ export default function Lugar() {
                                     variant="contorno"
                                     label={t("lugar.verTodas", { n: celebrations.length })}
                                     onPress={() => setAllReviews(true)}
+                                    style={{ alignSelf: "center", paddingHorizontal: 20 }}
                                 />
                             ) : null}
                         </View>
@@ -298,8 +299,11 @@ export default function Lugar() {
                     <View style={styles.cta}>
                         <Ionicons name="sparkles" size={22} color={c.primary} />
                         <Text style={styles.ctaTitle}>{t("lugar.ctaTitulo")}</Text>
-                        <Button label={t("lugar.ctaBotao")} onPress={askConcierge} style={{ alignSelf: "stretch" }} />
-                        <Button label={t("lugar.verHorarios")} variant="contorno" icon="time-outline" onPress={() => setSheet(true)} style={{ alignSelf: "stretch" }} />
+                        <Button compact label={t("lugar.ctaBotao")} onPress={askConcierge} style={{ paddingHorizontal: 20 }} />
+                        <Pressable onPress={() => setSheet(true)} accessibilityRole="button" style={styles.ctaLink} hitSlop={8}>
+                            <Ionicons name="time-outline" size={16} color={c.primary} />
+                            <Text style={styles.ctaLinkText}>{t("lugar.verHorarios")}</Text>
+                        </Pressable>
                     </View>
 
                     <View style={{ marginTop: 26 }}>
@@ -308,8 +312,21 @@ export default function Lugar() {
                 </View>
             </ScrollView>
             <View style={styles.footer}>
-                <Button label={t("reservar.botao")} icon="calendar" onPress={() => setSheet(true)} style={{ flex: 1 }} />
-                <Button label={t("abas.concierge")} icon="sparkles" variant="suave" onPress={askConcierge} style={{ flex: 1 }} />
+                <View style={{ flex: 1 }}>
+                    <Text style={styles.footPrice}>{money(place.priceFrom, language)}</Text>
+                    <Text style={styles.footLabel} numberOfLines={1}>
+                        {t(place.category === "hospedagem" ? "lugar.aPartirNoite" : "lugar.aPartir")}
+                    </Text>
+                </View>
+                <Pressable
+                    onPress={askConcierge}
+                    style={({ pressed }) => [styles.footRound, pressed && { backgroundColor: "#D6EAF0" }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("lugar.pedirConcierge")}
+                >
+                    <Ionicons name="sparkles" size={18} color={c.primary} />
+                </Pressable>
+                <Button compact label={t("reservar.botao")} onPress={() => setSheet(true)} style={{ paddingHorizontal: 22 }} />
             </View>
             <BookingSheet place={place} open={sheet} onClose={() => setSheet(false)} />
         </SafeAreaView>
@@ -418,13 +435,19 @@ const styles = StyleSheet.create({
     openText: { color: c.success, fontWeight: "600", fontSize: 14 },
     footer: {
         flexDirection: "row",
+        alignItems: "center",
         gap: 10,
-        padding: 16,
-        paddingTop: 10,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
         backgroundColor: c.surface,
         borderTopWidth: 1,
         borderTopColor: c.border,
     },
+    footPrice: { fontFamily: theme.font.title, fontSize: 17, color: c.text.primary },
+    footLabel: { fontSize: 12, color: c.text.secondary },
+    footRound: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.primarySoft, alignItems: "center", justifyContent: "center" },
+    ctaLink: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6 },
+    ctaLinkText: { color: c.primary, fontWeight: "600", fontSize: 14 },
     modalRoot: { flex: 1, justifyContent: "flex-end" },
     backdrop: {
         ...StyleSheet.absoluteFillObject,
