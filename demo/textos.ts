@@ -148,7 +148,7 @@ export const SUBTIPOS: SubtypeDef[] = [
             { name: T("Batida de maracujá", "Passion fruit batida", "Batida de maracuyá"), price: [25, 35] },
             { name: T("Porção de isca de peixe", "Fried fish bites", "Porción de pescado frito"), price: [55, 79] },
         ],
-        tags: [T("Pé na areia", "Toes in the sand", "Pies en la arena"), T("Pôr do sol", "Sunset", "Atardecer")],
+        tags: [T("Pé na areia", "Toes in the sand", "Pies en la arena"), T("Pôr do sol", "Sunset", "Atardecer"), T("Música ao vivo", "Live music", "Música en vivo")],
         now: [T("Cadeiras livres para o pôr do sol", "Chairs free for sunset", "Sillas libres para el atardecer")],
         detail: T("Cadeira na areia", "Chair on the sand", "Silla en la arena"), colors: ["#FBE3C0", "#F3C77A", "#4FA3BC"],
     },

@@ -54,7 +54,8 @@
     "verTodos": "Ver todos",
     "amanhecer": "Para mañana temprano",
     "regiao": "Estado de São Paulo",
-    "bomDiaSemNome": "¡Buenos días!"
+    "bomDiaSemNome": "¡Buenos días!",
+    "ver": "Ver"
   },
   "concierge": {
     "titulo": "Tu conserje",
@@ -96,7 +97,11 @@
     "achados": "{n} lugares para ti",
     "nadaTitulo": "¿Y si ampliamos la búsqueda?",
     "nadaTexto": "Con otra palabra u otra región aparecen muchos lugares buenos.",
-    "verTudo": "Ver todos los lugares"
+    "verTudo": "Ver todos los lugares",
+    "chamadasTitulo": "Para ahora",
+    "lugaresN": "{n} lugares",
+    "filtro": "Filtro",
+    "tirarFiltro": "Quitar filtro"
   },
   "lugar": {
     "pedidoConcierge": "Quiero reservar en {lugar}",
@@ -223,7 +228,11 @@
     "roteiro": "Ver itinerario",
     "abaFotos": "Fotos",
     "abaVisitas": "Visitas",
-    "sair": "Cerrar sesión"
+    "sair": "Cerrar sesión",
+    "editar": "Editar perfil",
+    "verTagged": "Ver en Tagged",
+    "visitante": "Visitante",
+    "semLogin": "Entra con tu cuenta de Tagged para tener tu perfil"
   },
   "proximo": {
     "titulo": "¿Qué tal el próximo?"
@@ -308,5 +317,13 @@
     "agora": "Actualizar ahora",
     "depois": "Después",
     "falhou": "La descarga no funcionó. Inténtalo de nuevo en un momento."
+  },
+  "chamadas": {
+    "vagaAgora": "Con lugar ahora",
+    "barMusica": "Bares con música hoy",
+    "jantarHoje": "Restaurantes con mesa para esta noche",
+    "culturaAberta": "Cultura: talleres y museos abiertos",
+    "passeioCedo": "Paseos que salen mañana temprano",
+    "bemEstarLivre": "Bienestar con horario libre"
   }
 }

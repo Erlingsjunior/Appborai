@@ -10,6 +10,7 @@
 import type { FotoRef } from "@/components/UI/FocusImage";
 import { MODO_DEMO } from "@/config/demo";
 import type { Booking, DemoConversation, Place, Traveller, Txt } from "@/types/borai";
+import { perfilDaPessoa } from "@/services/perfil";
 import { CONVERSAS_PRONTAS, FOTOS, FOTOS_FOCO, FOTOS_MEDIDAS, gerarDemo } from "@/demo";
 
 const demo = MODO_DEMO ? gerarDemo() : null;
@@ -42,23 +43,13 @@ export const catalogo = {
         return this.travellers().find((t) => t.id === id);
     },
 
-    /** Quem está usando o app. Na demonstração, a primeira viajante inventada. */
-    me(user: AuthLike): Traveller {
-        if (demo) return demo.travellers[0];
-        return {
-            id: user?.uid ?? "eu",
-            name: user?.name ?? "",
-            handle: user?.handle ?? "",
-            homeCity: "",
-            bio: { pt: "", en: "", es: "" },
-            interests: [],
-            visits: 0,
-            photos: 0,
-            advice: 0,
-            followers: 0,
-            cities: [],
-            avatar: ["#7FB8C9", "#0A6E8C"],
-        };
+    /**
+     * Quem está usando o app: SEMPRE a pessoa logada (nome e @ da conta Tagged).
+     * A demonstração nunca troca quem está logado; ela só preenche os outros viajantes e os lugares.
+     * Os números contam só as visitas comprovadas da própria pessoa.
+     */
+    me(user: AuthLike, feitas: { cidade: string }[] = []): Traveller {
+        return perfilDaPessoa(user, feitas);
     },
 
     initialBookings(): Booking[] {

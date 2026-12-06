@@ -3,7 +3,9 @@
  *
  * O Boraí usa a MESMA conta da Tagged e do Blimey (login unificado T.I.Sunami,
  * Firebase Auth). Hoje esta função só finge: aceita qualquer e-mail e senha
- * com formato válido e devolve a viajante de exemplo. Nada sai do aparelho.
+ * com formato válido e monta o nome e o @ a partir do e-mail digitado.
+ * Nada sai do aparelho. Por isso o nome ainda não é o da conta Tagged:
+ * isso chega quando o login de verdade for ligado (passos abaixo).
  *
  * O QUE FALTA para virar login de verdade (detalhes em docs/LOGIN-TAGGED.md):
  *  1. O Erling decidir: usar o MESMO projeto Firebase da Tagged (recomendado,
@@ -18,6 +20,8 @@
  *  6. "Esqueci a senha" e "Criar conta" passam a usar o mesmo serviço.
  */
 
+import { arrobaDoEmail, nomeDoEmail } from "@/services/perfil";
+
 export type BoraiUser = {
     uid: string;
     name: string;
@@ -29,9 +33,11 @@ export type SignInResult = { ok: true; user: BoraiUser } | { ok: false; reason: 
 
 export async function signInWithTagged(email: string, _password: string): Promise<SignInResult> {
     await new Promise((r) => setTimeout(r, 500));
+    // Rascunho: nome e @ saem do e-mail digitado, nunca de uma pessoa inventada.
+    const handle = arrobaDoEmail(email);
     return {
         ok: true,
-        user: { uid: "demo-ana", name: "Ana Ribeiro", email, handle: "@ana.viaja" },
+        user: { uid: handle.slice(1) || "eu", name: nomeDoEmail(email), email, handle },
     };
 }
 

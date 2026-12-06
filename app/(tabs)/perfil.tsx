@@ -1,6 +1,10 @@
-/** 7 · Perfil do viajante — rede social leve: fotos, visitas, seguir. */
+/**
+ * 7 · Perfil da pessoa logada: fotos, visitas e números DELA.
+ * Nunca tem "Seguir" (isso é só no perfil de outro viajante): tem "Editar perfil" e "Ver no Tagged".
+ * Os botões vêm de acoesDoPerfil(), coberta pelo teste __tests__/perfil.test.mjs.
+ */
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
@@ -13,6 +17,7 @@ import { useTx } from "@/hooks/useTx";
 import { useI18n } from "@/hooks/useI18n";
 import { useAuthStore } from "@/stores/authStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
+import { acoesDoPerfil, TAGGED_EDITAR, TAGGED_PERFIL_WEB, type AcaoPerfil } from "@/services/perfil";
 
 const c = theme.colors;
 
@@ -23,17 +28,25 @@ export default function Perfil() {
     const bookings = useBookingsStore((s) => s.bookings);
     const done = bookings.filter((b) => b.status === "feita");
     const [tab, setTab] = useState<"fotos" | "visitas">("fotos");
-    const [following, setFollowing] = useState(false);
     const tx = useTx();
-    const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
-    const name = me.name || user?.name || "";
     const visited = done.map((b) => catalogo.place(b.placeId)).filter((p) => p != null);
+    const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null, visited.map((p) => ({ cidade: p.city })));
+    const name = me.name || t("perfil.visitante");
+    const acoes = acoesDoPerfil(user?.uid, me.id);
+    const verNoTagged = () => Linking.openURL(TAGGED_PERFIL_WEB + encodeURIComponent(me.id)).catch(() => {});
+    const editar = () => Linking.openURL(TAGGED_EDITAR).catch(verNoTagged);
+    const BOTAO: Record<AcaoPerfil, React.ComponentProps<typeof Button>> = {
+        editar: { label: t("perfil.editar"), icon: "create-outline", variant: "cheio", onPress: editar },
+        verTagged: { label: t("perfil.verTagged"), icon: "open-outline", variant: "contorno", onPress: verNoTagged },
+        seguir: { label: t("perfil.seguir"), icon: "person-add", variant: "cheio", onPress: () => {} },
+        roteiro: { label: t("perfil.roteiro"), icon: "map-outline", variant: "contorno", onPress: () => router.push("/explorar") },
+    };
 
     const stats: [number, string][] = [
         [me.visits, t("perfil.visitas")],
         [me.photos, t("perfil.fotos")],
         [me.advice, t("perfil.conselhos")],
-        [me.followers + (following ? 1 : 0), t("perfil.seguidores")],
+        [me.followers, t("perfil.seguidores")],
     ];
 
     return (
@@ -45,7 +58,7 @@ export default function Perfil() {
                     <LanguagePicker />
                 </View>
                 {name ? <Text style={styles.name}>{name}</Text> : null}
-                <Text style={styles.handle}>{[me.handle || user?.handle, t("perfil.mesmaConta")].filter(Boolean).join(" · ")}</Text>
+                <Text style={styles.handle}>{user ? [me.handle, t("perfil.mesmaConta")].filter(Boolean).join(" · ") : t("perfil.semLogin")}</Text>
                 <Text style={styles.bio}>{tx(me.bio) || t("vazio.bio")}</Text>
                 <DemoBadge style={{ marginTop: 8 }} />
 
@@ -59,17 +72,12 @@ export default function Perfil() {
                 </View>
 
                 <View style={styles.actions}>
-                    <Button
-                        label={following ? t("perfil.seguindo") : t("perfil.seguir")}
-                        icon={following ? "checkmark" : "person-add"}
-                        variant={following ? "suave" : "cheio"}
-                        onPress={() => setFollowing((v) => !v)}
-                        style={{ flex: 1 }}
-                    />
-                    <Button label={t("perfil.roteiro")} variant="contorno" icon="map-outline" onPress={() => router.push("/explorar")} style={{ flex: 1 }} />
+                    {acoes.map((a) => (
+                        <Button key={a} {...BOTAO[a]} compact style={{ flex: 1 }} />
+                    ))}
                 </View>
 
-                <View style={styles.cities}>
+                <View style={[styles.cities, !me.cities.length && { marginVertical: 8 }]}>
                     {me.cities.map((city) => (
                         <Chip key={city} label={city} icon="location-outline" tone="mare" />
                     ))}

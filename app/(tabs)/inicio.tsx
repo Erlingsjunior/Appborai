@@ -15,6 +15,7 @@ import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { useAuthStore } from "@/stores/authStore";
+import { CHAMADAS } from "@/services/chamadas";
 
 const c = theme.colors;
 
@@ -32,7 +33,7 @@ export default function Inicio() {
     const greet = useConciergeStore((s) => s.greet);
     const [text, setText] = useState("");
     const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
-    const first = (me.name || user?.name || "").split(" ")[0];
+    const first = me.name.split(" ")[0];
 
     const places = catalogo.places();
     const near = useMemo(() => [...places].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6), [places]);
@@ -41,6 +42,7 @@ export default function Inicio() {
         [places],
     );
     const ready = catalogo.conversations();
+    const comVaga = useMemo(() => places.filter(CHAMADAS[0].filtro).length, [places]);
 
     const ask = (q: string) => {
         greet();
@@ -61,7 +63,7 @@ export default function Inicio() {
                     <Text style={styles.hello}>{first ? t("inicio.bomDia", { nome: first }) : t("inicio.bomDiaSemNome")}</Text>
                     <DemoBadge />
                 </View>
-                <Avatar name={me.name || user?.name || ""} colors={me.avatar} size={42} />
+                <Avatar name={me.name} colors={me.avatar} size={42} />
             </View>
 
             <Text style={styles.title}>{t("inicio.pergunta")}</Text>
@@ -104,15 +106,30 @@ export default function Inicio() {
                         <View style={styles.shortcutIcon}>
                             <Ionicons name={s.icon} size={22} color={c.primary} />
                         </View>
-                        <Text style={styles.shortcutText}>{t(`categorias.${s.key}`)}</Text>
+                        <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                            {t(`categorias.${s.key}`)}
+                        </Text>
                     </Pressable>
                 ))}
             </View>
 
-            <View style={styles.pulse}>
-                <View style={styles.pulseDot} />
-                <Text style={styles.pulseText}>{places.length ? t("inicio.agora", { n: places.length }) : t("vazio.inicioPulso")}</Text>
-            </View>
+            {comVaga ? (
+                <Pressable
+                    style={({ pressed }) => [styles.pulse, pressed && styles.pulsePressed]}
+                    onPress={() => router.push({ pathname: "/explorar", params: { chamada: "vagaAgora" } })}
+                    accessibilityRole="button"
+                >
+                    <View style={styles.pulseDot} />
+                    <Text style={styles.pulseText}>{t("inicio.agora", { n: comVaga })}</Text>
+                    <Text style={styles.pulseVer}>{t("inicio.ver")}</Text>
+                    <Ionicons name="chevron-forward" size={16} color="#7A4F0E" />
+                </Pressable>
+            ) : (
+                <View style={styles.pulse}>
+                    <View style={styles.pulseDot} />
+                    <Text style={styles.pulseText}>{t("vazio.inicioPulso")}</Text>
+                </View>
+            )}
 
             {places.length ? (
                 <>
@@ -165,7 +182,7 @@ const styles = StyleSheet.create({
     send: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.primary, alignItems: "center", justifyContent: "center" },
     chips: { gap: 8, paddingVertical: 14, paddingRight: 16 },
     shortcuts: { flexDirection: "row", justifyContent: "space-between", marginBottom: 18 },
-    shortcut: { alignItems: "center", gap: 6, padding: 6, borderRadius: theme.borderRadius.md, width: "24%" },
+    shortcut: { alignItems: "center", gap: 6, paddingVertical: 6, paddingHorizontal: 0, borderRadius: theme.borderRadius.md, width: "24%" },
     shortcutIcon: {
         width: 56,
         height: 56,
@@ -176,8 +193,10 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
     },
-    shortcutText: { fontSize: 13, color: c.text.primary, fontWeight: "500", textAlign: "center" },
+    shortcutText: { fontSize: 12, color: c.text.primary, fontWeight: "500", textAlign: "center" },
     pulse: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: c.sunSoft, padding: 12, borderRadius: theme.borderRadius.md, marginBottom: 20 },
     pulseDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.sun },
+    pulsePressed: { backgroundColor: "#F8E2BC", transform: [{ scale: 0.99 }] },
     pulseText: { flex: 1, fontSize: 13, color: "#7A4F0E", lineHeight: 18 },
+    pulseVer: { fontSize: 13, color: "#7A4F0E", fontWeight: "700" },
 });

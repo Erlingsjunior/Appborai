@@ -54,7 +54,8 @@
     "verTodos": "See all",
     "amanhecer": "For early tomorrow",
     "regiao": "São Paulo State",
-    "bomDiaSemNome": "Good morning!"
+    "bomDiaSemNome": "Good morning!",
+    "ver": "See"
   },
   "concierge": {
     "titulo": "Your concierge",
@@ -96,7 +97,11 @@
     "achados": "{n} places for you",
     "nadaTitulo": "How about widening the search?",
     "nadaTexto": "Another word or region brings up plenty of good places.",
-    "verTudo": "See all places"
+    "verTudo": "See all places",
+    "chamadasTitulo": "Right now",
+    "lugaresN": "{n} places",
+    "filtro": "Filter",
+    "tirarFiltro": "Remove filter"
   },
   "lugar": {
     "pedidoConcierge": "I'd like to book at {lugar}",
@@ -223,7 +228,11 @@
     "roteiro": "See itinerary",
     "abaFotos": "Photos",
     "abaVisitas": "Visits",
-    "sair": "Sign out"
+    "sair": "Sign out",
+    "editar": "Edit profile",
+    "verTagged": "View on Tagged",
+    "visitante": "Visitor",
+    "semLogin": "Sign in with your Tagged account to have your profile"
   },
   "proximo": {
     "titulo": "How about the next one?"
@@ -308,5 +317,13 @@
     "agora": "Update now",
     "depois": "Later",
     "falhou": "The download didn't work. Please try again in a moment."
+  },
+  "chamadas": {
+    "vagaAgora": "Open spots now",
+    "barMusica": "Bars with live music tonight",
+    "jantarHoje": "Restaurants with a table tonight",
+    "culturaAberta": "Culture: studios and museums open",
+    "passeioCedo": "Tours leaving early tomorrow",
+    "bemEstarLivre": "Wellness with free slots"
   }
 }

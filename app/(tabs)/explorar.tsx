@@ -1,4 +1,7 @@
-/** Explorar — todos os parceiros: busca, tipo de atividade e região. (O mapa entra depois.) */
+/**
+ * Explorar — todos os parceiros: chamadas por assunto, busca, tipo de atividade e região. (O mapa entra depois.)
+ * ?chamada=vagaAgora (vinda do Início) abre já filtrado; o número de cada chamada é contado do catálogo.
+ */
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -11,6 +14,7 @@ import { catalogo } from "@/services/catalogo";
 import { CATEGORIES, type Category, type Region } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
+import { chamada as acharChamada, chamadasComLugares, type ChamadaKey } from "@/services/chamadas";
 
 const c = theme.colors;
 const REGIONS: Region[] = ["litoral", "serra", "interior"];
@@ -25,8 +29,18 @@ export default function Explorar() {
     const { t } = useI18n();
     const tx = useTx();
     const router = useRouter();
-    const params = useLocalSearchParams<{ categoria?: Category }>();
+    const params = useLocalSearchParams<{ categoria?: Category; chamada?: ChamadaKey }>();
     const [cat, setCat] = useState<Category | "todos">(params.categoria ?? "todos");
+    const [chamadaKey, setChamadaKey] = useState<ChamadaKey | undefined>(acharChamada(params.chamada)?.key);
+    useEffect(() => {
+        const ch = acharChamada(params.chamada);
+        if (ch) {
+            setChamadaKey(ch.key);
+            setCat("todos");
+            setRegion("todas");
+            setQ("");
+        }
+    }, [params.chamada]);
     const [region, setRegion] = useState<Region | "todas">("todas");
     const [q, setQ] = useState("");
     useEffect(() => {
@@ -34,9 +48,12 @@ export default function Explorar() {
     }, [params.categoria]);
 
     const places = catalogo.places();
+    const chamadas = useMemo(() => chamadasComLugares(places), [places]);
+    const ativa = acharChamada(chamadaKey);
     const list = useMemo(() => {
         const words = norm(q).split(/\s+/).filter(Boolean);
         return places
+            .filter((p) => !ativa || ativa.filtro(p))
             .filter((p) => cat === "todos" || p.category === cat)
             .filter((p) => region === "todas" || p.region === region)
             .filter((p) => {
@@ -45,12 +62,13 @@ export default function Explorar() {
                 return words.every((w) => hay.includes(w));
             })
             .sort((a, b) => b.rating - a.rating || b.visits - a.visits);
-    }, [places, cat, region, q, t, tx]);
+    }, [places, ativa, cat, region, q, t, tx]);
 
     const clear = () => {
         setQ("");
         setCat("todos");
         setRegion("todas");
+        setChamadaKey(undefined);
     };
 
     return (
@@ -60,6 +78,34 @@ export default function Explorar() {
                 <DemoBadge />
             </View>
             <Text style={styles.sub}>{places.length ? t("explorar.sub", { n: places.length }) : t("vazio.explorarSub")}</Text>
+
+            {chamadas.length ? (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.callRow}>
+                    {chamadas.map(({ chamada: ch, n }) => {
+                        const on = ch.key === chamadaKey;
+                        return (
+                            <Pressable
+                                key={ch.key}
+                                onPress={() => setChamadaKey(on ? undefined : ch.key)}
+                                style={({ pressed }) => [styles.call, on && styles.callOn, pressed && styles.callPressed]}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected: on }}
+                            >
+                                <View style={[styles.callIcon, on && { backgroundColor: "rgba(255,255,255,0.2)" }]}>
+                                    <Ionicons name={ch.icon as keyof typeof Ionicons.glyphMap} size={18} color={on ? "#fff" : c.primary} />
+                                </View>
+                                <Text style={[styles.callText, on && { color: "#fff" }]} numberOfLines={2}>
+                                    {t(`chamadas.${ch.key}`)}
+                                </Text>
+                                <View style={styles.callFoot}>
+                                    <Text style={[styles.callN, on && { color: "#fff" }]}>{t("explorar.lugaresN", { n })}</Text>
+                                    <Ionicons name={on ? "close" : "chevron-forward"} size={16} color={on ? "#fff" : c.primary} />
+                                </View>
+                            </Pressable>
+                        );
+                    })}
+                </ScrollView>
+            ) : null}
 
             <View style={styles.search}>
                 <Ionicons name="search" size={18} color={c.text.secondary} />
@@ -107,7 +153,12 @@ export default function Explorar() {
                 />
             ) : list.length ? (
                 <View style={{ gap: 14 }}>
-                    <Text style={styles.count}>{t("explorar.achados", { n: list.length })}</Text>
+                    <View style={styles.countRow}>
+                        <Text style={styles.count}>{t("explorar.achados", { n: list.length })}</Text>
+                        {ativa ? (
+                            <Chip label={t(`chamadas.${ativa.key}`)} icon="close" selected onPress={() => setChamadaKey(undefined)} />
+                        ) : null}
+                    </View>
                     {list.map((p) => (
                         <PlaceCard key={p.id} place={p} wide />
                     ))}
@@ -138,4 +189,13 @@ const styles = StyleSheet.create({
     searchInput: { flex: 1, fontSize: 15, color: c.text.primary, height: "100%" },
     chips: { gap: 8, paddingVertical: 12, paddingRight: 16 },
     count: { fontSize: 13, color: c.text.secondary, fontWeight: "600" },
+    countRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" },
+    callRow: { gap: 10, paddingTop: 14, paddingRight: 16 },
+    call: { width: 156, minHeight: 118, backgroundColor: c.surface, borderRadius: theme.borderRadius.lg, borderWidth: 1, borderColor: c.border, padding: 12, gap: 8 },
+    callOn: { backgroundColor: c.primary, borderColor: c.primary },
+    callPressed: { transform: [{ scale: 0.97 }], opacity: 0.92 },
+    callIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: c.primarySoft, alignItems: "center", justifyContent: "center" },
+    callText: { fontSize: 14, lineHeight: 19, fontWeight: "600", color: c.text.primary, flex: 1 },
+    callFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+    callN: { fontSize: 13, color: c.primary, fontWeight: "700" },
 });

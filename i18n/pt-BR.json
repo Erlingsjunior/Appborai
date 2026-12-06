@@ -54,7 +54,8 @@
     "verTodos": "Ver todos",
     "amanhecer": "Para amanhã cedo",
     "regiao": "Estado de São Paulo",
-    "bomDiaSemNome": "Bom dia!"
+    "bomDiaSemNome": "Bom dia!",
+    "ver": "Ver"
   },
   "concierge": {
     "titulo": "Seu concierge",
@@ -96,7 +97,11 @@
     "achados": "{n} lugares para você",
     "nadaTitulo": "Que tal ampliar a busca?",
     "nadaTexto": "Com outra palavra ou outra região aparecem muitos lugares bons.",
-    "verTudo": "Ver todos os lugares"
+    "verTudo": "Ver todos os lugares",
+    "chamadasTitulo": "Para agora",
+    "lugaresN": "{n} lugares",
+    "filtro": "Filtro",
+    "tirarFiltro": "Tirar filtro"
   },
   "lugar": {
     "pedidoConcierge": "Quero reservar em {lugar}",
@@ -223,7 +228,11 @@
     "roteiro": "Ver roteiro",
     "abaFotos": "Fotos",
     "abaVisitas": "Visitas",
-    "sair": "Sair da conta"
+    "sair": "Sair da conta",
+    "editar": "Editar perfil",
+    "verTagged": "Ver no Tagged",
+    "visitante": "Visitante",
+    "semLogin": "Entre com a conta da Tagged para ter seu perfil"
   },
   "proximo": {
     "titulo": "Que tal o próximo?"
@@ -308,5 +317,13 @@
     "agora": "Atualizar agora",
     "depois": "Depois",
     "falhou": "O download não deu certo. Tente de novo em instantes."
+  },
+  "chamadas": {
+    "vagaAgora": "Com vaga agora",
+    "barMusica": "Bares com música hoje",
+    "jantarHoje": "Restaurantes com mesa para hoje à noite",
+    "culturaAberta": "Cultura: ateliês e museus abertos",
+    "passeioCedo": "Passeios com saída amanhã cedo",
+    "bemEstarLivre": "Bem-estar com horário livre"
   }
 }
