@@ -1,6 +1,6 @@
 /**
- * ✨ "Já decidiu o que vai [conhecer] hoje?" — só o verbo vai se trocando (a cada ~2,8 s,
- * sobe e some em ~400 ms), na cor de destaque. A largura fica fixa na maior palavra, para nada pular.
+ * ✨ "Já decidiu o que vai [conhecer] hoje?" — só o verbo vai se trocando (fica 1,6 s parado,
+ * sobe e some em ~300 ms; a primeira troca vem 1,2 s depois de a tela abrir), na cor de destaque. A largura fica fixa na maior palavra, para nada pular.
  * Com "reduzir movimento" ligado, fica parado no primeiro verbo. O leitor de tela lê a frase com ele.
  * A troca para quando a tela sai de foco.
  */
@@ -10,8 +10,11 @@ import { useFocusEffect } from "expo-router";
 import { theme } from "@/constants/Theme";
 import { proximoVerbo } from "@/services/verbos";
 
-const INTERVALO = 2800;
-const TROCA = 400;
+/** primeira troca depois de a tela abrir */
+const PRIMEIRA = 1200;
+/** quanto cada palavra fica parada */
+const PARADA = 1600;
+const TROCA = 300;
 
 export function VerboQueTroca({ antes, depois, verbos, style }: { antes: string; depois: string; verbos: string[]; style: TextStyle }) {
     const [i, setI] = useState(0);
@@ -38,15 +41,18 @@ export function VerboQueTroca({ antes, depois, verbos, style }: { antes: string;
     useFocusEffect(
         useCallback(() => {
             if (parado || verbos.length < 2) return;
-            const timer = setInterval(() => {
+            let timer: ReturnType<typeof setTimeout>;
+            const trocar = () => {
                 Animated.timing(anim, { toValue: 0, duration: TROCA / 2, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
                     setI((x) => proximoVerbo(x, verbos.length));
                     anim.setValue(2);
                     Animated.timing(anim, { toValue: 1, duration: TROCA / 2, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
                 });
-            }, INTERVALO);
+                timer = setTimeout(trocar, TROCA + PARADA);
+            };
+            timer = setTimeout(trocar, PRIMEIRA);
             return () => {
-                clearInterval(timer);
+                clearTimeout(timer);
                 anim.setValue(1);
             };
         }, [parado, verbos.length, anim]),
