@@ -96,3 +96,13 @@ test("versionCode como texto conta; sem apkUrl (ou apkUrl sem https) usa o APK d
     assert.equal(r.apkUrl, APK_PADRAO);
     assert.equal(lerManifesto({ versionCode: 4, apkUrl: "http://inseguro/x.apk" }, 3).apkUrl, APK_PADRAO);
 });
+
+test("download: só aceita resposta que é mesmo um APK", async () => {
+    const { respostaEhApk, MIN_APK_BYTES } = await import("../services/appUpdate/core.ts");
+    assert.equal(respostaEhApk(200, "application/vnd.android.package-archive", 100 * 1024 * 1024), true);
+    assert.equal(respostaEhApk(200, "application/octet-stream", MIN_APK_BYTES), true);
+    assert.equal(respostaEhApk(504, "text/html", 92), false, "504 do GitHub");
+    assert.equal(respostaEhApk(200, "text/html; charset=utf-8", 100 * 1024 * 1024), false, "página HTML");
+    assert.equal(respostaEhApk(200, "application/octet-stream", 1024), false, "arquivo minúsculo");
+    assert.equal(respostaEhApk(0, "", 0), false, "sem resposta");
+});

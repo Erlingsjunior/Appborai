@@ -81,3 +81,14 @@ export async function checkForUpdate(opts: { instalado: number; idioma?: Idioma;
         return null;
     }
 }
+
+/** Menor APK plausível (o do Boraí tem ~100 MB). Abaixo disso é página de erro, não APK. */
+export const MIN_APK_BYTES = 5 * 1024 * 1024;
+
+/**
+ * O download trouxe mesmo um APK? (Lição da Tagged v1.6.1: o GitHub já respondeu 504
+ * com uma página HTML de 92 bytes, e o instalador do Android dizia "problema ao analisar o pacote".)
+ */
+export function respostaEhApk(status: number, contentType: string, bytes: number): boolean {
+    return status === 200 && !String(contentType).toLowerCase().includes("text/html") && bytes >= MIN_APK_BYTES;
+}

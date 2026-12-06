@@ -25,7 +25,8 @@
         "backgroundImage": "./assets/images/adaptive-icon-fundo.png",
         "backgroundColor": "#0A6E8C"
       },
-      "versionCode": 3
+      "versionCode": 3,
+      "permissions": ["REQUEST_INSTALL_PACKAGES"]
     },
     "web": {
       "bundler": "metro",
