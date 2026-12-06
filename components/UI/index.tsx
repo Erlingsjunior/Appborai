@@ -118,15 +118,29 @@ export function Photo({
     style?: StyleProp<ViewStyle>;
     children?: React.ReactNode;
 }) {
+    // Mede o cartão e passa largura/altura em pixels: no web, a foto importada traz o tamanho
+    // original (1080 px) e, sem pixels explícitos, aparece "com zoom".
+    const [box, setBox] = useState<{ w: number; h: number } | null>(null);
     return (
         <LinearGradient
             colors={colors}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={[{ height, borderRadius: radius, overflow: "hidden", justifyContent: "flex-end" }, style]}
+            onLayout={(e) => {
+                const { width: w, height: h } = e.nativeEvent.layout;
+                if (!box || box.w !== w || box.h !== h) setBox({ w, h });
+            }}
         >
             {source ? (
-                <Image source={source} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+                box ? (
+                    <Image
+                        source={source}
+                        resizeMode="cover"
+                        style={{ position: "absolute", top: 0, left: 0, width: box.w, height: box.h }}
+                        accessibilityIgnoresInvertColors
+                    />
+                ) : null
             ) : icon ? (
                 <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
                     <Ionicons name={icon} size={Math.min(64, height * 0.38)} color="rgba(255,255,255,0.85)" />

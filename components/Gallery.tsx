@@ -57,7 +57,7 @@ export function Gallery({ sources, colors, icon, height, children }: Props) {
 const styles = StyleSheet.create({
     dots: {
         position: "absolute",
-        bottom: 12,
+        bottom: 30, // acima da folha que sobe 18 px sobre a foto
         alignSelf: "center",
         flexDirection: "row",
         gap: 6,

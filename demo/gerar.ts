@@ -8,6 +8,7 @@
  */
 import { faker } from "@faker-js/faker/locale/pt_BR";
 import type { Booking, Category, Place, Region, Review, Traveller } from "@/types/borai";
+import { FOTOS_POR_TIPO } from "./fotos";
 import { AVATAR_CORES, BIOS, CELEBRACOES, CELEBRACOES_POR_CATEGORIA, CIDADES, CONSELHOS, MEIO_TERMO, NOMES, RESPOSTAS_DONO, SUBTIPOS } from "./textos";
 
 export const SEMENTE = 20261206;
@@ -92,6 +93,17 @@ function gerarAvaliacoes(placeId: string, category: Category, viajantes: Travell
     });
 }
 
+/**
+ * Fotos de um tipo de lugar. Com menos de 3 próprias, completa com as de tipos da
+ * mesma categoria (um bar de vinhos pega emprestado do bar de drinques).
+ */
+function fotosDoTipo(sub: (typeof SUBTIPOS)[number]): string[] {
+    const own = FOTOS_POR_TIPO[sub.key] ?? [];
+    if (own.length >= 3) return own;
+    const irmas = SUBTIPOS.filter((s) => s.category === sub.category && s.key !== sub.key).flatMap((s) => FOTOS_POR_TIPO[s.key] ?? []);
+    return [...own, ...irmas];
+}
+
 /** Capa + galeria: começa em fotos[turno] e segue a roda, até 5 fotos. */
 function galeria(fotos: string[], turno: number): { photoKey?: string; gallery: string[] } {
     if (!fotos.length) return { gallery: [] };
@@ -103,7 +115,6 @@ function galeria(fotos: string[], turno: number): { photoKey?: string; gallery: 
 function gerarLugares(viajantes: Traveller[]): Place[] {
     const nomes = faker.helpers.shuffle([...NOMES]);
     const places: Place[] = [];
-    let photoTurn = 0;
     for (const sub of SUBTIPOS) {
         for (let k = 0; k < sub.count; k++) {
             const region = faker.helpers.arrayElement(sub.regions);
@@ -133,7 +144,7 @@ function gerarLugares(viajantes: Traveller[]): Place[] {
                 menu: sub.menu.map((m) => ({ name: m.name, price: round5(faker.number.int({ min: m.price[0], max: m.price[1] })) - 0.1 })),
                 tags: sub.tags,
                 // A capa gira entre as fotos do tipo (vizinhos na lista não repetem capa); a galeria traz até 5.
-                ...galeria(sub.photos, photoTurn++),
+                ...galeria(fotosDoTipo(sub), k),
                 colors: sub.colors,
                 reviews,
                 slots: sub.slots,

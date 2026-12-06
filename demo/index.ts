@@ -4,4 +4,4 @@
  */
 export { gerarDemo, SEMENTE, type DemoData } from "./gerar";
 export { CONVERSAS_PRONTAS } from "./conversas";
-export { FOTOS } from "./fotos";
+export { FOTOS, FOTOS_POR_TIPO } from "./fotos";
