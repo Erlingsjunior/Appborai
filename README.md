@@ -137,10 +137,13 @@ Botões em pílula de 52 px, com o texto sempre inteiro (nunca cortado com retic
 |---|---|
 | `borai-logo.svg` | marca inteira, em fundo claro |
 | `borai-logo-negativo.svg` | marca inteira, em fundo escuro ("Bor" branco) |
-| `borai-icone.svg` | ícone: "aí" ouro sobre quadrado Maré (ícone do app e favicon) |
+| `borai-icone.svg` | ícone final (proposta 01, escolhida pelo Erling): "aí" cortado, o "a" branco antes do corte diagonal e dourado depois, sobre o degradê Maré; cantos arredondados |
+| `borai-icone-quadrado.svg` | o mesmo ícone, quadrado e sem cantos (o sistema arredonda): ícone do app e favicon |
+| `android-frente.svg` / `android-fundo.svg` | ícone adaptável do Android: "aí" a 70% (dentro do círculo seguro) e o degradê Maré |
+| `abertura-ai.svg` | só o "aí" cortado, sem fundo: tela de abertura sobre `#0A6E8C` |
 | `borai-ai.svg` | só o "aí" com o acento |
 
-No app, a marca aparece sempre pelo componente `components/Brand/Wordmark.tsx` (desenhada em SVG, nunca em texto solto): na Entrada, no topo do Início e no Perfil. Ícone do app, ícone adaptável do Android (fundo Maré), splash e favicon estão em `assets/images/`, gerados a partir desses SVGs.
+No app, a marca aparece sempre pelo componente `components/Brand/Wordmark.tsx` (desenhada em SVG, nunca em texto solto): na Entrada, no topo do Início e no Perfil. Ícone do app, ícone adaptável do Android (frente + fundo em degradê Maré), tela de abertura ("aí" sobre `#0A6E8C`) e favicon estão em `assets/images/`, gerados a partir desses SVGs.
 
 O ouro é decorativo sobre o fundo claro (contraste baixo). Onde o "aí" precisa ser lido, use a versão negativa sobre o Maré fundo `#08566E` (4,6:1).
 

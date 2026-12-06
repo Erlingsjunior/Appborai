@@ -10,7 +10,7 @@
     "backgroundColor": "#F6F6F3",
     "splash": {
       "image": "./assets/images/splash.png",
-      "backgroundColor": "#F6F6F3",
+      "backgroundColor": "#0A6E8C",
       "resizeMode": "contain"
     },
     "ios": {
@@ -22,6 +22,7 @@
       "edgeToEdgeEnabled": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundImage": "./assets/images/adaptive-icon-fundo.png",
         "backgroundColor": "#0A6E8C"
       }
     },
@@ -38,8 +39,8 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash.png",
-          "imageWidth": 220,
-          "backgroundColor": "#F6F6F3"
+          "imageWidth": 160,
+          "backgroundColor": "#0A6E8C"
         }
       ]
     ],
