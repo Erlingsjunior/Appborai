@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { AppState, Platform, StyleSheet, View } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
@@ -7,12 +7,65 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useFonts, Poppins_500Medium, Poppins_600SemiBold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
 import { theme } from "@/constants/Theme";
 import { useI18nStore } from "@/stores/i18nStore";
+import { UpdateModal } from "@/components/UpdateModal";
+import { checkForUpdate, type AppUpdateInfo } from "@/services/appUpdateService";
+
+/** Só no web em desenvolvimento: ?aviso-update=1 (ou =obrigatorio) mostra o aviso, para conferir o visual. */
+function avisoDeTeste(): AppUpdateInfo | null {
+    if (!__DEV__ || Platform.OS !== "web" || typeof window === "undefined") return null;
+    const m = window.location.search.match(/aviso-update=(\w+)/);
+    if (!m) return null;
+    return {
+        version: "0.1.3",
+        versionCode: 99,
+        apkUrl: "https://github.com/Erlingsjunior/borai-releases/releases/latest/download/borai-latest.apk",
+        mandatory: m[1] === "obrigatorio",
+        notes: ["Explorar com ordem \"Para você\" e grade de fotos", "Perfil com álbuns das experiências", "Correções pequenas"],
+    };
+}
+
+/**
+ * 🚀 Versão nova no GitHub Releases → aviso (mesmo ritmo da Tagged): 3 tentativas
+ * (3,5 s / 15 s / 45 s depois de abrir) e de novo ao voltar para o app (no máx. 1× a cada 10 min).
+ * Achou, para. Falhou, o app segue: nunca mostra erro.
+ */
+function useAvisoDeAtualizacao(language: string) {
+    const [info, setInfo] = useState<AppUpdateInfo | null>(avisoDeTeste);
+    useEffect(() => {
+        let achou = false;
+        let ultima = 0;
+        const rodar = () => {
+            if (achou) return;
+            ultima = Date.now();
+            checkForUpdate(language)
+                .then((novo) => {
+                    if (novo) {
+                        achou = true;
+                        setInfo(novo);
+                    }
+                })
+                .catch(() => {});
+        };
+        const timers = [3500, 15000, 45000].map((ms) => setTimeout(rodar, ms));
+        const sub = AppState.addEventListener("change", (st) => {
+            if (st === "active" && Date.now() - ultima > 10 * 60 * 1000) rodar();
+        });
+        return () => {
+            timers.forEach(clearTimeout);
+            sub.remove();
+        };
+    }, [language]);
+    return info;
+}
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
     const [loaded] = useFonts({ Poppins_500Medium, Poppins_600SemiBold, Poppins_800ExtraBold });
     const hydrate = useI18nStore((s) => s.hydrate);
+    const language = useI18nStore((s) => s.language);
+    const update = useAvisoDeAtualizacao(language);
+    const [updateDispensado, setUpdateDispensado] = useState(false);
 
     useEffect(() => {
         hydrate();
@@ -31,6 +84,8 @@ export default function RootLayout() {
             <View style={styles.outer}>
                 <View style={styles.phone}>
                     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }} />
+                    {/* "Depois" cala até a próxima abertura; versão obrigatória não tem "Depois". */}
+                    {update && (update.mandatory || !updateDispensado) ? <UpdateModal info={update} onClose={() => setUpdateDispensado(true)} /> : null}
                 </View>
             </View>
         </SafeAreaProvider>

@@ -296,5 +296,17 @@
     "estimativa": "Cerca de {valor} no total",
     "estimativaNoite": "Cerca de {valor} por noite",
     "confirmar": "Confirmar reserva"
+  },
+  "atualizacao": {
+    "titulo": "Tem Boraí novo",
+    "versao": "Versão {v} disponível",
+    "novidades": "O que mudou",
+    "dica": "O app baixa a versão nova e instala por cima. Suas reservas e favoritos continuam aqui. Na primeira vez, o Android pede para autorizar o Boraí a instalar.",
+    "dicaObrigatoria": "Esta versão corrige algo importante. Atualize para continuar usando o Boraí.",
+    "baixando": "Baixando… {pct}%",
+    "dicaBaixando": "Baixando aqui no app. Quando terminar, é só tocar em Instalar.",
+    "agora": "Atualizar agora",
+    "depois": "Depois",
+    "falhou": "O download não deu certo. Tente de novo em instantes."
   }
 }

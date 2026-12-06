@@ -259,6 +259,61 @@ Abre em `http://localhost:8081`. No computador, o app aparece do tamanho de um c
 npm run typecheck
 ```
 
+### Rodar os testes
+
+```powershell
+npm test
+```
+
+Usa só o Node (sem internet): corte das fotos pelo foco e o aviso de atualização.
+
+### Gerar o APK no PC
+
+Precisa do Java 17 e do Android SDK (os mesmos da Tagged). Tudo fica no PC: nada vai para loja.
+
+```powershell
+npx expo prebuild --platform android --clean --no-install
+```
+
+```powershell
+cd android; .\gradlew.bat assembleRelease
+```
+
+O APK sai em `android/app/build/outputs/apk/release/app-release.apk`. Copie para `APKs/borai-<versão>.apk`. A pasta `APKs/` e a pasta `android/` não vão para o Git.
+
+---
+
+## 🚀 Atualização dentro do app
+
+O Boraí avisa sozinho quando tem versão nova, do mesmo jeito que a Tagged. Não usa loja nem EAS Update.
+
+- Ao abrir, o app lê um arquivo pequeno, o `latest.json`, no repositório público `Erlingsjunior/borai-releases` (GitHub Releases).
+- Se a versão de lá for mais nova, aparece o aviso **"Tem Boraí novo"** com as novidades, **Atualizar agora** e **Depois**.
+- **Depois** fecha o aviso até a próxima vez que o app abrir. O app nunca fica travado.
+- Só se o `latest.json` disser `"mandatory": true` o aviso fica sem **Depois** (use apenas para um conserto grave).
+- Sem internet, repositório fora do ar ou `latest.json` quebrado: o app segue normal, sem nenhum erro na tela.
+
+Código: `services/appUpdate/core.ts` (a lógica, com testes em `__tests__/appUpdate.test.mjs`), `services/appUpdateService.ts`, `components/UpdateModal.tsx` e a ligação em `app/_layout.tsx`. Para ver o aviso no navegador, em desenvolvimento: `http://localhost:8081/inicio?aviso-update=1` (ou `?aviso-update=obrigatorio`).
+
+### Ligar pela primeira vez (uma vez só)
+
+1. No GitHub, crie o repositório **`borai-releases`**, **público** e vazio (o app precisa ler sem login).
+2. Pronto. O script cria o primeiro release na primeira publicação.
+
+### Como mandar um update
+
+1. No `app.json`, suba a versão: `"version"` (ex.: `0.1.3`) e `"android"` → `"versionCode"` (sempre +1, ex.: `4`).
+2. Gere o APK (veja **Gerar o APK no PC**) e salve como `APKs/borai-0.1.3.apk`.
+3. No Git Bash, na pasta do projeto, publique com as novidades:
+   ```bash
+   bash scripts/publish-release.sh 0.1.3 4 "Explorar com grade de fotos" "Correções pequenas"
+   ```
+   Novidades nas 3 línguas: crie um arquivo `novidades.json` com `{ "pt": [...], "en": [...], "es": [...] }` e use `--notas novidades.json`. Para um conserto grave, acrescente `--obrigatoria`.
+4. O script confere se o APK é mesmo dessa versão, sobe o APK e o `latest.json`, e só diz **"Publicado!"** depois de conferir que ficou no ar.
+5. Em até um minuto depois de abrir, todo celular com o Boraí mostra o aviso.
+
+O token do GitHub sai do Git Credential Manager (o mesmo do `git push`). Nada fica gravado em arquivo.
+
 ---
 
 ## 📂 Mapa do repositório

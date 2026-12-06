@@ -296,5 +296,17 @@
     "estimativa": "Unos {valor} en total",
     "estimativaNoite": "Unos {valor} por noche",
     "confirmar": "Confirmar reserva"
+  },
+  "atualizacao": {
+    "titulo": "Hay un Boraí nuevo",
+    "versao": "Versión {v} disponible",
+    "novidades": "Qué cambió",
+    "dica": "La app descarga la versión nueva y la instala encima. Tus reservas y favoritos siguen aquí. La primera vez, Android te pide autorizar a Boraí a instalar.",
+    "dicaObrigatoria": "Esta versión corrige algo importante. Actualiza para seguir usando Boraí.",
+    "baixando": "Descargando… {pct}%",
+    "dicaBaixando": "Descargando dentro de la app. Cuando termine, toca Instalar.",
+    "agora": "Actualizar ahora",
+    "depois": "Después",
+    "falhou": "La descarga no funcionó. Inténtalo de nuevo en un momento."
   }
 }

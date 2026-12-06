@@ -296,5 +296,17 @@
     "estimativa": "About {valor} in total",
     "estimativaNoite": "About {valor} per night",
     "confirmar": "Confirm booking"
+  },
+  "atualizacao": {
+    "titulo": "A new Boraí is here",
+    "versao": "Version {v} is available",
+    "novidades": "What's new",
+    "dica": "The app downloads the new version and installs it over this one. Your bookings and favorites stay here. The first time, Android asks you to allow Boraí to install.",
+    "dicaObrigatoria": "This version fixes something important. Update to keep using Boraí.",
+    "baixando": "Downloading… {pct}%",
+    "dicaBaixando": "Downloading inside the app. When it finishes, just tap Install.",
+    "agora": "Update now",
+    "depois": "Later",
+    "falhou": "The download didn't work. Please try again in a moment."
   }
 }
