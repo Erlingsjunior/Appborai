@@ -131,16 +131,18 @@ Botões em pílula de 52 px, com o texto sempre inteiro (nunca cortado com retic
 
 ### 🔤 A marca
 
-"**Bor**" em Azul Maré e "**aí**" em dourado Sol (degradê `#F6BC52 → #E9A23B → #D18A16`), com o acento do í desenhado como uma **faísca**. Os arquivos oficiais ficam em `assets/marca/` (vindos da landing):
+"**Bor**" em Azul Maré `#0A6E8C` e "**aí**" em degradê ouro (`#F6BF4F → #EDA93A → #DC8F22`), sem contorno. O acento do í é uma barra inclinada com pontas chanfradas, e o braço do r encontra o a num corte diagonal (o azul vira ouro). É a **marca v2**, aprovada pelo Erling. Os arquivos oficiais ficam em `assets/marca/` (vindos da landing):
 
 | Arquivo | Para quê |
 |---|---|
 | `borai-logo.svg` | marca inteira, em fundo claro |
 | `borai-logo-negativo.svg` | marca inteira, em fundo escuro ("Bor" branco) |
-| `borai-icone.svg` | ícone: "B" branco e faísca Sol sobre Maré |
-| `borai-ai.svg` | só o "aí" com a faísca |
+| `borai-icone.svg` | ícone: "aí" ouro sobre quadrado Maré (ícone do app e favicon) |
+| `borai-ai.svg` | só o "aí" com o acento |
 
 No app, a marca aparece sempre pelo componente `components/Brand/Wordmark.tsx` (desenhada em SVG, nunca em texto solto): na Entrada, no topo do Início e no Perfil. Ícone do app, ícone adaptável do Android (fundo Maré), splash e favicon estão em `assets/images/`, gerados a partir desses SVGs.
+
+O ouro é decorativo sobre o fundo claro (contraste baixo). Onde o "aí" precisa ser lido, use a versão negativa sobre o Maré fundo `#08566E` (4,6:1).
 
 ---
 
