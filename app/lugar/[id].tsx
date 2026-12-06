@@ -7,6 +7,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { Sino } from "@/components/Brand/Sino";
 import { theme } from "@/constants/Theme";
 import { Avatar, Button, Card, Chip, DemoBadge, FirstHere, Photo, Stars } from "@/components/UI";
 import { distanceLabel } from "@/components/PlaceCard";
@@ -297,7 +298,7 @@ export default function Lugar() {
                     ) : null}
 
                     <View style={styles.cta}>
-                        <Ionicons name="sparkles" size={22} color={c.primary} />
+                        <Sino size={24} color={c.primary} />
                         <Text style={styles.ctaTitle}>{t("lugar.ctaTitulo")}</Text>
                         <Button compact label={t("lugar.ctaBotao")} onPress={askConcierge} style={{ paddingHorizontal: 20 }} />
                         <Pressable onPress={() => setSheet(true)} accessibilityRole="button" style={styles.ctaLink} hitSlop={8}>
@@ -324,7 +325,7 @@ export default function Lugar() {
                     accessibilityRole="button"
                     accessibilityLabel={t("lugar.pedirConcierge")}
                 >
-                    <Ionicons name="sparkles" size={18} color={c.primary} />
+                    <Sino size={20} color={c.primary} />
                 </Pressable>
                 <Button compact label={t("reservar.botao")} onPress={() => setSheet(true)} style={{ paddingHorizontal: 22 }} />
             </View>

@@ -24,6 +24,7 @@ import { LANGUAGES, type Language } from "@/constants/languages";
 import { useI18n } from "@/hooks/useI18n";
 import { MODO_DEMO } from "@/config/demo";
 import { FocusImage, type FotoRef } from "./FocusImage";
+import { Sino } from "../Brand/Sino";
 
 export { FocusImage, type FotoRef } from "./FocusImage";
 
@@ -35,7 +36,8 @@ type ButtonProps = {
     label: string;
     onPress?: () => void;
     variant?: "cheio" | "contorno" | "suave";
-    icon?: keyof typeof Ionicons.glyphMap;
+    /** ícone do Ionicons, ou "sino" (o sino de balcão do concierge) */
+    icon?: keyof typeof Ionicons.glyphMap | "sino";
     loading?: boolean;
     style?: StyleProp<ViewStyle>;
     compact?: boolean;
@@ -62,7 +64,7 @@ export function Button({ label, onPress, variant = "cheio", icon, loading, style
                 <ActivityIndicator color={fg} />
             ) : (
                 <View style={s.btnRow}>
-                    {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
+                    {icon === "sino" ? <Sino size={19} color={fg} /> : icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
                     <Text style={[s.btnText, compact && { fontSize: 14 }, { color: fg }]}>{label}</Text>
                 </View>
             )}

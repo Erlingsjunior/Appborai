@@ -33,7 +33,7 @@ export function NextIdea({ after }: { after?: Place }) {
             <View style={styles.card}>
                 <Text style={styles.kicker}>{t("proximo.titulo")}</Text>
                 <Text style={styles.name}>{t("vazio.proximoTitulo")}</Text>
-                <Button label={t("vazio.falarConcierge")} icon="sparkles" variant="suave" onPress={() => router.push("/concierge")} />
+                <Button label={t("vazio.falarConcierge")} icon="sino" variant="suave" onPress={() => router.push("/concierge")} />
             </View>
         );
     }
@@ -46,7 +46,7 @@ export function NextIdea({ after }: { after?: Place }) {
             <Text style={styles.text}>{tx(place.now)}</Text>
             <Button
                 label={t("lugar.pedirConcierge")}
-                icon="sparkles"
+                icon="sino"
                 variant="suave"
                 onPress={() => {
                     greet();
@@ -121,7 +121,7 @@ export function MoreIdeas({ after }: { after: Place }) {
                             <Button
                                 compact
                                 variant="suave"
-                                icon="sparkles"
+                                icon="sino"
                                 label={t("lugar.pedirCurto")}
                                 onPress={() => {
                                     greet();

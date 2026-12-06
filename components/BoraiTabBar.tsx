@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
+import { Sino } from "@/components/Brand/Sino";
 import { theme } from "@/constants/Theme";
 import { Avatar } from "@/components/UI";
 import { useAuthStore } from "@/stores/authStore";
@@ -84,7 +85,7 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
                     accessibilityLabel={label}
                     style={({ pressed }) => [styles.pill, { backgroundColor: pressed || focused ? c.primaryDark : c.primary }]}
                 >
-                    <Ionicons name="sparkles" size={16} color="#fff" />
+                    <Sino size={17} color="#fff" strokeWidth={2} />
                     <Text style={styles.pillText}>{label}</Text>
                 </Pressable>
             );

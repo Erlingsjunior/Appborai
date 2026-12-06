@@ -3,6 +3,7 @@ import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { Sino } from "@/components/Brand/Sino";
 import { theme } from "@/constants/Theme";
 import { Screen } from "@/components/Screen";
 import { Chip, DemoBadge, FirstHere, SectionTitle } from "@/components/UI";
@@ -70,7 +71,7 @@ export default function Inicio() {
                     accessibilityLabel={t("inicio.abrirConcierge")}
                     hitSlop={6}
                 >
-                    <Ionicons name="chatbubble-ellipses-outline" size={24} color={c.primary} />
+                    <Sino size={26} color={c.primary} />
                 </Pressable>
             </View>
             <View style={styles.subTop}>
@@ -109,7 +110,7 @@ export default function Inicio() {
             </View>
 
             <View style={styles.askBox}>
-                <Ionicons name="sparkles" size={18} color={c.primary} />
+                <Sino size={20} color={c.primary} />
                 <TextInput
                     value={text}
                     onChangeText={setText}
@@ -131,8 +132,8 @@ export default function Inicio() {
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
                 {ready.length
-                    ? ready.map((r) => <Chip key={r.id} label={tx(r.title)} tone="resposta" icon="sparkles-outline" onPress={() => ask(tx(r.ask))} />)
-                    : [<Chip key="ex" label={t("inicio.sugestoes.jantar")} tone="resposta" icon="sparkles-outline" onPress={() => ask(t("concierge.exemploPedido"))} />]}
+                    ? ready.map((r) => <Chip key={r.id} label={tx(r.title)} tone="resposta" icon="chatbubble-ellipses-outline" onPress={() => ask(tx(r.ask))} />)
+                    : [<Chip key="ex" label={t("inicio.sugestoes.jantar")} tone="resposta" icon="chatbubble-ellipses-outline" onPress={() => ask(t("concierge.exemploPedido"))} />]}
             </ScrollView>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.shortcutsScroll} contentContainerStyle={styles.shortcuts}>

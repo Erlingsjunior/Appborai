@@ -3,15 +3,17 @@
  * A tela fala só com stores/conciergeStore → services/concierge (interface
  * isolada). Hoje responde o concierge simulado; amanhã, o motor do BotAí.
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Easing } from "react-native";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { Sino } from "@/components/Brand/Sino";
 import { theme } from "@/constants/Theme";
 import { Button, Chip, DemoBadge, Photo } from "@/components/UI";
 import { useI18n } from "@/hooks/useI18n";
+import { useTeclado } from "@/hooks/useTeclado";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { TAB_BAR_SPACE } from "@/stores/tabBarStore";
@@ -128,6 +130,9 @@ export default function Concierge() {
     const router = useRouter();
     const [text, setText] = useState("");
     const scroll = useRef<ScrollView>(null);
+    // Teclado aberto: o campo e a última mensagem sobem junto, e a barra de abas sai da frente.
+    const irAoFim = useCallback(() => setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60), []);
+    const teclado = useTeclado(irAoFim);
 
     useEffect(() => {
         greet();
@@ -151,7 +156,7 @@ export default function Concierge() {
         <SafeAreaView style={styles.safe} edges={["top"]}>
             <View style={styles.header}>
                 <View style={styles.avatar}>
-                    <Ionicons name="sparkles" size={20} color="#fff" />
+                    <Sino size={22} color="#fff" />
                 </View>
                 <View style={{ flex: 1 }}>
                     <Text style={styles.hTitle} numberOfLines={1}>
@@ -170,7 +175,7 @@ export default function Concierge() {
                 </Pressable>
             </View>
 
-            <KeyboardAvoidingView style={{ flex: 1, paddingBottom: TAB_BAR_SPACE - 16 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+            <View style={{ flex: 1, paddingBottom: teclado > 0 ? teclado : TAB_BAR_SPACE - 16 }}>
                 <ScrollView ref={scroll} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
                     <View style={styles.whenRow}>
                         <Text style={styles.when}>{t("concierge.hoje", { hora: now })}</Text>
@@ -205,7 +210,7 @@ export default function Concierge() {
                         <Ionicons name="arrow-up" size={20} color="#fff" />
                     </Pressable>
                 </View>
-            </KeyboardAvoidingView>
+            </View>
         </SafeAreaView>
     );
 }

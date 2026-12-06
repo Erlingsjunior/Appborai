@@ -55,7 +55,7 @@ function Cartao({ o, escolhido, outroEscolhido, onEscolher }: { o: ConciergeOpti
 
                 {o.reason ? (
                     <View style={styles.porque} accessibilityLabel={`${t("concierge.opcoes.porQue")}: ${o.reason}`}>
-                        <Ionicons name="sparkles" size={14} color="#7A4F0E" style={{ marginTop: 2 }} />
+                        <Ionicons name="bulb-outline" size={15} color="#7A4F0E" style={{ marginTop: 2 }} />
                         <Text style={styles.porqueText}>{o.reason}</Text>
                     </View>
                 ) : null}
