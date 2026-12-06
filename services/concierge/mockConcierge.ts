@@ -79,7 +79,7 @@ function firstIndex(text: string, words: string[]) {
     return best;
 }
 
-function wanted(text: string, places: Place[]): string[] {
+function wanted(text: string, places: Place[]): { key: string; at: number }[] {
     const found: { key: string; at: number }[] = [];
     for (const [key, words] of Object.entries(PALAVRAS)) {
         const at = firstIndex(text, words);
@@ -90,7 +90,23 @@ function wanted(text: string, places: Place[]): string[] {
         const already = found.some((f) => places.find((p) => p.subtype === f.key)?.category === cat);
         if (at >= 0 && !already) found.push({ key: `cat:${cat}`, at });
     }
-    return found.sort((a, b) => a.at - b.at).map((f) => f.key);
+    return found.sort((a, b) => a.at - b.at);
+}
+
+/** Pedaço da frase em volta de uma posição: "jantar caiçara hoje | e aula de surf amanhã cedo". */
+const SEPARA = /,|;|\.| e | and | y | depois | then | luego /g;
+function trecho(text: string, at: number) {
+    let start = 0;
+    let end = text.length;
+    for (const m of text.matchAll(SEPARA)) {
+        const i = m.index ?? 0;
+        if (i < at) start = i + m[0].length;
+        else if (i >= at) {
+            end = i;
+            break;
+        }
+    }
+    return text.slice(start, end);
 }
 
 function pick(key: string, places: Place[], region?: Region, city?: string, skip: string[] = []): Place | undefined {
@@ -141,17 +157,19 @@ function whenIn(text: string, language: string): When | undefined {
  * Um item do plano. O primeiro escolhe o dia pelo tipo (jantar hoje, aula amanhã cedo).
  * O segundo fica no mesmo dia se o primeiro é amanhã, sempre num horário depois do primeiro.
  */
-function item(p: Place, prev?: PlanItem, when?: When): PlanItem {
+function item(p: Place, prev?: PlanItem, when?: When, ownWhen?: When): PlanItem {
+    // ownWhen: o dia dito junto deste lugar na frase ("surf amanhã"); vale mais que tudo.
+    const w = ownWhen ?? (!prev ? when : undefined);
     const own = DIA_HOJE.has(p.category) ? "hoje" : "amanha";
-    const keep = prev && prev.dayKey !== "hoje";
-    const dayKey = when && !prev ? when.dayKey : keep ? prev.dayKey : own;
-    const later = prev && prev.dayKey === dayKey ? p.slots.find((s) => s > prev.time) : undefined;
+    const keep = !w && prev && prev.dayKey !== "hoje";
+    const dayKey = w ? w.dayKey : keep ? prev.dayKey : own;
+    const later = prev && prev.dayKey === dayKey && (!w || w.dayLabel === prev.dayLabel) ? p.slots.find((s) => s > prev.time) : undefined;
     return {
         placeId: p.id,
         label: `${t(`subtipos.${p.subtype}`)} · ${p.city}`,
-        time: (!prev && when?.time) || later || p.slots[Math.min(1, p.slots.length - 1)],
-        dayLabel: when && !prev ? when.dayLabel : keep ? prev.dayLabel : t(dayKey === "hoje" ? "comum.hoje" : "comum.amanha"),
-        dateLabel: when && !prev ? when.dateLabel : keep ? prev.dateLabel : undefined,
+        time: w?.time || later || p.slots[Math.min(1, p.slots.length - 1)],
+        dayLabel: w ? w.dayLabel : keep ? prev.dayLabel : t(dayKey === "hoje" ? "comum.hoje" : "comum.amanha"),
+        dateLabel: w ? w.dateLabel : keep ? prev.dateLabel : undefined,
         dayKey,
     };
 }
@@ -210,7 +228,10 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
 
     const city = places.map((p) => p.city).find((c) => text.includes(norm(c)));
     const region = (Object.keys(REGIOES) as Region[]).find((r) => firstIndex(text, REGIOES[r]) >= 0);
-    const keys = wanted(text, places).slice(0, 2);
+    const found = wanted(text, places).slice(0, 2);
+    const keys = found.map((f) => f.key);
+    // Dia de cada pedido, lido no pedaço da frase onde ele aparece ("jantar hoje e surf amanhã").
+    const whens = found.map((f) => whenIn(trecho(text, f.at), req.language));
 
     // Só mudou o dia, a hora ou as pessoas: ajusto o último plano da conversa.
     const prev = lastPlan(req.history);
@@ -226,11 +247,15 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
     }
 
     const chosen: Place[] = [];
-    for (const k of keys) {
+    const chosenWhens: (When | undefined)[] = [];
+    keys.forEach((k, i) => {
         const ref = chosen[0];
         const p = pick(k, places, region ?? ref?.region, city ?? ref?.city, chosen.map((c) => c.id));
-        if (p) chosen.push(p);
-    }
+        if (p) {
+            chosen.push(p);
+            chosenWhens.push(whens[i]);
+        }
+    });
     if (!chosen.length) return [say(t("concierge.mock.padrao"))];
 
     const others = places
@@ -240,18 +265,26 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
 
     return [
         say(t(chosen.length > 1 ? "concierge.mock.planoIntro" : "concierge.mock.umLugar", { lugar: chosen[0].name, cidade: chosen[0].city }), {
-            plan: plan(chosen, peopleIn(text, chosen[0].category === "bemestar" ? 1 : 2), when),
+            plan: plan(chosen, peopleIn(text, chosen[0].category === "bemestar" ? 1 : 2), when, chosenWhens),
             quickReplies: others.map((o) => t("concierge.mock.queroOutro", { lugar: o.name })),
         }),
     ];
 }
 
-function plan(list: Place[], people: number, when?: When): ConciergePlan {
-    return {
-        title: t("concierge.plano.titulo", { city: list[0].city }),
-        people,
-        items: list.reduce<PlanItem[]>((acc, p) => [...acc, item(p, acc[acc.length - 1], when)], []),
-    };
+const ORDEM_DIA: Record<PlanItem["dayKey"], number> = { hoje: 0, amanha: 1, data: 2 };
+
+/** `whens`: o dia dito junto de cada lugar, quando a frase traz um dia para cada um. */
+function plan(list: Place[], people: number, when?: When, whens: (When | undefined)[] = []): ConciergePlan {
+    // Se a frase tem um dia por pedido, o dia "geral" não vale para o primeiro.
+    const geral = whens.some(Boolean) ? undefined : when;
+    // Em ordem de tempo: o que é hoje vem antes do que é amanhã.
+    const items = list
+        .reduce<PlanItem[]>((acc, p, i) => [...acc, item(p, acc[acc.length - 1], geral, whens[i])], [])
+        .map((it, i) => ({ it, i }))
+        .sort((a, b) => ORDEM_DIA[a.it.dayKey] - ORDEM_DIA[b.it.dayKey] || a.i - b.i)
+        .map(({ it }) => it);
+    const first = list.find((p) => p.id === items[0].placeId) ?? list[0];
+    return { title: t("concierge.plano.titulo", { city: first.city }), people, items };
 }
 
 const lang = (req: ConciergeRequest) => (req.language === "en" ? "en" : req.language === "es" ? "es" : "pt");
