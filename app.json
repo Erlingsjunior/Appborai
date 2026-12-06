@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Boraí",
+    "slug": "borai",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "borai",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "backgroundColor": "#F6F6F3",
+    "splash": { "backgroundColor": "#F6F6F3", "resizeMode": "contain" },
+    "ios": { "bundleIdentifier": "app.borai", "supportsTablet": false },
+    "android": { "package": "app.borai", "edgeToEdgeEnabled": true },
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": ["expo-router", "expo-font", "expo-localization"],
+    "experiments": { "typedRoutes": false }
+  }
+}

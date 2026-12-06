@@ -1,0 +1,36 @@
+# Dependências e saídas
+node_modules/
+.expo/
+dist/
+web-build/
+android/
+ios/
+*.apk
+*.aab
+*.ipa
+coverage/
+
+# 🔐 SEGREDOS: nunca vão para o git
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+*.keystore
+*.jks
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+credentials.json
+service-account*.json
+firebase-adminsdk*.json
+.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.*
+yarn-error.*

@@ -1,0 +1,299 @@
+{
+  "marca": {
+    "frase": "Boraí, tu conserje personal"
+  },
+  "abas": {
+    "inicio": "Inicio",
+    "explorar": "Explorar",
+    "concierge": "Conserje",
+    "reservas": "Reservas",
+    "perfil": "Perfil"
+  },
+  "comum": {
+    "hoje": "hoy",
+    "amanha": "mañana",
+    "visitas": "{n} visitas",
+    "pessoas": "{n} personas",
+    "idioma": "Idioma",
+    "voltar": "Volver"
+  },
+  "categorias": {
+    "comer": "Comer",
+    "beber": "Beber",
+    "aulas": "Clases",
+    "passeios": "Paseos",
+    "bemestar": "Bienestar",
+    "hospedagem": "Posadas"
+  },
+  "etiquetas": {
+    "vistaMar": "Vista al mar",
+    "romantico": "Romántico",
+    "frutosDoMar": "Mariscos",
+    "semGluten": "Opción sin gluten",
+    "iniciantes": "Para principiantes",
+    "pranchaInclusa": "Tabla incluida",
+    "fotosDaAula": "Fotos de la clase",
+    "musicaAoVivo": "Música en vivo",
+    "drinquesAutorais": "Tragos de autor",
+    "peNaAreia": "Pies en la arena",
+    "praiasDesertas": "Playas desiertas",
+    "almocoIncluso": "Almuerzo incluido",
+    "familia": "Ideal para familias",
+    "nascerDoSol": "Amanecer",
+    "todosOsNiveis": "Todos los niveles",
+    "tapeteIncluso": "Esterilla incluida",
+    "aceitaPet": "Acepta perros",
+    "cafeDaManha": "Desayuno abundante",
+    "silencio": "Silencio de verdad"
+  },
+  "lugares": {
+    "ponta-do-sol": {
+      "tipo": "Cocina bahiana de autor",
+      "bairro": "Centro",
+      "agora": "Mesa en la terraza libre a las 20 h",
+      "elogio": "La moqueca de plátano se recuerda todo el viaje. Pide la mesa de la esquina, al atardecer.",
+      "elogioAutor": "Marcos T. · visitó en noviembre",
+      "conselho": "Ahora confirman la mesa por mensaje al instante."
+    },
+    "onda-mansa": {
+      "tipo": "Escuela de surf",
+      "bairro": "Playa Tiririca",
+      "agora": "Clase de las 7 h con 3 lugares",
+      "elogio": "En dos horas ya estaba de pie en la tabla. El profesor tiene paciencia de sobra.",
+      "elogioAutor": "Júlia M. · visitó en octubre",
+      "conselho": "El punto de encuentro ahora tiene cartel y foto en la app."
+    },
+    "mare-alta": {
+      "tipo": "Bar de tragos con música",
+      "bairro": "Pontal",
+      "agora": "Voz y guitarra desde las 21 h",
+      "elogio": "El trago de cacao con cachaza sabe a Itacaré. Buena música, al volumen justo.",
+      "elogioAutor": "Rafa S. · visitó en noviembre",
+      "conselho": "Ahora reservan mesas más tranquilas al fondo."
+    },
+    "saveiro-boa-vista": {
+      "tipo": "Paseo en barco por las playas",
+      "bairro": "Puerto",
+      "agora": "Sale mañana a las 8:30 con lugares",
+      "elogio": "Cuatro playas, agua transparente y un almuerzo de pescado en la arena. Día perfecto.",
+      "elogioAutor": "Bia y Leo · visitaron en noviembre",
+      "conselho": "El barco ahora lleva protector solar y agua fría para todos."
+    },
+    "ioga-areia-fina": {
+      "tipo": "Yoga en la playa al amanecer",
+      "bairro": "Playa da Concha",
+      "agora": "Clase mañana a las 6 h, 5 lugares",
+      "elogio": "Empezar el día con el sol saliendo del mar cambió mi viaje.",
+      "elogioAutor": "Carla P. · visitó en diciembre",
+      "conselho": "Ahora también hay clase a las 7 h para quien se levanta más tarde."
+    },
+    "vento-leste": {
+      "tipo": "Posada tranquila cerca de la playa",
+      "bairro": "Camino de la Sierra",
+      "agora": "2 habitaciones libres este fin de semana",
+      "elogio": "Desayuno con frutas del huerto y un silencio que te hace dormir temprano.",
+      "elogioAutor": "Duda R. · visitó en septiembre",
+      "conselho": "La posada ahora envía el camino en video antes de llegar."
+    }
+  },
+  "entrada": {
+    "taggedTitulo": "¿Ya tienes cuenta en Tagged?",
+    "taggedTexto": "Entra con ella. Es el mismo acceso, sin registro nuevo.",
+    "email": "Correo",
+    "senha": "Contraseña",
+    "mostrarSenha": "Mostrar la contraseña",
+    "salvarEmail": "Guardar mi correo",
+    "esqueci": "Olvidé la contraseña",
+    "esqueciAviso": "Pronto podrás cambiar la contraseña aquí, igual que en Tagged.",
+    "entrarComTagged": "Entrar con tu cuenta de Tagged",
+    "criarConta": "Crear cuenta",
+    "criarAviso": "La cuenta nueva será la misma de Tagged y Blimey. Este camino llega junto con el acceso real.",
+    "erroEmail": "Revisa el correo: parece que falta algo.",
+    "erroSenha": "La contraseña tiene al menos 6 letras o números."
+  },
+  "inicio": {
+    "bomDia": "Buenos días, {nome}",
+    "pergunta": "¿Ya decidiste qué vas a conocer hoy?",
+    "campo": "Cuéntame qué quieres vivir hoy",
+    "sugestoes": {
+      "jantar": "Cena para dos",
+      "surf": "Clase de surf",
+      "bar": "Bar con música",
+      "barco": "Paseo en barco"
+    },
+    "agora": "Ahora en Itacaré: 14 lugares con cupo para hoy y el atardecer a las 17:41.",
+    "perto": "Cerca de ti",
+    "verTodos": "Ver todos",
+    "amanhecer": "Para mañana temprano"
+  },
+  "concierge": {
+    "titulo": "Tu conserje",
+    "disponivel": "Disponible ahora",
+    "hoje": "Hoy, {hora}",
+    "digitando": "Preparando tu respuesta",
+    "escreva": "Escribe aquí lo que quieres",
+    "enviar": "Enviar",
+    "boasVindas": "¡Hola! Conozco Itacaré como alguien que vive aquí. Cuéntame qué quieres vivir y yo me encargo de las reservas.",
+    "exemploPedido": "Quiero cenar bien hoy y hacer surf mañana temprano. Somos dos.",
+    "semConexao": "Perdí la conexión un instante. Inténtalo de nuevo y sigo desde aquí.",
+    "plano": {
+      "titulo": "Tu plan en {city}",
+      "jantar": "Cena · mesa en la terraza",
+      "aulaSurf": "Clase para principiantes · 2 h",
+      "reservarOsDois": "Reservar los dos",
+      "trocar": "Cambiar uno",
+      "trocarPedido": "Quiero cambiar uno de los dos",
+      "verReservas": "Ver mis reservas"
+    },
+    "mock": {
+      "perguntaSurf": "¡Gran plan! Una sola pregunta: ¿es la primera vez que hacen surf?",
+      "respostaPrimeira": "Primera vez de los dos",
+      "respostaJaSurfo": "Ya surfeamos un poco",
+      "planoIntro": "Entonces lo armé así, con tiempo para descansar entre uno y otro:",
+      "planoPergunta": "¿Reservo los dos?",
+      "planoConfirmado": "Listo, los dos están reservados. ✦ Tus códigos QR de llegada ya están en Reservas. Boraí no te cobra nada.",
+      "reservando": "Ya se lo pedí al asistente del lugar. Revisa la agenda y te aviso aquí apenas confirme, normalmente en pocos minutos.",
+      "surf": "La Escola Onda Mansa tiene clase para principiantes mañana a las 7 h, con tabla incluida. ★ 4,8 en 198 visitas comprobadas.",
+      "reservarAula": "Reservar la clase de las 7 h",
+      "verOutraEscola": "Ver otra escuela",
+      "jantar": "Qué linda noche para eso. Casa Ponta do Sol tiene mesa en la terraza a las 20 h, frente al mar. ★ 4,9.",
+      "reservarPontaDoSol": "Reservar en Casa Ponta do Sol",
+      "quero_outra": "Quiero otra cosa",
+      "bar": "El Bar Maré Alta tiene voz y guitarra desde las 21 h, con los pies en la arena. Su trago de cacao es famoso.",
+      "reservarMareAlta": "Reservar mesa en Maré Alta",
+      "barco": "El Saveiro Boa Vista sale mañana a las 8:30 a cuatro playas, con almuerzo de pescado en la arena.",
+      "reservarSaveiro": "Reservar el paseo",
+      "ioga": "Ioga Areia Fina tiene clase mañana a las 6 h, con el sol saliendo del mar. Todos los niveles.",
+      "reservarIoga": "Reservar la clase de yoga",
+      "padrao": "Tengo buenas ideas para hoy. ¿Empezamos por una cena, una clase o un paseo?"
+    }
+  },
+  "explorar": {
+    "titulo": "Explorar",
+    "sub": "{n} socios con reserva confirmada en Itacaré",
+    "todos": "Todos"
+  },
+  "lugar": {
+    "pedidoConcierge": "Quiero reservar en {lugar}",
+    "nota": "nota",
+    "visitasComprovadas": "visitas comprobadas",
+    "faixaPreco": "rango de precio",
+    "soQuemVisitou": "Solo quien estuvo aquí puede opinar",
+    "elogiado": "Elogiado por la atención",
+    "celebram": "Lo que celebran los viajeros",
+    "conselhoAtendido": "Consejo recibido y ya atendido",
+    "abertoHoje": "Abierto hoy, de {de} a {ate}",
+    "pedirConcierge": "Pedir al conserje"
+  },
+  "reservas": {
+    "titulo": "Reservas",
+    "proximas": "Próximas ({n})",
+    "feitas": "Hechas ({n})",
+    "confirmada": "Confirmada",
+    "mostreNaChegada": "Muéstralo al llegar. El lugar lee el código y tu visita queda comprobada.",
+    "onde": "Lugar",
+    "codigo": "Código",
+    "pessoas": "Personas",
+    "semCobranca": "Boraí no te cobra nada. La cuenta la pagas directo en el lugar.",
+    "visitaComprovada": "Visita comprobada",
+    "avaliar": "Opinar",
+    "feitasIntro": "Cada visita comprobada abre tu opinión durante 7 días.",
+    "detalhe": {
+      "varanda": "Terraza",
+      "iniciantes": "Grupo principiante",
+      "balcao": "Barra",
+      "saida": "Salida del puerto"
+    }
+  },
+  "avaliar": {
+    "visitaComprovada": "Visita comprobada",
+    "comoFoi": "¿Cómo te fue en {lugar}?",
+    "ajuda": "Tu opinión ayuda al próximo viajero.",
+    "toque": "Toca las estrellas",
+    "nota1": "No fue un buen día",
+    "nota2": "Podría ser mejor",
+    "nota3": "Estuvo bien",
+    "nota4": "Muy bueno",
+    "nota5": "Inolvidable",
+    "voltarReservas": "Volver a Reservas",
+    "alta": {
+      "titulo": "¡Qué buena noche! ✦",
+      "pergunta": "¿Qué brilló más? Toca todas las que quieras.",
+      "etiquetas": [
+        "Vista linda",
+        "Atención cálida",
+        "Comida memorable",
+        "Trago impecable",
+        "Ideal para parejas",
+        "Vale lo que cuesta",
+        "Volvería seguro"
+      ],
+      "campo": "¿Quieres contar más? (opcional)",
+      "enviar": "Enviar celebración"
+    },
+    "meio": {
+      "bom": "Gracias por contarlo. ¿Qué estuvo bien?",
+      "etiquetasBom": [
+        "Vista linda",
+        "Comida rica",
+        "Lugar agradable",
+        "Precio justo"
+      ],
+      "melhor": "¿Y qué haría mejor la próxima vez?",
+      "etiquetasMelhor": [
+        "Atención más cercana",
+        "Menos espera",
+        "Precios más claros",
+        "Menos ruido"
+      ],
+      "enviar": "Enviar"
+    },
+    "baixa": {
+      "titulo": "¿Quieres enviar un consejo?",
+      "texto": "Va directo y solo al dueño del lugar. Un buen consejo hace mejor la próxima visita.",
+      "sim": "Sí, quiero ayudar",
+      "agoraNao": "Ahora no",
+      "diferenca": "¿Qué haría la diferencia?",
+      "etiquetas": [
+        "La espera fue larga",
+        "El plato llegó frío",
+        "El precio no estaba claro",
+        "Distinto de las fotos",
+        "La atención puede ser más cercana",
+        "La música estaba alta para conversar"
+      ],
+      "campo": "Cuéntalo con tus palabras, si quieres. El dueño lo lee en persona.",
+      "filtro": "Las palabras ofensivas no pasan. El conserje te ayuda a decirlo con amabilidad.",
+      "enviar": "Enviar consejo"
+    },
+    "celebracaoEnviada": {
+      "titulo": "Celebración enviada ✦",
+      "texto": "A {lugar} le encantará saberlo. Gracias por repartir cosas buenas."
+    },
+    "conselhoEnviado": {
+      "titulo": "Tu consejo llegó al dueño",
+      "texto": "Gracias por ayudar a {lugar} a mejorar: así un buen lugar se vuelve excelente. Si responde, lo verás aquí."
+    },
+    "obrigado": {
+      "titulo": "Gracias por contarlo",
+      "texto": "Tu nota ya ayuda al próximo viajero. El consejo queda abierto 7 días si quieres enviarlo."
+    }
+  },
+  "perfil": {
+    "visitas": "visitas",
+    "fotos": "fotos",
+    "conselhos": "consejos",
+    "seguidores": "seguidores",
+    "mesmaConta": "misma cuenta de Tagged",
+    "bio": "Viajo despacio. Mar por la mañana, buena mesa por la noche.",
+    "seguir": "Seguir",
+    "seguindo": "Siguiendo",
+    "roteiro": "Ver itinerario",
+    "abaFotos": "Fotos",
+    "abaVisitas": "Visitas",
+    "sair": "Cerrar sesión"
+  },
+  "proximo": {
+    "titulo": "¿Qué tal el próximo?"
+  }
+}

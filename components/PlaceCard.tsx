@@ -1,0 +1,78 @@
+import React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { theme } from "@/constants/Theme";
+import type { Place } from "@/data/sample";
+import { useI18n } from "@/hooks/useI18n";
+import { Photo, RatingInline } from "@/components/UI";
+
+const c = theme.colors;
+
+export function distanceLabel(km: number, language: string) {
+    return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString(language, { maximumFractionDigits: 1 })} km`;
+}
+
+/** Cartão do lugar na lista (desenho do PostCard da Tagged: foto em cima, borda 1px). */
+export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
+    const router = useRouter();
+    const { t, language } = useI18n();
+    return (
+        <Pressable
+            onPress={() => router.push(`/lugar/${place.id}`)}
+            accessibilityRole="button"
+            accessibilityLabel={place.name}
+            style={({ pressed }) => [styles.card, wide ? { width: "100%" } : { width: 220 }, pressed && { opacity: 0.92 }]}
+        >
+            <Photo colors={place.photo} height={wide ? 150 : 120} radius={0}>
+                <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{t(`categorias.${place.category}`)}</Text>
+                </View>
+            </Photo>
+            <View style={styles.body}>
+                <Text style={styles.name}>{place.name}</Text>
+                <Text style={styles.kind}>{t(`lugares.${place.id}.tipo`)}</Text>
+                <View style={styles.row}>
+                    <RatingInline rating={place.rating} visits={place.visits} />
+                    <View style={styles.dist}>
+                        <Ionicons name="navigate" size={12} color={c.text.secondary} />
+                        <Text style={styles.distText}>{distanceLabel(place.distanceKm, language)}</Text>
+                    </View>
+                </View>
+                <View style={styles.live}>
+                    <View style={styles.liveDot} />
+                    <Text style={styles.liveText}>{t(`lugares.${place.id}.agora`)}</Text>
+                </View>
+            </View>
+        </Pressable>
+    );
+}
+
+const styles = StyleSheet.create({
+    card: {
+        backgroundColor: c.card,
+        borderRadius: theme.borderRadius.lg,
+        borderWidth: 1,
+        borderColor: c.border,
+        overflow: "hidden",
+    },
+    badge: {
+        position: "absolute",
+        top: 10,
+        left: 10,
+        backgroundColor: "rgba(255,255,255,0.92)",
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: theme.borderRadius.full,
+    },
+    badgeText: { fontSize: 12, fontWeight: "600", color: c.primaryDark },
+    body: { padding: 12, gap: 4 },
+    name: { fontFamily: theme.font.title, fontSize: theme.size.cardTitle, color: c.text.primary, letterSpacing: -0.3 },
+    kind: { fontSize: theme.size.support, color: c.text.secondary },
+    row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6, marginTop: 2 },
+    dist: { flexDirection: "row", alignItems: "center", gap: 3 },
+    distText: { fontSize: 12, color: c.text.secondary },
+    live: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
+    liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: c.success },
+    liveText: { fontSize: 12, color: c.success, fontWeight: "600", flexShrink: 1 },
+});
