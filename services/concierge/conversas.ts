@@ -10,13 +10,15 @@ export type Conversa = {
     createdAt: number;
     updatedAt: number;
     archived?: boolean;
+    /** foco escolhido no Início ("negocios", "cultura"…); vai em todo pedido desta conversa */
+    focus?: string;
     messages: ConciergeMessage[];
 };
 
 let seq = 0;
 
-export function novaConversa(primeira: ConciergeMessage, semTitulo: string, agora = Date.now()): Conversa {
-    return { id: `c-${agora}-${seq++}`, title: semTitulo, createdAt: agora, updatedAt: agora, messages: [primeira] };
+export function novaConversa(primeira: ConciergeMessage, semTitulo: string, agora = Date.now(), focus?: string): Conversa {
+    return { id: `c-${agora}-${seq++}`, title: semTitulo, createdAt: agora, updatedAt: agora, messages: [primeira], ...(focus ? { focus } : {}) };
 }
 
 /** Título: o do plano, se já tem plano; senão a primeira frase da pessoa (curta). */

@@ -13,6 +13,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { novaConversa, tituloDaConversa, type Conversa } from "@/services/concierge/conversas";
 import { falaDeChegada, tratamentoDaResposta, vocativo, TRATAMENTOS, type Tratamento } from "@/services/concierge/tratamento";
 import { usePrefsStore } from "@/stores/prefsStore";
+import type { Foco } from "@/services/concierge/foco";
 
 const CHAVE = "borai.conversas.v1";
 
@@ -21,6 +22,10 @@ type ConciergeState = {
     atual: string | null;
     /** mensagens da conversa aberta */
     messages: ConciergeMessage[];
+    /** foco da conversa aberta ("negocios", "cultura"…), ou null */
+    foco: Foco | null;
+    /** texto que chega pronto no campo do chat (tocou um pedido pronto do Início), sem enviar */
+    rascunho: string;
     typing: boolean;
     carregado: boolean;
     send: (text: string) => Promise<void>;
@@ -30,6 +35,13 @@ type ConciergeState = {
     nova: () => void;
     /** tocou o sino: conversa nova com uma fala de chegada (ou a pergunta do tratamento, na 1ª vez) */
     chamar: () => void;
+    /** tocou um atalho do Início: conversa nova com o foco, fala local, espera a pessoa escrever */
+    focar: (foco: Foco) => void;
+    /** tira o foco da conversa aberta (o ✕ do selo) */
+    tirarFoco: () => void;
+    /** abre conversa nova com o texto pronto no campo, sem enviar */
+    rascunhar: (texto: string) => void;
+    limparRascunho: () => void;
     abrir: (id: string) => void;
     arquivar: (id: string, arquivada?: boolean) => void;
     apagar: (id: string) => void;
@@ -92,17 +104,19 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
         salvar(lista);
     };
 
-    const comecar = (primeira: ConciergeMessage = boasVindas()) => {
-        const c = novaConversa(primeira, t("conversas.semTitulo"));
+    const comecar = (primeira: ConciergeMessage = boasVindas(), foco: Foco | null = null) => {
+        const c = novaConversa(primeira, t("conversas.semTitulo"), Date.now(), foco ?? undefined);
         // Conversa vazia (só a boas-vindas) não vira item da lista: é trocada pela nova.
         const resto = get().conversas.filter((x) => x.messages.some((m) => m.role === "viajante"));
-        set({ conversas: [c, ...resto], atual: c.id, messages: c.messages });
+        set({ conversas: [c, ...resto], atual: c.id, messages: c.messages, foco });
     };
 
     return {
         conversas: [],
         atual: null,
         messages: [],
+        foco: null,
+        rascunho: "",
         typing: false,
         carregado: false,
 
@@ -121,7 +135,7 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
         greet: () => {
             const { atual, conversas } = get();
             const aberta = conversas.find((c) => c.id === atual && !c.archived);
-            if (aberta) set({ messages: aberta.messages });
+            if (aberta) set({ messages: aberta.messages, foco: (aberta.focus as Foco) ?? null });
             else comecar();
         },
 
@@ -129,9 +143,27 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
 
         chamar: () => comecar(chegada()),
 
+        focar: (foco) => {
+            const agora = Date.now();
+            comecar({ id: `foco-${agora}`, role: "concierge", text: t(`foco.boasVindas.${foco}`, { trat: trat() }), at: agora }, foco);
+        },
+
+        tirarFoco: () => {
+            const lista = get().conversas.map((c) => (c.id === get().atual ? { ...c, focus: undefined } : c));
+            set({ conversas: lista, foco: null });
+            salvar(lista);
+        },
+
+        rascunhar: (texto) => {
+            comecar();
+            set({ rascunho: texto });
+        },
+
+        limparRascunho: () => set({ rascunho: "" }),
+
         abrir: (id) => {
             const c = get().conversas.find((x) => x.id === id);
-            if (c) set({ atual: id, messages: c.messages });
+            if (c) set({ atual: id, messages: c.messages, foco: (c.focus as Foco) ?? null });
         },
 
         arquivar: (id, arquivada = true) => {
@@ -173,6 +205,9 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
                     history,
                     treatment: usePrefsStore.getState().tratamento ?? "",
                     travellerName: nomeDaPessoa(),
+                    focus: get().conversas.find((c) => c.id === conversa)?.focus ?? "",
+                    region: usePrefsStore.getState().regiao,
+                    budgetMax: usePrefsStore.getState().gastoMax,
                 });
                 // Se a pessoa trocou de conversa enquanto esperava, a resposta vai para a conversa certa.
                 if (get().atual !== conversa) {

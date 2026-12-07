@@ -9,6 +9,7 @@ import { theme } from "@/constants/Theme";
 import { useI18nStore } from "@/stores/i18nStore";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { usePrefsStore } from "@/stores/prefsStore";
+import { usePerfilStore } from "@/stores/perfilStore";
 import { UpdateModal } from "@/components/UpdateModal";
 import { checkForUpdate, type AppUpdateInfo } from "@/services/appUpdateService";
 
@@ -73,6 +74,7 @@ export default function RootLayout() {
         hydrate();
         useConciergeStore.getState().hydrate();
         usePrefsStore.getState().hydrate();
+        usePerfilStore.getState().hydrate();
     }, [hydrate]);
 
     useEffect(() => {

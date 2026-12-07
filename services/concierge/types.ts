@@ -84,6 +84,12 @@ export type ConciergeRequest = {
     treatment?: "senhor" | "senhora" | "milady" | "milorde" | "nome" | "";
     /** nome de exibição da pessoa (para "Às suas ordens, Ana") */
     travellerName?: string;
+    /** foco da conversa (tocou "Negócios", "Cultura"… no Início); vazio = sem foco */
+    focus?: string;
+    /** régua: "litoral" | "serra" | "interior"; vazio = todas */
+    region?: string;
+    /** régua: gasto máximo por item, em R$; 0 = sem limite */
+    budgetMax?: number;
 };
 
 export type ConciergeReply = {

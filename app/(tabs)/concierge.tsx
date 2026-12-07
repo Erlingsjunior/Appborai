@@ -5,7 +5,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Easing } from "react-native";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,6 +23,7 @@ import type { ConciergeMessage, ConciergePlan } from "@/services/concierge";
 import { OpcoesConcierge } from "@/components/OpcoesConcierge";
 import { escolhas } from "@/services/concierge/opcoes";
 import { fraseEscolha } from "@/services/concierge/mockConcierge";
+import { ReguaConcierge } from "@/components/ReguaConcierge";
 
 const c = theme.colors;
 
@@ -126,10 +127,12 @@ function Typing() {
 
 export default function Concierge() {
     const { t, language } = useI18n();
-    const { messages, typing, send, greet, nova } = useConciergeStore();
+    const { messages, typing, send, greet, nova, foco, tirarFoco, rascunho, limparRascunho } = useConciergeStore();
     const router = useRouter();
     const [text, setText] = useState("");
     const scroll = useRef<ScrollView>(null);
+    /** onde começa cada mensagem na lista (para rolar até os cartões quando chegam) */
+    const ys = useRef<Record<string, number>>({});
     // Teclado aberto: o campo e a última mensagem sobem junto, e a barra de abas sai da frente.
     const irAoFim = useCallback(() => setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60), []);
     const teclado = useTeclado(irAoFim);
@@ -138,9 +141,29 @@ export default function Concierge() {
         greet();
     }, [greet]);
 
+    // Pedido pronto do Início: chega no campo, sem enviar.
     useEffect(() => {
+        if (!rascunho) return;
+        setText(rascunho);
+        limparRascunho();
+    }, [rascunho, limparRascunho]);
+
+    // Chegaram cartões: fecha o teclado para dar espaço e rola até o começo deles.
+    // Nas outras mensagens, rola até o fim.
+    useEffect(() => {
+        const ultima = messages[messages.length - 1];
+        if (!typing && ultima?.options?.length) {
+            Keyboard.dismiss();
+            const id = ultima.id;
+            setTimeout(() => {
+                const y = ys.current[id];
+                if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true });
+                else scroll.current?.scrollToEnd({ animated: true });
+            }, 250);
+            return;
+        }
         setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
-    }, [messages.length, typing]);
+    }, [messages, typing]);
 
     const last = messages[messages.length - 1];
     const quick = !typing && last?.role === "concierge" ? last.quickReplies : undefined;
@@ -175,6 +198,17 @@ export default function Concierge() {
                 </Pressable>
             </View>
 
+            {foco ? (
+                <View style={styles.focoLinha}>
+                    <Pressable onPress={tirarFoco} style={styles.foco} accessibilityRole="button" accessibilityLabel={`${t("foco.selo", { foco: t(`foco.rotulos.${foco}`) })}. ${t("foco.tirar")}`} hitSlop={6}>
+                        <Ionicons name="locate-outline" size={14} color={c.primaryDark} />
+                        <Text style={styles.focoText}>{t("foco.selo", { foco: t(`foco.rotulos.${foco}`) })}</Text>
+                        <Ionicons name="close" size={15} color={c.primaryDark} />
+                    </Pressable>
+                </View>
+            ) : null}
+            <ReguaConcierge compacta={teclado > 0} />
+
             <View style={{ flex: 1, paddingBottom: teclado > 0 ? teclado : TAB_BAR_SPACE - 16 }}>
                 <ScrollView ref={scroll} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
                     <View style={styles.whenRow}>
@@ -183,7 +217,9 @@ export default function Concierge() {
                         {messages.some((m) => m.source === "motor") ? null : <DemoBadge />}
                     </View>
                     {messages.map((m, i) => (
-                        <Bubble key={m.id} m={m} escolhidas={m.options?.length ? escolhas(messages, i, fraseEscolha) : undefined} />
+                        <View key={m.id} onLayout={(e) => (ys.current[m.id] = e.nativeEvent.layout.y)}>
+                            <Bubble m={m} escolhidas={m.options?.length ? escolhas(messages, i, fraseEscolha) : undefined} />
+                        </View>
                     ))}
                     {typing ? <Typing /> : null}
                     {quick?.length ? (
@@ -216,6 +252,9 @@ export default function Concierge() {
 }
 
 const styles = StyleSheet.create({
+    focoLinha: { flexDirection: "row", paddingHorizontal: 12, paddingTop: 8, paddingBottom: 2, backgroundColor: c.surface },
+    foco: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: c.primarySoft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: "rgba(10,110,140,0.25)" },
+    focoText: { fontSize: 13, fontWeight: "700", color: c.primaryDark },
     typing: { flexDirection: "row", gap: 5, alignItems: "center", paddingVertical: 14 },
     dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },
     safe: { flex: 1, backgroundColor: c.background },

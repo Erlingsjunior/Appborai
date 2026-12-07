@@ -29,6 +29,9 @@ export type BoraiUser = {
     handle: string;
     /** foto da conta Tagged (Firebase Auth photoURL); o login de rascunho não tem */
     photoURL?: string | null;
+    /** bio e cidade do perfil do Tagged (vêm com o login de verdade; o rascunho não tem) */
+    bio?: string | null;
+    city?: string | null;
 };
 
 export type SignInResult = { ok: true; user: BoraiUser } | { ok: false; reason: "credenciais" | "rede" };

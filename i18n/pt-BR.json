@@ -100,7 +100,8 @@
       "somosQuatro": "Somos 4",
       "opcoesIntro": "Separei até 3 opções para cada parte do seu pedido. Toque em Escolher na que mais combina com vocês.",
       "escolhaAnotada": "Anotado: {lugar}. Agora escolha {etapa}.",
-      "planoDasEscolhas": "Pronto, montei o plano com o que você escolheu. Confira os horários e é só reservar."
+      "planoDasEscolhas": "Pronto, montei o plano com o que você escolheu. Confira os horários e é só reservar.",
+      "foraDaRegua": "Com essa região e esse gasto não tenho opções agora. Que tal abrir a régua lá em cima (outra região ou um gasto maior)?"
     },
     "boasVindasSemParceiros": "Oi! Os primeiros parceiros do Boraí estão chegando. Me conte o que você quer viver: eu guardo o pedido e aviso assim que tiver lugar certo para você.",
     "opcoes": {
@@ -112,7 +113,9 @@
       "porPessoa": "/pessoa",
       "comoEDentro": "Como é lá dentro",
       "porQue": "Por que combina",
-      "visitas": "{n} visitas"
+      "visitas": "{n} visitas",
+      "verMais": "Ver mais",
+      "verMenos": "Ver menos"
     },
     "etapas": {
       "ondeFicar": "Onde ficar",
@@ -411,5 +414,68 @@
     "semTratamento": "Sem tratamento",
     "somTitulo": "Som do sino",
     "somDica": "Um plim curto ao tocar o sino. No iPhone, o modo silencioso cala o som."
+  },
+  "foco": {
+    "selo": "Foco: {foco}",
+    "tirar": "Tirar o foco",
+    "rotulos": {
+      "negocios": "Negócios",
+      "cultura": "Cultura",
+      "lazer": "Lazer",
+      "comer": "Comer",
+      "beber": "Beber",
+      "experiencias": "Experiências",
+      "passeios": "Passeios",
+      "hospedagem": "Hospedagem",
+      "bemestar": "Bem-estar",
+      "familia": "Família",
+      "romantico": "Romântico"
+    },
+    "boasVindas": {
+      "negocios": "Viagem de trabalho{trat}? Cuido de hotel rápido e de qualidade, restaurante bom para reunião e endereços de acesso fácil. Para quando e em que cidade?",
+      "cultura": "Que bom{trat}. Museus, casas de memória, ateliês e obras para ver de perto. Diga a cidade e o que mais lhe atrai.",
+      "lazer": "Hora de aproveitar{trat}. Conte o clima que procura: praia, serra, aventura ou sossego, e para quando.",
+      "comer": "Com prazer{trat}. Que tipo de mesa: caiçara, serrana, peixe, massa? E para quantas pessoas?",
+      "beber": "Ótima ideia{trat}. Cervejaria artesanal, bar de drinques, vinícola ou um quiosque pé na areia?",
+      "experiencias": "Vamos viver algo novo{trat}. Surf, rafting, escalada, aula de cozinha? Conte o que quer sentir.",
+      "passeios": "Passeio bom é com calma{trat}. Barco, trilha, mirante ou cachoeira? E para que dia?",
+      "hospedagem": "Cuido de onde ficar{trat}. Pousada, chalé ou hotel? Diga a cidade, as datas e quantas pessoas.",
+      "bemestar": "Um tempo para si{trat}. Spa, massagem, banho de ofurô? Diga quando e onde prefere.",
+      "familia": "Programa em família{trat}. Quantas crianças e de que idade? Assim escolho lugares que todos curtem.",
+      "romantico": "Momento a dois{trat}. Jantar à luz de velas, pousada charmosa, pôr do sol? Para quando?"
+    }
+  },
+  "regua": {
+    "regiao": "Região",
+    "todas": "Todas",
+    "gasto": "Gasto por item",
+    "ate": "até R$ {v}",
+    "semLimite": "sem limite",
+    "ajustar": "Ajustar região e gasto"
+  },
+  "editarPerfil": {
+    "titulo": "Editar perfil",
+    "voltar": "Voltar",
+    "contaUnica": "Seus dados vêm da conta única (a mesma do Tagged). Aqui você muda só o que aparece no Boraí.",
+    "foto": "Foto no Boraí",
+    "trocarFoto": "Trocar foto",
+    "fotoDaConta": "Foto da conta",
+    "ilustracao": "Ilustração",
+    "galeriaEmBreve": "Foto da galeria chega na próxima versão.",
+    "ondeUsar": "Onde usar esta foto?",
+    "soBorai": "Usar só no Boraí",
+    "ambos": "Usar no Boraí e no Tagged",
+    "cancelar": "Cancelar",
+    "taggedPendente": "Guardado. A foto vai para o Tagged quando o login de verdade estiver ligado; hoje nada muda na sua conta do Tagged.",
+    "nome": "Nome",
+    "arroba": "@ (da conta única)",
+    "arrobaDica": "O @ é o mesmo nos dois apps.",
+    "bio": "Sobre você",
+    "bioDica": "Ex.: Gosto de trilha cedo e de comida caiçara.",
+    "cidade": "Cidade",
+    "cidadeDica": "Ex.: Campinas",
+    "salvar": "Salvar",
+    "salvo": "Perfil salvo",
+    "semLogin": "Entre com a conta da Tagged para editar seu perfil."
   }
 }

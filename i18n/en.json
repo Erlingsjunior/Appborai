@@ -100,7 +100,8 @@
       "somosQuatro": "We're 4",
       "opcoesIntro": "I picked up to 3 options for each part of your request. Tap Choose on the one that suits you best.",
       "escolhaAnotada": "Noted: {lugar}. Now choose {etapa}.",
-      "planoDasEscolhas": "Done, here is the plan with your choices. Check the times and book."
+      "planoDasEscolhas": "Done, here is the plan with your choices. Check the times and book.",
+      "foraDaRegua": "With this region and budget I have no options right now. How about opening the ruler at the top (another region or a higher budget)?"
     },
     "boasVindasSemParceiros": "Hi! Boraí's first partners are arriving. Tell me what you'd like to do: I'll keep your request and let you know as soon as there's a great match.",
     "opcoes": {
@@ -112,7 +113,9 @@
       "porPessoa": "/person",
       "comoEDentro": "What it's like inside",
       "porQue": "Why it fits",
-      "visitas": "{n} visits"
+      "visitas": "{n} visits",
+      "verMais": "See more",
+      "verMenos": "See less"
     },
     "etapas": {
       "ondeFicar": "Where to stay",
@@ -411,5 +414,68 @@
     "semTratamento": "No title",
     "somTitulo": "Bell sound",
     "somDica": "A short ding when you ring the bell. On iPhone, silent mode mutes it."
+  },
+  "foco": {
+    "selo": "Focus: {foco}",
+    "tirar": "Remove focus",
+    "rotulos": {
+      "negocios": "Business",
+      "cultura": "Culture",
+      "lazer": "Leisure",
+      "comer": "Eat",
+      "beber": "Drink",
+      "experiencias": "Experiences",
+      "passeios": "Tours",
+      "hospedagem": "Stays",
+      "bemestar": "Wellness",
+      "familia": "Family",
+      "romantico": "Romantic"
+    },
+    "boasVindas": {
+      "negocios": "A work trip{trat}? I'll handle a quick, quality hotel, restaurants good for meetings and easy-access addresses. When, and in which city?",
+      "cultura": "Wonderful{trat}. Museums, memory houses, studios and works to see up close. Tell me the city and what draws you.",
+      "lazer": "Time to enjoy{trat}. Tell me the mood: beach, mountains, adventure or quiet, and when.",
+      "comer": "With pleasure{trat}. What kind of table: coastal, mountain, fish, pasta? And for how many?",
+      "beber": "Great idea{trat}. Craft brewery, cocktail bar, winery or a kiosk on the sand?",
+      "experiencias": "Let's live something new{trat}. Surfing, rafting, climbing, a cooking class? Tell me what you want to feel.",
+      "passeios": "A good tour takes its time{trat}. Boat, trail, lookout or waterfall? And which day?",
+      "hospedagem": "I'll take care of where to stay{trat}. Inn, chalet or hotel? Tell me the city, dates and how many people.",
+      "bemestar": "Some time for yourself{trat}. Spa, massage, hot tub? Tell me when and where.",
+      "familia": "A family outing{trat}. How many children, and how old? That way I pick places everyone enjoys.",
+      "romantico": "Time for two{trat}. Candlelit dinner, a charming inn, sunset? For when?"
+    }
+  },
+  "regua": {
+    "regiao": "Region",
+    "todas": "All",
+    "gasto": "Spend per item",
+    "ate": "up to R$ {v}",
+    "semLimite": "no limit",
+    "ajustar": "Adjust region and spend"
+  },
+  "editarPerfil": {
+    "titulo": "Edit profile",
+    "voltar": "Back",
+    "contaUnica": "Your details come from your single account (the same as Tagged). Here you only change what shows on Boraí.",
+    "foto": "Photo on Boraí",
+    "trocarFoto": "Change photo",
+    "fotoDaConta": "Account photo",
+    "ilustracao": "Illustration",
+    "galeriaEmBreve": "Gallery photos arrive in the next version.",
+    "ondeUsar": "Where should this photo be used?",
+    "soBorai": "Only on Boraí",
+    "ambos": "On Boraí and Tagged",
+    "cancelar": "Cancel",
+    "taggedPendente": "Saved. The photo goes to Tagged once the real login is on; today nothing changes on your Tagged account.",
+    "nome": "Name",
+    "arroba": "@ (single account)",
+    "arrobaDica": "Your @ is the same in both apps.",
+    "bio": "About you",
+    "bioDica": "E.g.: I like early hikes and coastal food.",
+    "cidade": "City",
+    "cidadeDica": "E.g.: Campinas",
+    "salvar": "Save",
+    "salvo": "Profile saved",
+    "semLogin": "Sign in with your Tagged account to edit your profile."
   }
 }

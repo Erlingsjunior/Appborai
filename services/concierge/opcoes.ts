@@ -1,16 +1,17 @@
 /**
- * 🃏 Opções do concierge: até 3 por etapa ("Onde ficar", "Jantar romântico"), 9 no total.
+ * 🃏 Opções do concierge: até 3 por etapa ("Onde ficar", "Jantar romântico"), até 5 etapas.
  * Arquivo puro (sem React Native) para os testes rodarem no Node.
  */
 import type { ConciergeMessage, ConciergeOption } from "./types";
 
 export const MAX_POR_ETAPA = 3;
-export const MAX_OPCOES = 9;
+/** até 5 etapas (Onde ficar, Café da manhã, Almoço, Passeio, Jantar) × 3 */
+export const MAX_OPCOES = 15;
 
 const str = (v: unknown, max = 400) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : Number(v) || 0);
 
-/** Confere as opções que chegaram: só lugares que o app conhece, no máximo 3 por etapa e 9 no total. */
+/** Confere as opções que chegaram: só lugares que o app conhece, no máximo 3 por etapa e 15 no total. */
 export function limparOpcoes(raw: unknown, lugarExiste: (id: string) => boolean): ConciergeOption[] {
     if (!Array.isArray(raw)) return [];
     const porEtapa: Record<string, number> = {};

@@ -10,14 +10,12 @@ export type Pessoa = { uid: string; name: string; handle: string } | null;
 
 /** Endereço público do perfil na Tagged (App Link: abre o app da Tagged se estiver instalado). */
 export const TAGGED_PERFIL_WEB = "https://taggedapp-12645.web.app/u/";
-/** Tela de editar perfil dentro do app da Tagged. */
-export const TAGGED_EDITAR = "taggedapp://editProfile";
 
 export type AcaoPerfil = "editar" | "verTagged" | "seguir" | "roteiro";
 
 /**
  * Botões do perfil. O perfil da própria pessoa NUNCA tem "Seguir":
- * tem "Editar perfil" e "Ver no Tagged". "Seguir" só no perfil de outro viajante.
+ * tem "Editar perfil" (página do próprio Boraí, nunca o Tagged) e "Ver no Tagged". "Seguir" só no perfil de outro viajante.
  */
 export function acoesDoPerfil(quemVe: string | null | undefined, donoDoPerfil: string): AcaoPerfil[] {
     if (quemVe && quemVe === donoDoPerfil) return ["editar", "verTagged"];

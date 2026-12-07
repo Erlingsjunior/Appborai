@@ -12,6 +12,7 @@ import { t } from "@/services/i18nService";
 import type { Place, Region } from "@/types/borai";
 import type { ConciergeClient, ConciergeMessage, ConciergeOption, ConciergePlan, ConciergeReply, ConciergeRequest, PlanItem } from "./types";
 import { agruparOpcoes, escolhas, ultimaComOpcoes } from "./opcoes";
+import { BUSCA_DO_FOCO, dentroDaRegua, ehFoco, type RegiaoRegua } from "./foco";
 
 /** O texto que o botão "Escolher" manda. O mesmo texto é lido de volta para saber o que foi escolhido. */
 export const fraseEscolha = (o: Pick<ConciergeOption, "name" | "group">) => t("concierge.opcoes.escolho", { lugar: o.name, etapa: o.group });
@@ -208,7 +209,9 @@ const gente = (n: number) => (n === 1 ? t("comum.pessoa") : t("comum.pessoas", {
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function reply(req: ConciergeRequest): ConciergeMessage[] {
-    const places = catalogo.places();
+    // A régua (região e gasto por item) vale para tudo o que o concierge oferece.
+    const todos = catalogo.places();
+    const places = todos.filter((p) => dentroDaRegua(p, (req.region ?? "") as RegiaoRegua, req.budgetMax));
     const raw = req.text;
     const text = norm(raw);
 
@@ -217,7 +220,7 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
     }
 
     if (!places.length) {
-        return [say(t("concierge.mock.semParceiros"))];
+        return [say(t(todos.length ? "concierge.mock.foraDaRegua" : "concierge.mock.semParceiros"))];
     }
 
     // Tocou em "Escolher" num cartão: anoto e peço a próxima etapa; com tudo escolhido, monto o plano.
@@ -255,7 +258,7 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
     const city = places.map((p) => p.city).find((c) => text.includes(norm(c)));
     const region = (Object.keys(REGIOES) as Region[]).find((r) => firstIndex(text, REGIOES[r]) >= 0) ?? places.find((p) => p.city === city)?.region;
     const found = wanted(text, places).slice(0, 2);
-    const keys = found.map((f) => f.key);
+    let keys = found.map((f) => f.key);
     // Dia de cada pedido, lido no pedaço da frase onde ele aparece ("jantar hoje e surf amanhã").
     const whens = found.map((f) => whenIn(trecho(text, f.at), req.language));
 
@@ -267,6 +270,9 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
         const it = pl.items[0];
         return [say(t("concierge.mock.ajustado", { dia: it.dayLabel, hora: it.time, pessoas: gente(pl.people) }), { plan: pl })];
     }
+
+    // Pedido vago dentro de um foco ("algo bom para hoje" com foco Negócios): procuro pelo foco.
+    if (!keys.length && ehFoco(req.focus)) keys = BUSCA_DO_FOCO[req.focus];
 
     if (!keys.length) {
         return [say(t("concierge.mock.padrao"), { quickReplies: catalogo.conversations().slice(0, 3).map((c) => c.ask[lang(req)]) })];

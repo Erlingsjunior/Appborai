@@ -1,6 +1,8 @@
 /**
  * 7 · Perfil da pessoa logada: fotos, visitas e números DELA.
  * Nunca tem "Seguir" (isso é só no perfil de outro viajante): tem "Editar perfil" e "Ver no Tagged".
+ * "Editar perfil" abre a página do próprio Boraí (app/perfil-editar.tsx), nunca o Tagged.
+ * Nome, foto, bio e cidade: o que a pessoa ajustou no Boraí, senão o da conta única.
  * Os botões vêm de acoesDoPerfil(), coberta pelo teste __tests__/perfil.test.mjs.
  */
 import React, { useState } from "react";
@@ -19,7 +21,9 @@ import { useAuthStore } from "@/stores/authStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { usePrefsStore } from "@/stores/prefsStore";
 import { TRATAMENTOS } from "@/services/concierge/tratamento";
-import { acoesDoPerfil, TAGGED_EDITAR, TAGGED_PERFIL_WEB, type AcaoPerfil } from "@/services/perfil";
+import { acoesDoPerfil, TAGGED_PERFIL_WEB, type AcaoPerfil } from "@/services/perfil";
+import { perfilVisivel } from "@/services/perfilBorai";
+import { usePerfilStore } from "@/stores/perfilStore";
 
 const c = theme.colors;
 
@@ -37,10 +41,12 @@ export default function Perfil() {
     const tx = useTx();
     const visited = done.map((b) => catalogo.place(b.placeId)).filter((p) => p != null);
     const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null, visited.map((p) => ({ cidade: p.city })));
-    const name = me.name || t("perfil.visitante");
+    const ajustes = usePerfilStore((s) => (user ? s.porConta[user.uid] : undefined));
+    const visivel = perfilVisivel(user ? { uid: user.uid, name: user.name, handle: user.handle, photoURL: user.photoURL, bio: user.bio, city: user.city } : null, ajustes);
+    const name = (user ? visivel.nome : "") || me.name || t("perfil.visitante");
     const acoes = acoesDoPerfil(user?.uid, me.id);
     const verNoTagged = () => Linking.openURL(TAGGED_PERFIL_WEB + encodeURIComponent(me.id)).catch(() => {});
-    const editar = () => Linking.openURL(TAGGED_EDITAR).catch(verNoTagged);
+    const editar = () => router.push("/perfil-editar");
     const BOTAO: Record<AcaoPerfil, React.ComponentProps<typeof Button>> = {
         editar: { label: t("perfil.editar"), icon: "create-outline", variant: "cheio", onPress: editar },
         verTagged: { label: t("perfil.verTagged"), icon: "open-outline", variant: "contorno", onPress: verNoTagged },
@@ -60,12 +66,18 @@ export default function Perfil() {
             <Photo colors={["#E6F2F6", "#7FB8C9", c.primary]} height={120} radius={0} />
             <View style={styles.body}>
                 <View style={styles.avatarRow}>
-                    <Avatar name={name} colors={me.avatar} size={84} ring photo={user?.photoURL} ilustracao />
+                    <Avatar name={name} colors={visivel.cores ?? me.avatar} size={84} ring photo={visivel.photoURL} ilustracao />
                     <LanguagePicker />
                 </View>
                 {name ? <Text style={styles.name}>{name}</Text> : null}
                 <Text style={styles.handle}>{user ? [me.handle, t("perfil.mesmaConta")].filter(Boolean).join(" · ") : t("perfil.semLogin")}</Text>
-                <Text style={styles.bio}>{tx(me.bio) || t("vazio.bio")}</Text>
+                <Text style={styles.bio}>{(user ? visivel.bio : "") || tx(me.bio) || t("vazio.bio")}</Text>
+                {user && visivel.cidade ? (
+                    <View style={styles.cidadeLinha}>
+                        <Ionicons name="home-outline" size={13} color={c.text.secondary} />
+                        <Text style={styles.cidadeText}>{visivel.cidade}</Text>
+                    </View>
+                ) : null}
                 <DemoBadge style={{ marginTop: 8 }} />
 
                 <View style={styles.stats}>
@@ -194,6 +206,8 @@ const styles = StyleSheet.create({
     visitWhen: { fontSize: 13, color: c.text.secondary },
     footer: { alignItems: "center", marginTop: 28, gap: 2 },
     trat: { gap: 4, marginBottom: 16 },
+    cidadeLinha: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
+    cidadeText: { fontSize: 13, color: c.text.secondary },
     tratTitulo: { fontFamily: theme.font.title, fontSize: 15, color: c.text.primary },
     tratDica: { fontSize: 13, color: c.text.secondary, marginBottom: 6 },
     somLinha: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },

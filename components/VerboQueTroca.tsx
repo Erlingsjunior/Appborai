@@ -1,6 +1,8 @@
 /**
  * ✨ "Já decidiu o que vai [conhecer] hoje?" — só o verbo vai se trocando (fica 1,6 s parado,
- * sobe e some em ~300 ms; a primeira troca vem 1,2 s depois de a tela abrir), na cor de destaque. A largura fica fixa na maior palavra, para nada pular.
+ * sobe e some; a primeira troca vem 1,2 s depois de a tela abrir), na cor de destaque.
+ * Sem largura fixa: o espaço do verbo anima (~300 ms) até o tamanho da palavra nova e o "hoje?"
+ * desliza junto, colado. Nunca sobra vão.
  * Com "reduzir movimento" ligado, fica parado no primeiro verbo. O leitor de tela lê a frase com ele.
  * A troca para quando a tela sai de foco.
  */
@@ -18,10 +20,16 @@ const TROCA = 300;
 
 export function VerboQueTroca({ antes, depois, verbos, style }: { antes: string; depois: string; verbos: string[]; style: TextStyle }) {
     const [i, setI] = useState(0);
-    const [largura, setLargura] = useState(0);
+    const [medido, setMedido] = useState(false);
+    const [altura, setAltura] = useState(0);
+    const largura = useRef(new Animated.Value(0)).current;
     const [parado, setParado] = useState(true);
     const anim = useRef(new Animated.Value(1)).current;
     const medidas = useRef<Record<string, number>>({});
+    // tList devolve uma lista nova a cada render: a troca depende só do conteúdo.
+    const verbosRef = useRef(verbos);
+    verbosRef.current = verbos;
+    const chave = verbos.join("|");
 
     useEffect(() => {
         let vivo = true;
@@ -40,22 +48,34 @@ export function VerboQueTroca({ antes, depois, verbos, style }: { antes: string;
 
     useFocusEffect(
         useCallback(() => {
+            const verbos = verbosRef.current;
             if (parado || verbos.length < 2) return;
             let timer: ReturnType<typeof setTimeout>;
+            let atual = 0;
             const trocar = () => {
-                Animated.timing(anim, { toValue: 0, duration: TROCA / 2, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
-                    setI((x) => proximoVerbo(x, verbos.length));
+                const prox = proximoVerbo(atual, verbos.length);
+                Animated.timing(anim, { toValue: 0, duration: TROCA / 2, easing: Easing.in(Easing.quad), useNativeDriver: false }).start(() => {
+                    atual = prox;
+                    setI(prox);
                     anim.setValue(2);
-                    Animated.timing(anim, { toValue: 1, duration: TROCA / 2, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+                    Animated.parallel([
+                        // o espaço vai até o tamanho da palavra nova, e o "hoje?" vem junto
+                        Animated.timing(largura, { toValue: medidas.current[verbos[prox]] ?? 0, duration: TROCA, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+                        Animated.timing(anim, { toValue: 1, duration: TROCA, easing: Easing.out(Easing.quad), useNativeDriver: false }),
+                    ]).start();
                 });
-                timer = setTimeout(trocar, TROCA + PARADA);
+                timer = setTimeout(trocar, TROCA / 2 + TROCA + PARADA);
             };
             timer = setTimeout(trocar, PRIMEIRA);
             return () => {
                 clearTimeout(timer);
+                anim.stopAnimation();
+                largura.stopAnimation();
                 anim.setValue(1);
+                setI(0);
+                largura.setValue(medidas.current[verbos[0]] ?? 0);
             };
-        }, [parado, verbos.length, anim]),
+        }, [parado, chave, anim, largura]),
     );
 
     const verbo = verbos[parado ? 0 : i] ?? verbos[0] ?? "";
@@ -70,22 +90,27 @@ export function VerboQueTroca({ antes, depois, verbos, style }: { antes: string;
                 {antes}
             </Text>
             <View style={styles.linha} importantForAccessibility="no-hide-descendants">
-                <View style={{ width: largura || undefined, overflow: "hidden" }}>
-                    <Animated.Text style={[style, styles.verbo, { transform: [{ translateY }], opacity }]} numberOfLines={1}>
+                {/* Até medir, a palavra fica no fluxo normal (sem caixa nenhuma). Depois, a caixa acompanha a palavra. */}
+                <Animated.View style={medido ? { width: largura, height: altura, overflow: "hidden" } : undefined}>
+                    <Animated.Text style={[style, styles.verbo, medido && styles.solto, { transform: [{ translateY }], opacity }]} numberOfLines={1}>
                         {verbo}
                     </Animated.Text>
-                </View>
+                </Animated.View>
                 <Text style={style}> {depois}</Text>
             </View>
-            {/* Medidas escondidas: a largura do espaço do verbo é a da maior palavra. */}
+            {/* Medidas escondidas: a largura de cada palavra, para a caixa ir até ela. */}
             <View style={styles.medir} pointerEvents="none" importantForAccessibility="no-hide-descendants">
                 {verbos.map((v) => (
                     <Text
                         key={v}
                         style={[style, styles.verbo]}
                         onLayout={(e) => {
-                            medidas.current[v] = e.nativeEvent.layout.width;
-                            if (Object.keys(medidas.current).length >= verbos.length) setLargura(Math.ceil(Math.max(...Object.values(medidas.current))) + 4);
+                            medidas.current[v] = Math.ceil(e.nativeEvent.layout.width) + 1;
+                            if (v === verbos[0]) setAltura(Math.ceil(e.nativeEvent.layout.height));
+                            if (Object.keys(medidas.current).length >= verbos.length && !medido) {
+                                largura.setValue(medidas.current[verbos[parado ? 0 : i]] ?? 0);
+                                setMedido(true);
+                            }
                         }}
                     >
                         {v}
@@ -97,7 +122,8 @@ export function VerboQueTroca({ antes, depois, verbos, style }: { antes: string;
 }
 
 const styles = StyleSheet.create({
-    linha: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap" },
+    linha: { flexDirection: "row", alignItems: "flex-end", flexWrap: "nowrap" },
+    solto: { position: "absolute", left: 0, top: 0, width: 400 },
     verbo: { color: theme.colors.primary, marginBottom: 0 },
     medir: { position: "absolute", opacity: 0, left: 0, top: 0, flexDirection: "column", alignItems: "flex-start" },
 });

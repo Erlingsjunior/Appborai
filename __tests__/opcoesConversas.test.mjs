@@ -11,7 +11,7 @@ const op = (group, placeId, extra = {}) => ({ group, placeId, name: `Lugar ${pla
 const existe = (id) => !id.startsWith("inventado");
 const frase = (o) => `Escolho o ${o.name} para ${o.group}`;
 
-test("limparOpcoes: só lugares conhecidos, no máximo 3 por etapa e 9 no total", () => {
+test("limparOpcoes: só lugares conhecidos, no máximo 3 por etapa e 15 no total", () => {
     const raw = [
         ...["a", "b", "c", "d"].map((id) => op("Onde ficar", id)),
         op("Onde ficar", "inventado-1"),

@@ -11,7 +11,8 @@ import { PlaceCard } from "@/components/PlaceCard";
 import { Wordmark } from "@/components/Brand/Wordmark";
 import { catalogo } from "@/services/catalogo";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
-import type { Category, Region } from "@/types/borai";
+import type { Region } from "@/types/borai";
+import type { Foco } from "@/services/concierge/foco";
 import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
 import { useConciergeStore } from "@/stores/conciergeStore";
@@ -24,10 +25,22 @@ import { usePrefsStore } from "@/stores/prefsStore";
 
 const c = theme.colors;
 
-/** Atalhos: categorias abrem o Explorar filtrado; "Negócios" (ainda sem lugares próprios) pede ao concierge. */
-const SHORTCUTS: { key: Category | "negocios"; icon: keyof typeof Ionicons.glyphMap }[] = [
-    ...(["comer", "experiencias", "passeios", "hospedagem", "cultura"] as const).map((key) => ({ key, icon: CATEGORY_ICON[key] })),
+/**
+ * Atalhos: cada um abre uma conversa nova com o FOCO no topo ("Foco: Negócios ✕").
+ * Não manda mensagem: o concierge dá as boas-vindas ao foco e espera a pessoa escrever.
+ */
+const SHORTCUTS: { key: Foco; icon: keyof typeof Ionicons.glyphMap }[] = [
     { key: "negocios", icon: "briefcase-outline" },
+    { key: "cultura", icon: CATEGORY_ICON.cultura },
+    { key: "lazer", icon: "sunny-outline" },
+    { key: "comer", icon: CATEGORY_ICON.comer },
+    { key: "beber", icon: CATEGORY_ICON.beber },
+    { key: "hospedagem", icon: CATEGORY_ICON.hospedagem },
+    { key: "passeios", icon: CATEGORY_ICON.passeios },
+    { key: "experiencias", icon: CATEGORY_ICON.experiencias },
+    { key: "bemestar", icon: CATEGORY_ICON.bemestar },
+    { key: "familia", icon: "people-outline" },
+    { key: "romantico", icon: "heart-outline" },
 ];
 
 export default function Inicio() {
@@ -38,6 +51,8 @@ export default function Inicio() {
     const send = useConciergeStore((s) => s.send);
     const nova = useConciergeStore((s) => s.nova);
     const chamar = useConciergeStore((s) => s.chamar);
+    const focar = useConciergeStore((s) => s.focar);
+    const rascunhar = useConciergeStore((s) => s.rascunhar);
     const [text, setText] = useState("");
     const [regioes, setRegioes] = useState(false);
     const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
@@ -51,6 +66,12 @@ export default function Inicio() {
     );
     const ready = catalogo.conversations();
     const comVaga = useMemo(() => places.filter(CHAMADAS[0].filtro).length, [places]);
+
+    /** Pedido pronto: abre o chat com o texto no campo, sem enviar (a pessoa ajusta e manda). */
+    const preparar = (q: string) => {
+        rascunhar(q);
+        router.push("/concierge");
+    };
 
     const ask = (q: string) => {
         nova();
@@ -136,8 +157,8 @@ export default function Inicio() {
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
                 {ready.length
-                    ? ready.map((r) => <Chip key={r.id} label={tx(r.title)} tone="resposta" icon="chatbubble-ellipses-outline" onPress={() => ask(tx(r.ask))} />)
-                    : [<Chip key="ex" label={t("inicio.sugestoes.jantar")} tone="resposta" icon="chatbubble-ellipses-outline" onPress={() => ask(t("concierge.exemploPedido"))} />]}
+                    ? ready.map((r) => <Chip key={r.id} label={tx(r.title)} tone="resposta" icon="chatbubble-ellipses-outline" onPress={() => preparar(tx(r.ask))} />)
+                    : [<Chip key="ex" label={t("inicio.sugestoes.jantar")} tone="resposta" icon="chatbubble-ellipses-outline" onPress={() => preparar(t("concierge.exemploPedido"))} />]}
             </ScrollView>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.shortcutsScroll} contentContainerStyle={styles.shortcuts}>
@@ -145,14 +166,18 @@ export default function Inicio() {
                     <Pressable
                         key={s.key}
                         style={({ pressed }) => [styles.shortcut, pressed && { backgroundColor: c.primarySoft }]}
-                        onPress={() => (s.key === "negocios" ? ask(t("inicio.negociosPedido")) : router.push({ pathname: "/explorar", params: { categoria: s.key } }))}
+                        onPress={() => {
+                            focar(s.key);
+                            router.push("/concierge");
+                        }}
                         accessibilityRole="button"
+                        accessibilityLabel={t("foco.selo", { foco: t(`foco.rotulos.${s.key}`) })}
                     >
                         <View style={styles.shortcutIcon}>
                             <Ionicons name={s.icon} size={22} color={c.primary} />
                         </View>
                         <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                            {s.key === "negocios" ? t("inicio.negocios") : t(`categorias.${s.key}`)}
+                            {t(`foco.rotulos.${s.key}`)}
                         </Text>
                     </Pressable>
                 ))}
