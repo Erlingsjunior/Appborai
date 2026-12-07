@@ -2,11 +2,12 @@
  * BoraiTabBar — menu flutuante e translúcido, no mesmo jeito da pílula de passos
  * do appborai.com ("Pedir · Plano · Lugar · QR Code · Celebrar"):
  *
- *     ( Início  Explorar  [🛎 Concierge]  Reservas  Perfil )
+ *     ( Início  Explorar  (🛎)  Reservas  Perfil )
  *
  * - Pílula solta da borda (respeita a área segura), fundo com desfoque, sombra leve.
  * - A aba ativa ganha uma pílula Maré clarinha por dentro que DESLIZA entre as abas.
- * - O Concierge fica no meio, sempre em destaque (pílula Maré).
+ * - O Concierge fica no meio: só o sino, grande, sem nome embaixo (o nome fica para o leitor de tela).
+ *   Na aba dele, a bolha vira um círculo perfeito em volta do sino.
  * - Some ao rolar para baixo e volta ao rolar para cima (stores/tabBarStore).
  * - O conteúdo das telas passa por baixo (Screen deixa espaço no fim).
  */
@@ -32,6 +33,10 @@ const c = theme.colors;
 const ORDER = ["inicio", "explorar", "concierge", "reservas", "perfil"];
 
 export const TAB_BAR_HEIGHT = 64;
+/** Sino do meio: círculo de 50 e, na aba dele, bolha redonda de 58 (4 de folga em volta, centrada na barra). */
+const SINO_BOLA = 50;
+const SINO_BOLHA = 58;
+const BORDA_SINO = (TAB_BAR_HEIGHT - SINO_BOLHA) / 2;
 
 export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const insets = useSafeAreaInsets();
@@ -45,7 +50,7 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
     const [boxes, setBoxes] = useState<Record<string, LayoutRectangle>>({});
     const x = useRef(new Animated.Value(0)).current;
     const w = useRef(new Animated.Value(0)).current;
-    /** distância da bolha até o alto e o pé da barra: 6 nas abas comuns, 2 no sino (bolha maior) */
+    /** distância da bolha até o alto e o pé da barra: 6 nas abas comuns, 3 no sino (bolha redonda) */
     const borda = useRef(new Animated.Value(6)).current;
     const shift = useRef(new Animated.Value(0)).current;
     const balanco = useRef(new Animated.Value(0)).current;
@@ -58,15 +63,16 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
     // Trocou de aba: o menu sempre volta.
     useEffect(() => setHidden(false), [state.index, setHidden]);
 
-    // No sino, a bolha cresce para abraçar o círculo e o nome inteiros, centrada nele.
+    // No sino, a bolha vira um círculo perfeito em volta dele (mesma largura e altura, centrada).
     const noSino = activeName === "concierge";
     useEffect(() => {
         if (!box) return;
-        const folga = noSino ? 6 : 0;
+        const bx = noSino ? box.x + (box.width - SINO_BOLHA) / 2 : box.x;
+        const bw = noSino ? SINO_BOLHA : box.width;
         Animated.parallel([
-            Animated.spring(x, { toValue: box.x - folga, useNativeDriver: false, friction: 9, tension: 80 }),
-            Animated.spring(w, { toValue: box.width + folga * 2, useNativeDriver: false, friction: 9, tension: 80 }),
-            Animated.spring(borda, { toValue: noSino ? 2 : 6, useNativeDriver: false, friction: 9, tension: 80 }),
+            Animated.spring(x, { toValue: bx, useNativeDriver: false, friction: 9, tension: 80 }),
+            Animated.spring(w, { toValue: bw, useNativeDriver: false, friction: 9, tension: 80 }),
+            Animated.spring(borda, { toValue: noSino ? BORDA_SINO : 6, useNativeDriver: false, friction: 9, tension: 80 }),
         ]).start();
     }, [box, x, w, borda, noSino]);
 
@@ -117,11 +123,11 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
                     {({ pressed }) => (
                         <>
                             <Animated.View style={[styles.sinoBola, { backgroundColor: pressed || focused ? c.primaryDark : c.primary, transform: [{ rotate }, { scale: pressed ? 0.94 : 1 }] }]}>
-                                <Sino size={26} color="#fff" strokeWidth={1.9} />
+                                {/* o desenho do sino tem o centro um pouco abaixo do meio: sobe 1/12 para ficar centrado */}
+                                <View style={{ marginTop: -32 / 12 }}>
+                                    <Sino size={32} color="#fff" strokeWidth={1.9} />
+                                </View>
                             </Animated.View>
-                            <Text style={[styles.label, { color: c.primary }]} numberOfLines={1}>
-                                {label}
-                            </Text>
                         </>
                     )}
                 </Pressable>
@@ -162,6 +168,8 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
                 <BlurView intensity={80} tint="light" experimentalBlurMethod="dimezisBlurView" style={styles.glass}>
                     {box ? <Animated.View style={[styles.active, { left: x, width: w, top: borda, bottom: borda, borderRadius: 30 }]} /> : null}
                     {ORDER.map(renderTab)}
+                    {/* filete do vidro por cima: assim a borda não empurra a bolha (que fica centrada no sino) */}
+                    <View pointerEvents="none" style={styles.filete} />
                 </BlurView>
             </View>
         </Animated.View>
@@ -185,24 +193,24 @@ const styles = StyleSheet.create({
         paddingHorizontal: 6,
         borderRadius: theme.borderRadius.full,
         overflow: "hidden",
-        // Vidro: fundo translúcido + desfoque forte + filete branco bem leve.
+        // Vidro: fundo translúcido + desfoque forte + filete branco bem leve (o filete é a View "filete").
         // O branco a 62% ainda garante leitura (≥4.5:1) sobre qualquer foto.
-        borderWidth: StyleSheet.hairlineWidth * 2,
-        borderColor: "rgba(255,255,255,0.55)",
         backgroundColor: Platform.OS === "android" ? "rgba(255,255,255,0.82)" : "rgba(255,255,255,0.62)",
         ...(Platform.OS === "web" ? ({ backdropFilter: "blur(22px) saturate(180%)", WebkitBackdropFilter: "blur(22px) saturate(180%)" } as object) : null),
     },
+    filete: { ...StyleSheet.absoluteFillObject, borderRadius: theme.borderRadius.full, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: "rgba(255,255,255,0.55)" },
     active: {
         position: "absolute",
         top: 6,
         bottom: 6,
         borderRadius: theme.borderRadius.full,
-        backgroundColor: c.primarySoft,
-        borderWidth: 1,
-        borderColor: "rgba(10,110,140,0.12)",
-        shadowColor: "#000",
-        shadowOpacity: 0.08,
-        shadowRadius: 6,
+        // Bolha de vidro um pouco mais aparente: Maré clarinho, filete Maré e sombra Maré leve.
+        backgroundColor: "rgba(10,110,140,0.16)",
+        borderWidth: 1.5,
+        borderColor: "rgba(10,110,140,0.30)",
+        shadowColor: "#0A6E8C",
+        shadowOpacity: 0.18,
+        shadowRadius: 8,
         shadowOffset: { width: 0, height: 1 },
     },
     tab: { flex: 1, alignItems: "center", justifyContent: "center", height: "100%", paddingHorizontal: 2 },
@@ -217,7 +225,7 @@ const styles = StyleSheet.create({
         marginHorizontal: 2,
     },
     pillText: { color: "#fff", fontFamily: theme.font.title, fontSize: 13 },
-    sinoTab: { alignItems: "center", justifyContent: "center", height: "100%", paddingHorizontal: 6 },
-    sinoBola: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+    sinoTab: { width: SINO_BOLHA + 8, alignItems: "center", justifyContent: "center", height: "100%" },
+    sinoBola: { width: SINO_BOLA, height: SINO_BOLA, borderRadius: SINO_BOLA / 2, alignItems: "center", justifyContent: "center" },
     ring: { borderWidth: 1.5, borderRadius: 15, padding: 1.5 },
 });
