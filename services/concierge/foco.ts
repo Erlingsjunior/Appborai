@@ -13,9 +13,11 @@ export type Foco = (typeof FOCOS)[number];
 
 export const ehFoco = (v: unknown): v is Foco => typeof v === "string" && (FOCOS as readonly string[]).includes(v);
 
-/** O que vai no campo `region`. "" = todas. */
-export type RegiaoRegua = "" | "litoral" | "serra" | "interior";
-export const REGIOES_REGUA: RegiaoRegua[] = ["", "litoral", "serra", "interior"];
+/** O que vai no campo `region`. "" = todas; "cidade" = uma cidade grande, que vai em `destino`. */
+export type RegiaoRegua = "" | "cidade" | "litoral" | "serra" | "interior";
+export const REGIOES_REGUA: RegiaoRegua[] = ["", "cidade", "litoral", "serra", "interior"];
+
+const normCid = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
 
 /**
  * Gasto por item: régua contínua, sem paradas, de R$ 200 a R$ 50 mil (tem hotel e restaurante caríssimo).
@@ -44,8 +46,11 @@ export function fracaoDoGasto(v: number): number {
 }
 
 /** O lugar cabe na régua? Sem preço conhecido, cabe em qualquer gasto. */
-export function dentroDaRegua(p: { region?: string; priceFrom?: number }, region: RegiaoRegua | undefined, budgetMax: number | undefined): boolean {
-    if (region && p.region !== region) return false;
+export function dentroDaRegua(p: { region?: string; city?: string; priceFrom?: number }, region: RegiaoRegua | undefined, budgetMax: number | undefined, cidade?: string): boolean {
+    // Cidade: vale a cidade escolhida (sem cidade escolhida, qualquer cidade grande).
+    if (region === "cidade") {
+        if (cidade ? normCid(p.city ?? "") !== normCid(cidade) : p.region !== "cidade") return false;
+    } else if (region && p.region !== region) return false;
     if (budgetMax && budgetMax > 0 && typeof p.priceFrom === "number" && p.priceFrom > budgetMax) return false;
     return true;
 }

@@ -7,17 +7,21 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Tratamento } from "@/services/concierge/tratamento";
-import { GASTO_MAX, type RegiaoRegua } from "@/services/concierge/foco";
+import { GASTO_MAX, REGIOES_REGUA, type RegiaoRegua } from "@/services/concierge/foco";
+import type { Destino } from "@/services/cidades";
 
 const CHAVE = "borai.prefs.v1";
 
-type Prefs = { tratamento: Tratamento | null; somDoSino: boolean; regiao: RegiaoRegua; gastoMax: number; viuApresentacao: boolean };
+/** cidade: a cidade grande da régua (vale no concierge e no Explorar); cidadesUsadas: as últimas escolhidas. */
+type Prefs = { tratamento: Tratamento | null; somDoSino: boolean; regiao: RegiaoRegua; gastoMax: number; viuApresentacao: boolean; cidade: Destino | null; cidadesUsadas: string[] };
 type PrefsState = Prefs & {
     carregado: boolean;
     setTratamento: (t: Tratamento) => void;
     setSomDoSino: (v: boolean) => void;
     setRegiao: (r: RegiaoRegua) => void;
     setGastoMax: (v: number) => void;
+    /** escolhe a cidade grande e liga a região "Cidade" */
+    setCidade: (d: Destino) => void;
     /** true = já viu (não mostra mais); false = mostra de novo na próxima abertura (chave do Perfil). */
     setViuApresentacao: (v?: boolean) => void;
     hydrate: () => Promise<void>;
@@ -26,13 +30,15 @@ type PrefsState = Prefs & {
 const salvar = (p: Prefs) => AsyncStorage.setItem(CHAVE, JSON.stringify(p)).catch(() => {});
 
 export const usePrefsStore = create<PrefsState>((set, get) => {
-    const prefs = (): Prefs => { const { tratamento, somDoSino, regiao, gastoMax, viuApresentacao } = get(); return { tratamento, somDoSino, regiao, gastoMax, viuApresentacao }; };
+    const prefs = (): Prefs => { const { tratamento, somDoSino, regiao, gastoMax, viuApresentacao, cidade, cidadesUsadas } = get(); return { tratamento, somDoSino, regiao, gastoMax, viuApresentacao, cidade, cidadesUsadas }; };
     return {
     tratamento: null,
     somDoSino: true,
     regiao: "",
     gastoMax: GASTO_MAX,
     viuApresentacao: false,
+    cidade: null,
+    cidadesUsadas: [],
     carregado: false,
     setTratamento: (tratamento) => {
         set({ tratamento });
@@ -50,6 +56,11 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
         set({ gastoMax });
         salvar({ ...prefs(), gastoMax });
     },
+    setCidade: (cidade) => {
+        const cidadesUsadas = [cidade.cidade, ...get().cidadesUsadas.filter((x) => x !== cidade.cidade)].slice(0, 5);
+        set({ cidade, regiao: "cidade", cidadesUsadas });
+        salvar({ ...prefs(), cidade, regiao: "cidade", cidadesUsadas });
+    },
     setViuApresentacao: (viuApresentacao = true) => {
         set({ viuApresentacao });
         salvar({ ...prefs(), viuApresentacao });
@@ -59,7 +70,7 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
         try {
             const raw = await AsyncStorage.getItem(CHAVE);
             const p = raw ? (JSON.parse(raw) as Partial<Prefs>) : {};
-            set({ tratamento: p.tratamento ?? null, somDoSino: p.somDoSino ?? true, regiao: p.regiao ?? "", gastoMax: typeof p.gastoMax === "number" && p.gastoMax > 0 ? p.gastoMax : GASTO_MAX, viuApresentacao: p.viuApresentacao === true });
+            set({ tratamento: p.tratamento ?? null, somDoSino: p.somDoSino ?? true, regiao: p.regiao && REGIOES_REGUA.includes(p.regiao) ? p.regiao : "", cidade: p.cidade && typeof p.cidade.cidade === "string" ? p.cidade : null, cidadesUsadas: Array.isArray(p.cidadesUsadas) ? p.cidadesUsadas.filter((x) => typeof x === "string").slice(0, 5) : [], gastoMax: typeof p.gastoMax === "number" && p.gastoMax > 0 ? p.gastoMax : GASTO_MAX, viuApresentacao: p.viuApresentacao === true });
         } catch {
             // sem memória do aparelho: segue com o padrão
         }

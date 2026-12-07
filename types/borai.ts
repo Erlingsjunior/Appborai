@@ -6,11 +6,14 @@
 /** Texto nos três idiomas. Conteúdo gerado (bios, comentários, cardápio) usa isto. */
 export type Txt = { pt: string; en: string; es: string };
 
-export type Category = "comer" | "beber" | "experiencias" | "passeios" | "bemestar" | "cultura" | "hospedagem";
+/** trabalho (coworking, sala) e transporte (translado, motorista) existem nas cidades grandes. */
+export type Category = "comer" | "beber" | "experiencias" | "passeios" | "bemestar" | "cultura" | "hospedagem" | "trabalho" | "transporte";
 
+/** As atividades dos filtros e dos gostos. Trabalho e transporte ficam de fora: aparecem só pelo foco Negócios e na cidade. */
 export const CATEGORIES: Category[] = ["comer", "beber", "experiencias", "passeios", "bemestar", "cultura", "hospedagem"];
 
-export type Region = "litoral" | "serra" | "interior";
+/** cidade = cidade grande (São Paulo, Rio, Nova York...). */
+export type Region = "litoral" | "serra" | "interior" | "cidade";
 
 export type MenuItem = { name: Txt; price: number };
 

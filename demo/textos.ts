@@ -8,7 +8,7 @@ const T = (pt: string, en: string, es: string): Txt => ({ pt, en, es });
 
 /* ───────────── Cidades do estado de São Paulo (primeira região) ───────────── */
 
-export const CIDADES: Record<Region, string[]> = {
+export const CIDADES: Record<Exclude<Region, "cidade">, string[]> = {
     litoral: ["Ubatuba", "Ilhabela", "São Sebastião", "Caraguatatuba", "Bertioga", "Cananéia", "Iguape"],
     serra: ["Campos do Jordão", "Santo Antônio do Pinhal", "São Bento do Sapucaí", "Cunha", "São Francisco Xavier", "Serra Negra"],
     interior: ["Brotas", "Socorro", "Holambra", "Águas de Lindóia", "São Luiz do Paraitinga", "Analândia", "Embu das Artes"],
@@ -483,6 +483,14 @@ export const CELEBRACOES_POR_CATEGORIA: Record<Category, Txt[]> = {
         T("Corte do jeito que pedi e ainda ganhei um café.", "Cut exactly how I asked, plus a free coffee.", "Corte tal como lo pedí y encima un café."),
         T("Depois da trilha, foi exatamente o que o corpo pedia.", "After the hike, it was exactly what my body needed.", "Después del sendero, fue justo lo que el cuerpo pedía."),
         T("Ambiente limpo, toalhas quentes e música baixinha.", "Spotless space, warm towels and soft music.", "Ambiente limpio, toallas calientes y música suave."),
+    ],
+    trabalho: [
+        T("Sala silenciosa e internet que não caiu nenhuma vez. Fechei o contrato ali.", "Quiet room and internet that never dropped. I closed the deal right there.", "Sala silenciosa e internet que no se cayó ni una vez. Cerré el contrato ahí."),
+        T("Recepção atenciosa com meus convidados e café bom à vontade.", "Attentive reception for my guests and good coffee all day.", "Recepción atenta con mis invitados y buen café sin límite."),
+    ],
+    transporte: [
+        T("Motorista pontual, carro limpo e me deixou no horário da reunião.", "Punctual driver, clean car and got me to my meeting on time.", "Chofer puntual, auto limpio y me dejó a tiempo para la reunión."),
+        T("Estava me esperando com a placa no desembarque, mesmo com o voo atrasado.", "Waiting with a name sign at arrivals, even with my flight delayed.", "Me esperaba con el cartel en llegadas, aunque el vuelo se atrasó."),
     ],
     cultura: [
         T("Aprendi a história da cidade de um jeito que a escola não ensinou.", "I learned the town's history in a way school never taught me.", "Aprendí la historia de la ciudad como la escuela no me enseñó."),

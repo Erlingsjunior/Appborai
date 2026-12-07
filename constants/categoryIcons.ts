@@ -10,4 +10,6 @@ export const CATEGORY_ICON: Record<Category, keyof typeof Ionicons.glyphMap> = {
     bemestar: "leaf-outline",
     cultura: "color-palette-outline",
     hospedagem: "bed-outline",
+    trabalho: "briefcase-outline",
+    transporte: "car-outline",
 };

@@ -14,6 +14,8 @@ const TIPO_VENDA: Record<Category, string> = {
     experiencias: "passeio",
     bemestar: "servico",
     cultura: "loja",
+    trabalho: "servico",
+    transporte: "servico",
 };
 
 const NA_CASA: Record<Category, string> = {
@@ -24,6 +26,8 @@ const NA_CASA: Record<Category, string> = {
     experiencias: "em qualquer vivência",
     bemestar: "em qualquer sessão",
     cultura: "em toda a loja",
+    trabalho: "em qualquer reserva",
+    transporte: "em qualquer trecho",
 };
 
 /** Último dia do mês que vem (a demonstração nunca mostra desconto já vencido). */

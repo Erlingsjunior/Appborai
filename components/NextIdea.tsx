@@ -80,6 +80,8 @@ const COMBINA: Record<Place["category"], Place["category"][]> = {
     bemestar: ["comer", "hospedagem", "cultura"],
     cultura: ["comer", "beber", "passeios"],
     hospedagem: ["comer", "experiencias", "passeios", "bemestar"],
+    trabalho: ["comer", "hospedagem", "beber"],
+    transporte: ["hospedagem", "comer", "trabalho"],
 };
 
 /** Até `n` lugares de outro tipo, que combinam com este, primeiro na mesma cidade, depois na mesma região. */

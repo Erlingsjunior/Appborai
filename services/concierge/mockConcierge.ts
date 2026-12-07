@@ -75,6 +75,7 @@ const REGIOES: Record<Region, string[]> = {
     litoral: ["praia", "beach", "playa", "litoral", "coast", "costa"],
     serra: ["serra", "montanha", "mountain", "sierra", "montana", "lareira", "fireplace", "chimenea"],
     interior: ["interior", "countryside", "campo"],
+    cidade: ["cidade grande", "capital", "big city", "gran ciudad"],
 };
 
 const DIA_HOJE = new Set(["comer", "beber", "bemestar", "cultura", "hospedagem"]);

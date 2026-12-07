@@ -51,6 +51,7 @@ const BAIRROS: Record<Region, string[]> = {
     litoral: ["Centro", "Beira-Mar", "Porto Velho", "Canto da Praia", "Prainha", "Vila dos Pescadores"],
     serra: ["Centro", "Alto da Serra", "Mirante", "Vale Verde", "Estrada do Pico", "Bairro da Capela"],
     interior: ["Centro histórico", "Beira-Rio", "Vila Velha", "Estação", "Largo da Matriz", "Bairro das Flores"],
+    cidade: ["Itaim Bibi", "Pinheiros", "Vila Olímpia", "Jardins", "Brooklin", "Faria Lima"],
 };
 
 type Tpl = (v: { nome: string; lugar: string; cidade: string }) => Txt;
@@ -129,6 +130,30 @@ const HISTORIAS: Record<Category, Tpl[]> = {
             es: `Aquí ${nome}. Creé ${lugar} en ${cidade} para quien necesita bajar el ritmo de verdad: hora marcada, sin filas y con té de la casa después.`,
         }),
     ],
+    trabalho: [
+        ({ nome, lugar, cidade }) => ({
+            pt: `Sou ${nome}. Montei ${lugar} para quem vem a ${cidade} a trabalho e precisa de silêncio, internet boa e um café de verdade entre uma reunião e outra.`,
+            en: `I'm ${nome}. I set up ${lugar} for people who come to ${cidade} for work and need quiet, good internet and real coffee between meetings.`,
+            es: `Soy ${nome}. Armé ${lugar} para quien viene a ${cidade} por trabajo y necesita silencio, buena internet y un café de verdad entre reuniones.`,
+        }),
+        ({ nome, lugar, cidade }) => ({
+            pt: `Aqui é ${nome}. Em ${lugar} a sala fica pronta antes de você chegar: tela ligada, água na mesa e a recepção avisada. É o jeito de ${cidade} trabalhar sem correria.`,
+            en: `${nome} here. At ${lugar} the room is ready before you arrive: screen on, water on the table and reception informed. It's how ${cidade} works without rushing.`,
+            es: `Aquí ${nome}. En ${lugar} la sala está lista antes de que llegues: pantalla encendida, agua en la mesa y la recepción avisada. Así se trabaja en ${cidade} sin correr.`,
+        }),
+    ],
+    transporte: [
+        ({ nome, lugar, cidade }) => ({
+            pt: `Sou ${nome}. Com ${lugar}, quem chega a ${cidade} encontra o motorista com a placa no desembarque e vai direto para o compromisso, sem fila de táxi.`,
+            en: `I'm ${nome}. With ${lugar}, people arriving in ${cidade} find the driver with a name sign at arrivals and go straight to their meeting, no taxi queue.`,
+            es: `Soy ${nome}. Con ${lugar}, quien llega a ${cidade} encuentra al chofer con el cartel en llegadas y va directo a su compromiso, sin fila de taxi.`,
+        }),
+        ({ nome, lugar, cidade }) => ({
+            pt: `Aqui é ${nome}. Em ${lugar} cada trecho é combinado antes: horário, bagagem e o caminho mais rápido de ${cidade} naquela hora.`,
+            en: `${nome} here. At ${lugar} every trip is agreed in advance: time, luggage and the fastest way through ${cidade} at that hour.`,
+            es: `Aquí ${nome}. En ${lugar} cada trayecto se acuerda antes: horario, equipaje y el camino más rápido de ${cidade} a esa hora.`,
+        }),
+    ],
     cultura: [
         ({ nome, lugar, cidade }) => ({
             pt: `Sou ${nome}, e cuido de ${lugar}. Gosto de mostrar ${cidade} pelo que ela guarda: objetos, ofícios e as histórias de quem fez tudo isso.`,
@@ -178,6 +203,17 @@ const INCLUI: Record<Category, Txt[]> = {
         { pt: "Chá da casa", en: "House tea", es: "Té de la casa" },
         { pt: "Toalha e roupão", en: "Towel and robe", es: "Toalla y bata" },
         { pt: "Óleos naturais", en: "Natural oils", es: "Aceites naturales" },
+    ],
+    trabalho: [
+        { pt: "Wi-Fi rápido", en: "Fast Wi-Fi", es: "Wi-Fi rápido" },
+        { pt: "Café e água", en: "Coffee and water", es: "Café y agua" },
+        { pt: "Tela para apresentação", en: "Presentation screen", es: "Pantalla para presentación" },
+        { pt: "Recepção para convidados", en: "Guest reception", es: "Recepción para invitados" },
+    ],
+    transporte: [
+        { pt: "Espera com placa no desembarque", en: "Name sign at arrivals", es: "Espera con cartel en llegadas" },
+        { pt: "Água e carregador", en: "Water and charger", es: "Agua y cargador" },
+        { pt: "Pedágio incluído", en: "Tolls included", es: "Peajes incluidos" },
     ],
     cultura: [
         { pt: "Visita guiada", en: "Guided visit", es: "Visita guiada" },

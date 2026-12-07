@@ -22,6 +22,8 @@ export type PlanItem = {
     dayKey: "hoje" | "amanha" | "data";
     /** data curta para o bilhete ("sáb., 12/12"), quando dayKey = "data" */
     dateLabel?: string;
+    /** do item anterior até este, no mesmo dia ("cerca de 12 min a pé") */
+    trajeto?: Trajeto;
 };
 
 export type ConciergePlan = {
@@ -54,7 +56,21 @@ export type ConciergeOption = {
     time?: string;
     /** O melhor desconto ativo do lugar (o mesmo id de POST /viajante/descontos/:id/guardar). */
     desconto?: { id: string; titulo: string };
+    /** false = não é parceiro Boraí (dica do concierge): sem preço, sem horário, sem "Reservar" e sem QR. */
+    parceiro?: boolean;
+    reservavel?: boolean;
+    /** de onde veio a dica de quem não é parceiro ("OpenStreetMap": citar os colaboradores) */
+    fonte?: string;
+    bairro?: string;
+    respondeNaHora?: boolean;
+    /** distância até o compromisso (Negócios); estimado = o app escreve "cerca de" */
+    trajeto?: Trajeto;
 };
+
+export type Trajeto = { de: string; minutos: number; meio: "a pé" | "carro"; km?: number; estimado?: boolean };
+
+/** O cartão "Antes de ir": só para cidade fora do Brasil. */
+export type GuiaDaCidade = { cidade: string; pais: string; moeda: string; fuso: string; idioma: string; gorjeta: string; tomada: string; documentos: string; verificadoEm?: string };
 
 export type ConciergeMessage = {
     id: string;
@@ -74,6 +90,10 @@ export type ConciergeMessage = {
     reservas?: string[];
     /** fala local do sino que pede o tratamento (a resposta não vai para a IA) */
     pedeTratamento?: boolean;
+    /** Antes de ir: moeda, fuso, idioma, gorjeta, tomada e documentos (cidade fora do Brasil) */
+    guia?: GuiaDaCidade;
+    /** nenhum parceiro na cidade: o texto fala só da cidade */
+    semParceiros?: boolean;
 };
 
 export type ConciergeRequest = {
@@ -92,8 +112,12 @@ export type ConciergeRequest = {
     travellerName?: string;
     /** foco da conversa (tocou "Negócios", "Cultura"… no Início); vazio = sem foco */
     focus?: string;
-    /** régua: "litoral" | "serra" | "interior"; vazio = todas */
+    /** régua: "cidade" | "litoral" | "serra" | "interior"; vazio = todas */
     region?: string;
+    /** com region "cidade": a cidade grande, como a pessoa escreveu ("NYC", "Sampa") */
+    destino?: { cidade: string; pais?: string; codigoPais?: string };
+    /** foco Negócios: o compromisso (dia AAAA-MM-DD, hora HH:MM) e se a noite está livre */
+    negocios?: { compromisso?: { local?: string; dia: string; hora: string }; noiteLivre?: boolean };
     /** régua: gasto máximo por item, em R$; 0 = sem limite */
     budgetMax?: number;
 };

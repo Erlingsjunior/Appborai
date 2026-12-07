@@ -7,7 +7,10 @@
  * (config/demo.ts); com ele desligado, nada daqui aparece.
  */
 import { faker } from "@faker-js/faker/locale/pt_BR";
+import { capitalDemo } from "./capital";
 import type { Booking, Category, Place, Region, Review, Traveller } from "@/types/borai";
+
+type RegiaoDemo = Exclude<Region, "cidade">;
 import { FOTOS_POR_TIPO } from "./fotos";
 import {
     AVATAR_CORES,
@@ -82,7 +85,7 @@ function gerarViajantes(): Traveller[] {
             photos: faker.number.int({ min: 6, max: 180 }),
             advice: faker.number.int({ min: 0, max: 9 }),
             followers: faker.number.int({ min: 12, max: 940 }),
-            cities: faker.helpers.arrayElements([...CIDADES[regiao], ...faker.helpers.arrayElements(Object.values(CIDADES).flat(), 2)], { min: 3, max: 5 }),
+            cities: faker.helpers.arrayElements([...CIDADES[regiao as RegiaoDemo], ...faker.helpers.arrayElements(Object.values(CIDADES).flat(), 2)], { min: 3, max: 5 }),
             avatar: faker.helpers.arrayElement(AVATAR_CORES),
         };
     });
@@ -150,7 +153,7 @@ function gerarLugares(viajantes: Traveller[], subtipos = SUBTIPOS, nomesBase = N
     for (const sub of subtipos) {
         for (let k = 0; k < sub.count; k++) {
             const region = faker.helpers.arrayElement(sub.regions);
-            const city = faker.helpers.arrayElement(CIDADES[region]);
+            const city = faker.helpers.arrayElement(CIDADES[region as RegiaoDemo]);
             places.push(criarLugar(sub, k, region, city, `${sub.prefixes[k % sub.prefixes.length]} ${nomes.pop()}`, viajantes));
         }
     }
@@ -225,7 +228,7 @@ function gerarComplemento(existentes: Place[], viajantes: Traveller[]): Place[] 
     pedidos.forEach((ped, i) => {
         const opcoes = SUBTIPOS.filter((s) => s.category === ped.category && s.regions.includes(ped.region));
         const sub = opcoes.length ? opcoes[i % opcoes.length] : SUBTIPOS.find((s) => s.category === ped.category)!;
-        const city = faker.helpers.arrayElement(ped.cidades ?? CIDADES[ped.region]);
+        const city = faker.helpers.arrayElement(ped.cidades ?? CIDADES[ped.region as RegiaoDemo]);
         const k = sub.count + i;
         novos.push(criarLugar(sub, k, ped.region, city, `${sub.prefixes[k % sub.prefixes.length]} ${nomes.pop()}`, viajantes));
     });
@@ -291,6 +294,8 @@ export function gerarDemo(): DemoData {
     places.push(...gerarLugares(travellers, SUBTIPOS_NOITE, NOMES_NOITE));
     faker.seed(SEMENTE + 2);
     places.push(...gerarComplemento(places, travellers));
+    // São Paulo capital (foco Negócios): lista fixa, sem o faker.
+    places.push(...capitalDemo(travellers));
     cache = { travellers, places, bookings, ownerReplies: RESPOSTAS_DONO };
     return cache;
 }
