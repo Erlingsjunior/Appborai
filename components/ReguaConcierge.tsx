@@ -72,7 +72,10 @@ function GastoDeslizante({ valor, onMudar, rotulo }: { valor: number; onMudar: (
             <View pointerEvents="none" style={[styles.trilhoCheio, { width: pos }]} />
             {/* a bolinha que se arrasta é o sino do concierge */}
             <View pointerEvents="none" style={[styles.bola, { left: pos }]}>
-                <Sino size={17} color={c.primary} strokeWidth={2} />
+                {/* o desenho do sino fica 1/24 abaixo do meio do quadro: sobe um tiquinho para ficar centrado */}
+                <View style={{ marginTop: -18 / 12 }}>
+                    <Sino size={18} color="#fff" strokeWidth={2} />
+                </View>
             </View>
         </View>
     );
@@ -151,13 +154,13 @@ const styles = StyleSheet.create({
         width: BOLA,
         height: BOLA,
         borderRadius: BOLA / 2,
-        backgroundColor: "#fff",
+        backgroundColor: c.primary,
         borderWidth: 2,
-        borderColor: c.primary,
+        borderColor: "#fff",
         alignItems: "center",
         justifyContent: "center",
         shadowColor: "#000",
-        shadowOpacity: 0.15,
+        shadowOpacity: 0.25,
         shadowRadius: 3,
         shadowOffset: { width: 0, height: 1 },
         elevation: 2,
