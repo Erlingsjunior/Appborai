@@ -98,3 +98,46 @@ export type DemoConversation = {
     /** o pedido que o viajante faz (vai para o concierge como se fosse digitado) */
     ask: Txt;
 };
+
+/**
+ * Desconto que o negócio criou no app Boraí Parceiro.
+ * Mesmo formato de `GET /lugares/:id` → `descontos` no motor. Cada viajante usa uma vez só.
+ */
+export type Desconto = {
+    id: string;
+    /** texto simples, no idioma em que o negócio escreveu (o motor não traduz) */
+    titulo: string;
+    alvo: "item" | "loja";
+    item?: { nome: string; precoBRL: number };
+    tipo: "percentual" | "valor";
+    /** 10 = 10% (percentual) ou R$ 10 (valor) */
+    valor: number;
+    /** AAAA-MM-DD, ou null quando não tem data para acabar */
+    validoAte: string | null;
+    ativo: boolean;
+    /** tipo de venda para a comissão (loja, restaurante, passeio...): quem calcula é o motor */
+    tipoVenda: string;
+    precoComDescontoBRL: number | null;
+};
+
+/**
+ * Desconto guardado pelo viajante. Mesmo formato do `cupom` de
+ * `POST /viajante/descontos/:id/guardar` e de `GET /viajante/descontos`.
+ */
+export type Cupom = {
+    id: string;
+    descontoId: string;
+    lugarId: string;
+    lugarNome: string;
+    desconto: Desconto;
+    /** data e hora ISO */
+    guardadoEm: string;
+    /** AAAA-MM-DD: 7 dias ou a data da loja, o que vier primeiro (calculado pelo motor) */
+    validoAte: string;
+    usadoEm: string | null;
+    situacao: "valido" | "usado" | "vencido";
+    /** o texto assinado que vai no QR; só vem enquanto o cupom vale */
+    codigo?: string;
+    /** 6 letras e números para digitar à mão (sem 0/O e 1/I/L); só vem enquanto vale */
+    curto?: string;
+};

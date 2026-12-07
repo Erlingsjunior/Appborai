@@ -649,5 +649,31 @@
     "vazioTexto": "Muestra el código QR en el lugar. Después de la visita, la reseña se abre en Reservas, en la pestaña Hechas.",
     "avaliarAgora": "Reseñar ahora",
     "paraAvaliar": "{n} visita(s) esperando tu reseña"
+  },
+  "descontos": {
+    "titulo": "Mis descuentos",
+    "dica": "Los descuentos que guardaste, con el QR para la caja",
+    "secao": "Descuentos para ti",
+    "chip": "descuento",
+    "guardar": "Guardar descuento",
+    "guardado": "Guardado · ver el QR",
+    "jaUsou": "Ya usaste este descuento",
+    "indisponivel": "Este descuento terminó. Mira los otros del lugar.",
+    "precoPeloBorai": "{de} → {por} con Boraí",
+    "naLoja": "Vale para todo en el lugar",
+    "ate": "hasta {data}",
+    "umaVez": "una vez",
+    "comoFunciona": "Muestra el QR en la caja. La tienda lo lee y el descuento vale una vez. Pagas directo en el lugar.",
+    "mostreNoCaixa": "{lugar} · muéstralo en la caja",
+    "qrRotulo": "QR del descuento en {lugar}",
+    "codigoDica": "¿Sin cámara? La tienda escribe este código.",
+    "valeAte": "Vale hasta {data} · una vez",
+    "vazioTitulo": "Tu cartera de descuentos está lista",
+    "vazioTexto": "En la página de un lugar, toca Guardar descuento. El QR aparece aquí.",
+    "vazioAcao": "Explorar lugares",
+    "paraGuardar": "Descuentos para guardar",
+    "passados": "Usados y vencidos",
+    "usadoEm": "usado el {data}",
+    "vencido": "venció el {data}"
   }
 }

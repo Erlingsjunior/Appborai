@@ -3,6 +3,7 @@
  * galeria, quem recebe falando de si e do lugar, o que oferece com preços "a partir de",
  * o que inclui, horários, acessibilidade, idiomas, onde fica (aproximado), selos e comentários
  * de quem teve o QR Code lido. Mesmo formato da `Pagina` do app Boraí Parceiro.
+ * Descontos do lugar: um toque guarda na carteira (Perfil › Meus descontos), com o QR para o caixa.
  * A reserva vai como pedido ao lugar ("aguardando" até ele aceitar).
  */
 import React, { useState } from "react";
@@ -23,6 +24,7 @@ import { useI18n } from "@/hooks/useI18n";
 import { money, useTx } from "@/hooks/useTx";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
+import { CartaoDesconto } from "@/components/CartaoDesconto";
 
 const c = theme.colors;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -155,6 +157,7 @@ export default function Lugar() {
     const porNoite = place.category === "hospedagem";
     const unidade = t(porNoite ? "concierge.opcoes.porNoite" : "concierge.opcoes.porPessoa");
     const local = pagina.localAproximado;
+    const descontos = catalogo.descontos(place);
 
     const askConcierge = () => {
         greet();
@@ -233,6 +236,17 @@ export default function Lugar() {
                         <View style={styles.liveDot} />
                         <Text style={styles.liveText}>{tx(place.now)}</Text>
                     </View>
+
+                    {descontos.length ? (
+                        <>
+                            <Text style={styles.section}>{t("descontos.secao")}</Text>
+                            <View style={{ gap: 10 }}>
+                                {descontos.map((d, i) => (
+                                    <CartaoDesconto key={d.id} desconto={d} lugar={place} destaque={i === 0} />
+                                ))}
+                            </View>
+                        </>
+                    ) : null}
 
                     {pagina.anfitriao ? (
                         <>

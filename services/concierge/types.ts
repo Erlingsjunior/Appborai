@@ -52,6 +52,8 @@ export type ConciergeOption = {
     /** como é lá dentro */
     inside: string;
     time?: string;
+    /** O melhor desconto ativo do lugar (o mesmo id de POST /viajante/descontos/:id/guardar). */
+    desconto?: { id: string; titulo: string };
 };
 
 export type ConciergeMessage = {

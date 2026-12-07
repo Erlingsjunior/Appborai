@@ -9,9 +9,9 @@
  */
 import type { FotoRef } from "@/components/UI/FocusImage";
 import { MODO_DEMO } from "@/config/demo";
-import type { Booking, DemoConversation, Place, Traveller, Txt } from "@/types/borai";
+import type { Booking, Desconto, DemoConversation, Place, Traveller, Txt } from "@/types/borai";
 import { perfilDaPessoa } from "@/services/perfil";
-import { CONVERSAS_PRONTAS, FOTOS, FOTOS_FOCO, FOTOS_MEDIDAS, gerarDemo, paginaDemo } from "@/demo";
+import { CONVERSAS_PRONTAS, descontosDemo, FOTOS, FOTOS_FOCO, FOTOS_MEDIDAS, gerarDemo, paginaDemo } from "@/demo";
 import { respondeRapido } from "@/services/concierge/panorama";
 
 const demo = MODO_DEMO ? gerarDemo() : null;
@@ -116,6 +116,14 @@ export const catalogo = {
             acessibilidade: extra?.acessibilidade ?? null,
             comentarios,
         };
+    },
+
+    /**
+     * Descontos ativos do lugar (`GET /lugares/:id` → descontos). Fora da demonstração,
+     * enquanto o app não fala com o motor, a lista vem vazia e a página não mostra a seção.
+     */
+    descontos(place: Place): Desconto[] {
+        return demo ? descontosDemo(place).filter((d) => d.ativo) : [];
     },
 
     /** Resposta que o dono escolheu publicar junto com um conselho ("Ouvimos e mudamos"). */

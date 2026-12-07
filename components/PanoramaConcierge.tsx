@@ -20,6 +20,7 @@ import { estadoDoPanorama, unidadeDoPreco } from "@/services/concierge/panorama"
 import type { ConciergeMessage, ConciergeOption } from "@/services/concierge";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { useConciergeStore } from "@/stores/conciergeStore";
+import { CartaoDesconto } from "@/components/CartaoDesconto";
 
 const c = theme.colors;
 const ESTRELA = "#B7791F";
@@ -48,6 +49,8 @@ function Opcao({ o, aberta, escolhida, travada, onAbrir, onEscolher }: { o: Conc
     const nota = (o.rating || place.rating).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const fotos = catalogo.gallery(place).slice(0, 3);
     const comentario = pagina.comentarios[0];
+    // O concierge manda só o id e o título; o resto do desconto vem da página do lugar.
+    const desconto = o.desconto ? catalogo.descontos(place).find((d) => d.id === o.desconto!.id) : undefined;
     const irParaPagina = () => router.push(`/lugar/${place.id}`);
 
     return (
@@ -81,6 +84,12 @@ function Opcao({ o, aberta, escolhida, travada, onAbrir, onEscolher }: { o: Conc
                                     {place.city}
                                 </Text>
                             )}
+                            {o.desconto ? (
+                                <View style={styles.temDesconto}>
+                                    <Ionicons name="pricetag" size={11} color="#7A4F0E" />
+                                    <Text style={styles.temDescontoText}>{t("descontos.chip")}</Text>
+                                </View>
+                            ) : null}
                         </View>
                     </View>
                     <Preco o={o} />
@@ -126,6 +135,7 @@ function Opcao({ o, aberta, escolhida, travada, onAbrir, onEscolher }: { o: Conc
                             </Text>
                         </View>
                     ) : null}
+                    {desconto ? <CartaoDesconto desconto={desconto} lugar={place} compacto /> : null}
                     <View style={styles.botoes}>
                         <Pressable onPress={irParaPagina} style={styles.verPagina} accessibilityRole="link" hitSlop={6}>
                             <Text style={styles.verPaginaText}>{t("panorama.verPagina")}</Text>
@@ -274,6 +284,8 @@ export function PanoramaConcierge({ m, escolhidasAntigas }: { m: ConciergeMessag
 }
 
 const styles = StyleSheet.create({
+    temDesconto: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: "#FDF3E3", borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
+    temDescontoText: { fontSize: 11.5, fontWeight: "700", color: "#7A4F0E" },
     box: { alignSelf: "stretch", backgroundColor: c.surface, borderRadius: theme.borderRadius.lg, borderWidth: 1, borderColor: c.border, overflow: "hidden" },
     topo: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4, gap: 8 },
     titulo: { fontFamily: theme.font.title, fontSize: 17, color: c.text.primary },

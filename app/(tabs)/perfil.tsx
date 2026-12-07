@@ -151,6 +151,20 @@ export default function Perfil() {
                 </View>
 
                 <Pressable
+                    onPress={() => router.push("/meus-descontos")}
+                    style={({ pressed }) => [styles.comentarios, { marginBottom: 10 }, pressed && { backgroundColor: c.primarySoft }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("descontos.titulo")}
+                >
+                    <Ionicons name="pricetag-outline" size={20} color={c.primary} />
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.somTitulo}>{t("descontos.titulo")}</Text>
+                        <Text style={styles.comentariosDica}>{t("descontos.dica")}</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={c.text.secondary} />
+                </Pressable>
+
+                <Pressable
                     onPress={() => router.push("/meus-comentarios")}
                     style={({ pressed }) => [styles.comentarios, pressed && { backgroundColor: c.primarySoft }]}
                     accessibilityRole="button"

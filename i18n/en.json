@@ -649,5 +649,31 @@
     "vazioTexto": "Show the QR code at the place. After the visit, the review opens in Bookings, under Done.",
     "avaliarAgora": "Review now",
     "paraAvaliar": "{n} visit(s) waiting for your review"
+  },
+  "descontos": {
+    "titulo": "My discounts",
+    "dica": "Discounts you saved, with the QR for the checkout",
+    "secao": "Discounts for you",
+    "chip": "discount",
+    "guardar": "Save discount",
+    "guardado": "Saved · see the QR",
+    "jaUsou": "You already used this discount",
+    "indisponivel": "This discount has ended. See the place's other ones.",
+    "precoPeloBorai": "{de} → {por} with Boraí",
+    "naLoja": "Valid for everything at the place",
+    "ate": "until {data}",
+    "umaVez": "once",
+    "comoFunciona": "Show the QR at the checkout. The shop scans it and the discount works once. You pay the place directly.",
+    "mostreNoCaixa": "{lugar} · show at the checkout",
+    "qrRotulo": "Discount QR for {lugar}",
+    "codigoDica": "No camera? The shop types this code.",
+    "valeAte": "Valid until {data} · once",
+    "vazioTitulo": "Your discount wallet is ready",
+    "vazioTexto": "On a place's page, tap Save discount. The QR shows up here.",
+    "vazioAcao": "Explore places",
+    "paraGuardar": "Discounts to save",
+    "passados": "Used and expired",
+    "usadoEm": "used on {data}",
+    "vencido": "expired on {data}"
   }
 }

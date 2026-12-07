@@ -8,6 +8,7 @@
  *     e o concierge convida a pessoa a ser a primeira).
  */
 import { catalogo } from "@/services/catalogo";
+import { melhorDesconto } from "@/services/descontos";
 import { t } from "@/services/i18nService";
 import type { Place, Region } from "@/types/borai";
 import type { ConciergeClient, ConciergeMessage, ConciergeOption, ConciergePlan, ConciergeReply, ConciergeRequest, PlanItem } from "./types";
@@ -295,7 +296,8 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
         ref = ref ?? tres[0];
         const cat = k.startsWith("cat:") ? k.slice(4) : tres[0].category;
         const group = k.startsWith("cat:") ? t(`concierge.etapas.${ETAPA[cat] ?? "oQueFazer"}`) : t(`subtipos.${k}`);
-        for (const p of tres)
+        for (const p of tres) {
+            const desconto = melhorDesconto(catalogo.descontos(p), new Date());
             options.push({
                 group,
                 placeId: p.id,
@@ -309,7 +311,9 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
                 description: p.description[l],
                 reason: [p.now[l], ...p.tags.slice(0, 2).map((x) => x[l])].join(" · "),
                 inside: p.description[l],
+                ...(desconto ? { desconto: { id: desconto.id, titulo: desconto.titulo } } : {}),
             });
+        }
     }
     if (options.length) return [say(t("concierge.mock.opcoesIntro"), { options })];
 
