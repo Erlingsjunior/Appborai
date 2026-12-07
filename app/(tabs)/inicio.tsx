@@ -19,6 +19,8 @@ import { useAuthStore } from "@/stores/authStore";
 import { CHAMADAS } from "@/services/chamadas";
 import { VerboQueTroca } from "@/components/VerboQueTroca";
 import { dividirPergunta } from "@/services/verbos";
+import { tocarSino } from "@/services/sinoSom";
+import { usePrefsStore } from "@/stores/prefsStore";
 
 const c = theme.colors;
 
@@ -64,6 +66,7 @@ export default function Inicio() {
                 <Wordmark size={26} />
                 <Pressable
                     onPress={() => {
+                        tocarSino(usePrefsStore.getState().somDoSino);
                         chamar();
                         router.push("/concierge");
                     }}

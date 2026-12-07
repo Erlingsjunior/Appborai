@@ -4,7 +4,7 @@
  * Os botões vêm de acoesDoPerfil(), coberta pelo teste __tests__/perfil.test.mjs.
  */
 import React, { useState } from "react";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Switch, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
@@ -29,6 +29,8 @@ export default function Perfil() {
     const { user, logout } = useAuthStore();
     const tratamento = usePrefsStore((s) => s.tratamento);
     const setTratamento = usePrefsStore((s) => s.setTratamento);
+    const somDoSino = usePrefsStore((s) => s.somDoSino);
+    const setSomDoSino = usePrefsStore((s) => s.setSomDoSino);
     const bookings = useBookingsStore((s) => s.bookings);
     const done = bookings.filter((b) => b.status === "feita");
     const [tab, setTab] = useState<"fotos" | "visitas">("fotos");
@@ -95,6 +97,20 @@ export default function Perfil() {
                             <Chip key={k} label={t(`sino.rotulos.${k}`)} tone="resposta" selected={tratamento === k} onPress={() => setTratamento(k)} />
                         ))}
                         <Chip label={t("sino.semTratamento")} tone="resposta" selected={tratamento === ""} onPress={() => setTratamento("")} />
+                    </View>
+                    <View style={styles.somLinha}>
+                        <Ionicons name={somDoSino ? "volume-medium-outline" : "volume-mute-outline"} size={20} color={c.primary} />
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.somTitulo}>{t("sino.somTitulo")}</Text>
+                            <Text style={styles.tratDica}>{t("sino.somDica")}</Text>
+                        </View>
+                        <Switch
+                            value={somDoSino}
+                            onValueChange={setSomDoSino}
+                            trackColor={{ false: "#8A949C", true: c.primary }}
+                            thumbColor="#fff"
+                            accessibilityLabel={t("sino.somTitulo")}
+                        />
                     </View>
                 </View>
 
@@ -180,5 +196,7 @@ const styles = StyleSheet.create({
     trat: { gap: 4, marginBottom: 16 },
     tratTitulo: { fontFamily: theme.font.title, fontSize: 15, color: c.text.primary },
     tratDica: { fontSize: 13, color: c.text.secondary, marginBottom: 6 },
+    somLinha: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },
+    somTitulo: { fontSize: 14, fontWeight: "600", color: c.text.primary },
     footerText: { fontSize: 13, color: c.text.secondary },
 });

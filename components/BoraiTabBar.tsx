@@ -11,7 +11,7 @@
  * - O conteúdo das telas passa por baixo (Screen deixa espaço no fim).
  */
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Platform, Pressable, StyleSheet, Text, Vibration, View, type LayoutRectangle } from "react-native";
+import { Animated, Platform, Pressable, StyleSheet, Text, View, type LayoutRectangle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { BlurView } from "expo-blur";
@@ -23,6 +23,8 @@ import { useAuthStore } from "@/stores/authStore";
 import { useTabBarStore } from "@/stores/tabBarStore";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { catalogo } from "@/services/catalogo";
+import { tocarSino } from "@/services/sinoSom";
+import { usePrefsStore } from "@/stores/prefsStore";
 
 const c = theme.colors;
 const ORDER = ["inicio", "explorar", "concierge", "reservas", "perfil"];
@@ -78,7 +80,7 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
         };
 
         if (name === "concierge") {
-            // O sino de balcão: balança, vibra de leve e abre uma conversa nova com a fala de chegada.
+            // O sino de balcão: balança, faz plim, vibra de leve e abre uma conversa nova com a fala de chegada.
             const tocar = () => {
                 Animated.sequence([
                     Animated.timing(balanco, { toValue: 1, duration: 60, useNativeDriver: true }),
@@ -86,7 +88,7 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
                     Animated.timing(balanco, { toValue: 0.5, duration: 70, useNativeDriver: true }),
                     Animated.timing(balanco, { toValue: 0, duration: 80, useNativeDriver: true }),
                 ]).start();
-                if (Platform.OS === "android") Vibration.vibrate(18);
+                tocarSino(usePrefsStore.getState().somDoSino);
                 chamar();
                 navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
                 navigation.navigate(route.name, route.params);

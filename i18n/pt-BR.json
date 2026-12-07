@@ -408,6 +408,8 @@
     "combinado": "Combinado{trat}. A seu dispor: para onde vamos hoje?",
     "perfilTitulo": "Como o concierge me trata",
     "perfilDica": "Você escolhe; o concierge nunca adivinha.",
-    "semTratamento": "Sem tratamento"
+    "semTratamento": "Sem tratamento",
+    "somTitulo": "Som do sino",
+    "somDica": "Um plim curto ao tocar o sino. No iPhone, o modo silencioso cala o som."
   }
 }

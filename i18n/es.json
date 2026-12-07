@@ -408,6 +408,8 @@
     "combinado": "Entendido{trat}. A su disposición: ¿adónde vamos hoy?",
     "perfilTitulo": "Cómo me trata el concierge",
     "perfilDica": "Usted elige; el concierge nunca adivina.",
-    "semTratamento": "Sin tratamiento"
+    "semTratamento": "Sin tratamiento",
+    "somTitulo": "Sonido de la campanilla",
+    "somDica": "Un tilín corto al tocar la campanilla. En iPhone, el modo silencio lo apaga."
   }
 }

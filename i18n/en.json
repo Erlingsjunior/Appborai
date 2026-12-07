@@ -408,6 +408,8 @@
     "combinado": "Very well{trat}. At your service: where are we off to today?",
     "perfilTitulo": "How the concierge addresses me",
     "perfilDica": "You choose; the concierge never guesses.",
-    "semTratamento": "No title"
+    "semTratamento": "No title",
+    "somTitulo": "Bell sound",
+    "somDica": "A short ding when you ring the bell. On iPhone, silent mode mutes it."
   }
 }
