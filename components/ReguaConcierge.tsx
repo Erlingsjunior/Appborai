@@ -9,12 +9,13 @@ import React, { useRef, useState } from "react";
 import { PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
+import { Sino } from "@/components/Brand/Sino";
 import { useI18n } from "@/hooks/useI18n";
 import { usePrefsStore } from "@/stores/prefsStore";
 import { REGIOES_REGUA, fracaoDoGasto, gastoDaFracao, type RegiaoRegua } from "@/services/concierge/foco";
 
 const c = theme.colors;
-const BOLA = 22;
+const BOLA = 28;
 
 function rotuloGasto(v: number, t: (k: string, p?: Record<string, string | number>) => string, language: string) {
     return t("regua.ate", { v: v.toLocaleString(language) });
@@ -69,7 +70,10 @@ function GastoDeslizante({ valor, onMudar, rotulo }: { valor: number; onMudar: (
         >
             <View pointerEvents="none" style={styles.trilho} />
             <View pointerEvents="none" style={[styles.trilhoCheio, { width: pos }]} />
-            <View pointerEvents="none" style={[styles.bola, { left: pos }]} />
+            {/* a bolinha que se arrasta é o sino do concierge */}
+            <View pointerEvents="none" style={[styles.bola, { left: pos }]}>
+                <Sino size={17} color={c.primary} strokeWidth={2} />
+            </View>
         </View>
     );
 }
@@ -139,7 +143,7 @@ const styles = StyleSheet.create({
     segTextOn: { color: "#fff" },
     gastoRotulo: { fontSize: 12.5, fontWeight: "600", color: c.text.primary },
     gastoValor: { fontSize: 12.5, fontWeight: "700", color: c.primaryDark, minWidth: 82, textAlign: "right" },
-    trilhoArea: { flex: 1, height: 32, justifyContent: "center" },
+    trilhoArea: { flex: 1, height: 36, justifyContent: "center" },
     trilho: { position: "absolute", left: BOLA / 2, right: BOLA / 2, height: 4, borderRadius: 2, backgroundColor: "#C9D3D8" },
     trilhoCheio: { position: "absolute", left: BOLA / 2, height: 4, borderRadius: 2, backgroundColor: c.primary },
     bola: {
@@ -150,6 +154,8 @@ const styles = StyleSheet.create({
         backgroundColor: "#fff",
         borderWidth: 2,
         borderColor: c.primary,
+        alignItems: "center",
+        justifyContent: "center",
         shadowColor: "#000",
         shadowOpacity: 0.15,
         shadowRadius: 3,
