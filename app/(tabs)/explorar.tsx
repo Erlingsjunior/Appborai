@@ -1,6 +1,7 @@
 /**
  * Explorar — todos os parceiros: chamadas por assunto, busca, tipo de atividade e região. (O mapa entra depois.)
  * ?chamada=vagaAgora (vinda do Início) abre já filtrado; o número de cada chamada é contado do catálogo.
+ * Cidade (C5): a mesma cidade da régua do concierge. Cidade ainda sem parceiros (C6): a tela nunca fica vazia.
  */
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -15,6 +16,11 @@ import { CATEGORIES, type Category, type Region } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
 import { chamada as acharChamada, chamadasComLugares, type ChamadaKey } from "@/services/chamadas";
+import { dicasDaCidade, mesmaCidade, nomeDaCidade } from "@/services/cidades";
+import { usePrefsStore } from "@/stores/prefsStore";
+import { useConciergeStore } from "@/stores/conciergeStore";
+import { EscolherCidade } from "@/components/EscolherCidade";
+import { Button, Card } from "@/components/UI";
 
 const c = theme.colors;
 const REGIONS: Region[] = ["litoral", "serra", "interior"];
@@ -26,8 +32,12 @@ const norm = (s: string) =>
         .replace(/[̀-ͯ]/g, "");
 
 export default function Explorar() {
-    const { t } = useI18n();
+    const { t, language } = useI18n();
+    const lang = language === "en" ? "en" : language === "es" ? "es" : "pt";
     const tx = useTx();
+    const cidade = usePrefsStore((s) => s.cidade);
+    const rascunhar = useConciergeStore((s) => s.rascunhar);
+    const [escolhendo, setEscolhendo] = useState(false);
     const router = useRouter();
     const params = useLocalSearchParams<{ categoria?: Category; chamada?: ChamadaKey; regiao?: Region }>();
     const [cat, setCat] = useState<Category | "todos">(params.categoria ?? "todos");
@@ -41,7 +51,7 @@ export default function Explorar() {
             setQ("");
         }
     }, [params.chamada]);
-    const [region, setRegion] = useState<Region | "todas">("todas");
+    const [region, setRegion] = useState<Region | "todas">(() => (usePrefsStore.getState().regiao === "cidade" && usePrefsStore.getState().cidade ? "cidade" : "todas"));
     const [q, setQ] = useState("");
     useEffect(() => {
         if (params.regiao && REGIONS.includes(params.regiao)) setRegion(params.regiao);
@@ -58,14 +68,19 @@ export default function Explorar() {
         return places
             .filter((p) => !ativa || ativa.filtro(p))
             .filter((p) => cat === "todos" || p.category === cat)
-            .filter((p) => region === "todas" || p.region === region)
+            .filter((p) => region === "todas" || (region === "cidade" && cidade ? mesmaCidade(p.city, cidade.cidade) : p.region === region))
             .filter((p) => {
                 if (!words.length) return true;
                 const hay = norm([p.name, p.city, t(`subtipos.${p.subtype}`), t(`categorias.${p.category}`), ...p.tags.map(tx), ...p.menu.map((m) => tx(m.name))].join(" "));
                 return words.every((w) => hay.includes(w));
             })
             .sort((a, b) => b.rating - a.rating || b.visits - a.visits);
-    }, [places, ativa, cat, region, q, t, tx]);
+    }, [places, ativa, cat, region, q, t, tx, cidade]);
+    const nomeCidade = cidade ? nomeDaCidade(cidade, lang) : "";
+    // Cidade escolhida sem nenhum parceiro ainda: C6.
+    const cidadeVazia = region === "cidade" && !!cidade && !places.some((p) => mesmaCidade(p.city, cidade.cidade));
+    const dicas = cidade ? dicasDaCidade(cidade.cidade) : undefined;
+    const comVaga = useMemo(() => [...places].sort((a, b) => b.rating - a.rating).slice(0, 3), [places]);
 
     const clear = () => {
         setQ("");
@@ -80,7 +95,7 @@ export default function Explorar() {
                 <Text style={styles.title}>{t("explorar.titulo")}</Text>
                 <DemoBadge />
             </View>
-            <Text style={styles.sub}>{places.length ? t("explorar.sub", { n: places.length }) : t("vazio.explorarSub")}</Text>
+            <Text style={styles.sub}>{region === "cidade" && nomeCidade ? nomeCidade : places.length ? t("explorar.sub", { n: places.length }) : t("vazio.explorarSub")}</Text>
 
             {chamadas.length ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.callRow}>
@@ -134,19 +149,53 @@ export default function Explorar() {
                 ))}
             </ScrollView>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, { paddingTop: 0 }]}>
-                {(["todas", ...REGIONS] as const).map((k) => (
+                {(["todas", "cidade", ...REGIONS] as const).map((k) => (
                     <Chip
                         key={k}
-                        icon={k === "todas" ? "map-outline" : "location-outline"}
+                        icon={k === "todas" ? "map-outline" : k === "cidade" ? "business-outline" : "location-outline"}
                         tone="mare"
-                        label={k === "todas" ? t("regioes.todas") : t(`regioes.${k}`)}
+                        label={k === "todas" ? t("regioes.todas") : k === "cidade" ? `${nomeCidade || t("regua.cidade")} ▾` : t(`regioes.${k}`)}
                         selected={k === region}
-                        onPress={() => setRegion(k)}
+                        onPress={() => (k === "cidade" && (region === "cidade" || !cidade) ? setEscolhendo(true) : setRegion(k))}
                     />
                 ))}
             </ScrollView>
 
-            {!places.length ? (
+            <EscolherCidade aberta={escolhendo} onFechar={() => setEscolhendo(false)} onEscolher={() => setRegion("cidade")} />
+
+            {cidadeVazia && cidade ? (
+                <View style={{ gap: 12 }}>
+                    <Card style={styles.chegando}>
+                        <Ionicons name="business" size={30} color={c.primary} />
+                        <Text style={styles.chegandoTitulo}>{t("cidade.chegandoTitulo", { cidade: nomeCidade })}</Text>
+                        <Text style={styles.chegandoTexto}>{t("cidade.chegandoTexto")}</Text>
+                        <Button
+                            label={t("cidade.pedir")}
+                            icon="sino"
+                            style={{ alignSelf: "stretch", marginTop: 4 }}
+                            onPress={() => {
+                                rascunhar(t("cidade.pedidoConcierge", { cidade: nomeCidade }));
+                                router.push("/concierge");
+                            }}
+                        />
+                    </Card>
+                    {dicas ? (
+                        <>
+                            <Text style={styles.secao}>{t("cidade.jaSabe", { cidade: nomeCidade })}</Text>
+                            {([["aTrabalho", dicas.trabalho], ["noiteLivre", dicas.noite]] as const).map(([k, d]) => (
+                                <Card key={k} style={{ padding: 14, gap: 4 }}>
+                                    <Text style={styles.dicaRotulo}>{t(`cidade.${k}`)}</Text>
+                                    <Text style={styles.dicaTexto}>{tx(d)}</Text>
+                                </Card>
+                            ))}
+                        </>
+                    ) : null}
+                    <Text style={styles.secao}>{t("cidade.enquanto")}</Text>
+                    {comVaga.map((p) => (
+                        <PlaceCard key={p.id} place={p} wide />
+                    ))}
+                </View>
+            ) : !places.length ? (
                 <FirstHere
                     icon="storefront-outline"
                     title={t("vazio.lugaresTitulo")}
@@ -201,4 +250,10 @@ const styles = StyleSheet.create({
     callText: { fontSize: 14, lineHeight: 19, fontWeight: "600", color: c.text.primary, flex: 1 },
     callFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     callN: { fontSize: 13, color: c.primary, fontWeight: "700" },
+    chegando: { alignItems: "center", gap: 8, padding: 18, backgroundColor: c.primaryMist },
+    chegandoTitulo: { fontFamily: theme.font.title, fontSize: 18, color: c.text.primary, textAlign: "center" },
+    chegandoTexto: { fontSize: 14, lineHeight: 20, color: c.text.secondary, textAlign: "center" },
+    secao: { fontSize: 12.5, fontWeight: "700", color: c.text.secondary, textTransform: "uppercase", letterSpacing: 0.4, marginTop: 6 },
+    dicaRotulo: { fontSize: 12.5, fontWeight: "700", color: c.text.secondary, textTransform: "uppercase", letterSpacing: 0.4 },
+    dicaTexto: { fontSize: 15, lineHeight: 21, color: c.text.primary },
 });

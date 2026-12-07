@@ -25,7 +25,9 @@
     "bemestar": "Bem-estar",
     "hospedagem": "Hospedagem",
     "experiencias": "Experiências",
-    "cultura": "Cultura"
+    "cultura": "Cultura",
+    "trabalho": "Trabalho",
+    "transporte": "Transporte"
   },
   "entrada": {
     "taggedTitulo": "Já tem conta na Tagged?",
@@ -120,7 +122,9 @@
       "porQue": "Por que combina",
       "visitas": "{n} visitas",
       "verMais": "Ver mais",
-      "verMenos": "Ver menos"
+      "verMenos": "Ver menos",
+      "porTrecho": "/trecho",
+      "porHora": "/hora"
     },
     "etapas": {
       "ondeFicar": "Onde ficar",
@@ -329,13 +333,19 @@
     "casa": "Casa inteira",
     "barbearia": "Barbearia",
     "balada": "Balada",
-    "barDj": "Bar com DJ"
+    "barDj": "Bar com DJ",
+    "restauranteNegocios": "Restaurante para negócios",
+    "translado": "Translado executivo",
+    "motorista": "Carro com motorista",
+    "coworking": "Coworking",
+    "salaReuniao": "Sala de reunião"
   },
   "regioes": {
     "todas": "Todo o estado",
     "litoral": "Litoral",
     "serra": "Serra",
-    "interior": "Interior"
+    "interior": "Interior",
+    "cidade": "Cidade"
   },
   "demo": {
     "selo": "Demonstração"
@@ -474,7 +484,9 @@
     "gasto": "Gasto por item",
     "ate": "até R$ {v}",
     "semLimite": "sem limite",
-    "ajustar": "Ajustar região e gasto"
+    "ajustar": "Ajustar região e gasto",
+    "cidade": "Cidade",
+    "escolherCidade": "Escolher a cidade"
   },
   "editarPerfil": {
     "titulo": "Editar perfil",
@@ -675,5 +687,84 @@
     "passados": "Já usados e vencidos",
     "usadoEm": "usado em {data}",
     "vencido": "venceu em {data}"
+  },
+  "negocios": {
+    "etapas": {
+      "hotel": "Hotel perto do compromisso",
+      "jantar": "Jantar de negócios",
+      "almoco": "Almoço de negócios",
+      "transporte": "Transporte",
+      "trabalho": "Coworking ou sala",
+      "noite": "Para a noite livre"
+    },
+    "mock": {
+      "pronto": "Pronto. Separei tudo perto de {local}, no horário do seu compromisso. Escolha um por etapa e eu reservo só os escolhidos.",
+      "prontoSemLocal": "Pronto. Separei tudo no horário do seu compromisso. Escolha um por etapa e eu reservo só os escolhidos."
+    },
+    "agenda": {
+      "titulo": "Sua agenda",
+      "trocar": "trocar",
+      "escolhaCidade": "Escolha a cidade",
+      "ondeE": "Onde é o compromisso? (bairro, endereço ou empresa)",
+      "dia": "Dia",
+      "hora": "Hora",
+      "organizo": "O que eu organizo",
+      "montar": "Montar minha agenda",
+      "prefiro": "Prefiro escrever",
+      "itens": {
+        "hotel": "Hotel perto",
+        "refeicao": "Almoço ou jantar de negócios",
+        "transporte": "Transporte",
+        "trabalho": "Coworking ou sala",
+        "noite": "Noite livre"
+      },
+      "pedido": "Tenho um compromisso em {cidade}{local}, {dia} às {hora}. Organize: {itens}.",
+      "pedidoLocal": ", perto de {local}",
+      "e": " e "
+    }
+  },
+  "cidade": {
+    "mock": {
+      "semParceiros": "Os primeiros parceiros de {cidade} estão chegando. Anotei seu pedido e aviso aqui quando um lugar daí puder confirmar pelo Boraí."
+    },
+    "escolher": {
+      "titulo": "Para qual cidade?",
+      "busca": "Digite a cidade (ex.: Nova York, Sampa)",
+      "grandes": "Grandes destinos",
+      "comParceiros": "Com parceiros no Boraí",
+      "usadas": "Usadas por você",
+      "usar": "Usar “{cidade}”",
+      "fechar": "Fechar",
+      "temParceiros": "tem parceiros que confirmam reserva"
+    },
+    "chegandoTitulo": "Os primeiros parceiros de {cidade} estão chegando",
+    "chegandoTexto": "O concierge já recebe o seu pedido: ele monta o roteiro, indica onde ficar e comer e avisa aqui quando um lugar daí puder confirmar pelo Boraí.",
+    "pedir": "Pedir ao concierge",
+    "jaSabe": "O concierge já sabe sobre {cidade}",
+    "aTrabalho": "A trabalho",
+    "noiteLivre": "Noite livre",
+    "enquanto": "Enquanto isso, com vaga agora",
+    "pedidoConcierge": "Quero ir a {cidade}. O que você me indica?"
+  },
+  "trajeto": {
+    "pe": "{n} min a pé",
+    "carro": "{n} min de carro",
+    "cercaDe": "cerca de {t}",
+    "desde": "{t} desde {de}"
+  },
+  "naoParceiro": {
+    "selo": "Não é parceiro Boraí: a reserva é por sua conta, sem QR",
+    "osm": "© colaboradores do OpenStreetMap",
+    "dica": "dica do concierge"
+  },
+  "guia": {
+    "titulo": "Antes de ir a {cidade}",
+    "moeda": "Moeda",
+    "fuso": "Fuso",
+    "idioma": "Idioma",
+    "gorjeta": "Gorjeta",
+    "tomada": "Tomada",
+    "documentos": "Documentos",
+    "verificado": "Conferido em {data}"
   }
 }

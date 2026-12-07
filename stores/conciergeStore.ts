@@ -6,7 +6,7 @@
  */
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { concierge, type ConciergeMessage } from "@/services/concierge";
+import { concierge, type ConciergeMessage, type ConciergeRequest } from "@/services/concierge";
 import { getLanguage, t, tList } from "@/services/i18nService";
 import { catalogo } from "@/services/catalogo";
 import { useAuthStore } from "@/stores/authStore";
@@ -32,7 +32,8 @@ type ConciergeState = {
     rascunho: string;
     typing: boolean;
     carregado: boolean;
-    send: (text: string) => Promise<void>;
+    /** extra.negocios: o compromisso do cartão "Sua agenda" (foco Negócios) */
+    send: (text: string, extra?: { negocios?: ConciergeRequest["negocios"] }) => Promise<void>;
     /** abre a conversa atual (ou começa uma) com a boas-vindas */
     greet: () => void;
     /** começa uma conversa nova (a de agora vai para a lista) */
@@ -213,7 +214,7 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
             mudar((lista) => lista.map((x) => (x.id === msgId ? { ...x, escolhidas, reservas: ids } : x)));
         },
 
-        send: async (text) => {
+        send: async (text, extra) => {
             const clean = text.trim();
             if (!clean) return;
             if (!get().atual) comecar();
@@ -231,18 +232,22 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
             }
             mudar((msgs) => [...msgs, mine], { typing: true });
             try {
+                const prefs = usePrefsStore.getState();
+                const destino = prefs.regiao === "cidade" && prefs.cidade ? prefs.cidade : undefined;
                 const res = await concierge.send({
                     conversationId: conversa ?? "conversa",
                     travellerId: useAuthStore.getState().user?.uid ?? "visitante",
                     language: getLanguage(),
-                    city: "Estado de São Paulo",
+                    city: destino?.cidade ?? "Estado de São Paulo",
                     text: clean,
                     history,
                     treatment: usePrefsStore.getState().tratamento ?? "",
                     travellerName: nomeDaPessoa(),
                     focus: get().conversas.find((c) => c.id === conversa)?.focus ?? "",
-                    region: usePrefsStore.getState().regiao,
-                    budgetMax: usePrefsStore.getState().gastoMax,
+                    region: prefs.regiao,
+                    budgetMax: prefs.gastoMax,
+                    ...(destino ? { destino } : {}),
+                    ...(extra?.negocios ? { negocios: extra.negocios } : {}),
                 });
                 // Se a pessoa trocou de conversa enquanto esperava, a resposta vai para a conversa certa.
                 if (get().atual !== conversa) {

@@ -11,7 +11,21 @@ export const MAX_OPCOES = 15;
 const str = (v: unknown, max = 400) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : Number(v) || 0);
 
-/** Confere as opções que chegaram: só lugares que o app conhece, no máximo 3 por etapa e 15 no total. */
+/** Trajeto que chegou do motor: só com minutos de verdade e meio conhecido. */
+export function limparTrajeto(t: unknown): ConciergeOption["trajeto"] | undefined {
+    const o = t as Record<string, unknown> | null;
+    const minutos = Math.round(num(o?.minutos));
+    const meio = o?.meio === "a pé" || o?.meio === "carro" ? o.meio : null;
+    if (!o || minutos <= 0 || minutos > 600 || !meio) return undefined;
+    const km = num(o.km);
+    return { de: str(o.de, 120), minutos, meio, ...(km > 0 ? { km } : {}), estimado: o.estimado !== false };
+}
+
+/**
+ * Confere as opções que chegaram: no máximo 3 por etapa e 15 no total.
+ * Parceiro: só lugares que o app conhece. Quem não é parceiro (parceiro: false) entra como dica,
+ * sem preço e sem horário, e nunca dá para reservar.
+ */
 export function limparOpcoes(raw: unknown, lugarExiste: (id: string) => boolean): ConciergeOption[] {
     if (!Array.isArray(raw)) return [];
     const porEtapa: Record<string, number> = {};
@@ -21,12 +35,15 @@ export function limparOpcoes(raw: unknown, lugarExiste: (id: string) => boolean)
         const placeId = str(o?.placeId, 120);
         const group = str(o?.group, 80);
         const name = str(o?.name, 120);
-        if (!placeId || !group || !name || !lugarExiste(placeId)) continue;
+        const dica = o?.parceiro === false;
+        if (!placeId || !group || !name || (!dica && !lugarExiste(placeId))) continue;
         const chave = `${group}|${placeId}`;
         if (vistos.has(chave) || (porEtapa[group] ?? 0) >= MAX_POR_ETAPA || out.length >= MAX_OPCOES) continue;
         vistos.add(chave);
         porEtapa[group] = (porEtapa[group] ?? 0) + 1;
-        const priceFrom = num(o.priceFrom);
+        const priceFrom = dica ? 0 : num(o.priceFrom);
+        const trajeto = limparTrajeto(o.trajeto);
+        const desconto = !dica && str(o.desconto?.id, 120) && str(o.desconto?.titulo, 160) ? { id: str(o.desconto.id, 120), titulo: str(o.desconto.titulo, 160) } : null;
         out.push({
             group,
             placeId,
@@ -40,7 +57,12 @@ export function limparOpcoes(raw: unknown, lugarExiste: (id: string) => boolean)
             description: str(o.description),
             reason: str(o.reason),
             inside: str(o.inside),
-            ...(str(o.time, 8) ? { time: str(o.time, 8) } : {}),
+            ...(!dica && str(o.time, 8) ? { time: str(o.time, 8) } : {}),
+            ...(dica ? { parceiro: false, reservavel: false, ...(str(o.fonte, 40) ? { fonte: str(o.fonte, 40) } : {}) } : {}),
+            ...(str(o.bairro, 80) ? { bairro: str(o.bairro, 80) } : {}),
+            ...(!dica && o.respondeNaHora === true ? { respondeNaHora: true } : {}),
+            ...(trajeto ? { trajeto } : {}),
+            ...(desconto ? { desconto } : {}),
         });
     }
     return out;

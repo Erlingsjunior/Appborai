@@ -21,6 +21,7 @@ import type { ConciergeMessage, ConciergeOption } from "@/services/concierge";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { CartaoDesconto } from "@/components/CartaoDesconto";
+import { textoTrajeto } from "@/components/textoTrajeto";
 
 const c = theme.colors;
 const ESTRELA = "#B7791F";
@@ -32,9 +33,44 @@ function Preco({ o, grande = true }: { o: ConciergeOption; grande?: boolean }) {
     if (!valor) return null;
     const unidade = unidadeDoPreco(place?.category ?? o.category);
     return (
-        <View style={styles.precoBox} accessibilityLabel={`${t("lugar.aPartirCurto")} ${money(valor, language)} ${t(`concierge.opcoes.${unidade === "noite" ? "porNoite" : "porPessoa"}`)}`}>
+        <View style={styles.precoBox} accessibilityLabel={`${t("lugar.aPartirCurto")} ${money(valor, language)} ${t(`concierge.opcoes.${UNIDADE[unidade]}`)}`}>
             <Text style={[styles.preco, !grande && { fontSize: 16 }]}>{money(valor, language)}</Text>
-            <Text style={styles.precoUn}>{t(`concierge.opcoes.${unidade === "noite" ? "porNoite" : "porPessoa"}`)}</Text>
+            <Text style={styles.precoUn}>{t(`concierge.opcoes.${UNIDADE[unidade]}`)}</Text>
+        </View>
+    );
+}
+
+const UNIDADE = { noite: "porNoite", pessoa: "porPessoa", trecho: "porTrecho", hora: "porHora" } as const;
+
+/**
+ * Dica de quem não é parceiro Boraí (caminho "misto, com selo"): sem preço, sem horário,
+ * sem "Escolher" e sem QR. A reserva é por conta da pessoa.
+ */
+function OpcaoDica({ o }: { o: ConciergeOption }) {
+    const { t } = useI18n();
+    const icone = CATEGORY_ICON[o.category as keyof typeof CATEGORY_ICON] ?? "location-outline";
+    return (
+        <View style={[styles.opcao, styles.dica]} accessible accessibilityLabel={[o.name, o.bairro ?? o.city, t("naoParceiro.selo")].filter(Boolean).join(", ")}>
+            <View style={styles.linha}>
+                <View style={styles.dicaIcone}>
+                    <Ionicons name={icone} size={22} color={c.text.secondary} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.nome} numberOfLines={2}>
+                        {o.name}
+                    </Text>
+                    <Text style={styles.cidade} numberOfLines={1}>
+                        {[o.bairro, o.city].filter(Boolean).join(" · ")}
+                        {o.trajeto ? ` · ${textoTrajeto(o.trajeto, t)}` : ""}
+                    </Text>
+                </View>
+            </View>
+            {o.reason ? <Text style={styles.porque}>{o.reason}</Text> : null}
+            <View style={styles.dicaSelo}>
+                <Ionicons name="information-circle-outline" size={14} color={c.text.secondary} />
+                <Text style={styles.dicaSeloText}>{t("naoParceiro.selo")}</Text>
+            </View>
+            {o.fonte === "OpenStreetMap" ? <Text style={styles.osm}>{t("naoParceiro.osm")}</Text> : null}
         </View>
     );
 }
@@ -44,7 +80,7 @@ function Opcao({ o, aberta, escolhida, travada, onAbrir, onEscolher }: { o: Conc
     const tx = useTx();
     const router = useRouter();
     const place = catalogo.place(o.placeId);
-    if (!place) return null;
+    if (!place) return o.parceiro === false ? <OpcaoDica o={o} /> : null;
     const pagina = catalogo.pagina(place);
     const nota = (o.rating || place.rating).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const fotos = catalogo.gallery(place).slice(0, 3);
@@ -84,6 +120,12 @@ function Opcao({ o, aberta, escolhida, travada, onAbrir, onEscolher }: { o: Conc
                                     {place.city}
                                 </Text>
                             )}
+                            {o.trajeto ? (
+                                <View style={styles.trajeto}>
+                                    <Ionicons name={o.trajeto.meio === "a pé" ? "walk" : "car"} size={11} color={c.primaryDark} />
+                                    <Text style={styles.trajetoText}>{textoTrajeto(o.trajeto, t)}</Text>
+                                </View>
+                            ) : null}
                             {o.desconto ? (
                                 <View style={styles.temDesconto}>
                                     <Ionicons name="pricetag" size={11} color="#7A4F0E" />
@@ -284,6 +326,13 @@ export function PanoramaConcierge({ m, escolhidasAntigas }: { m: ConciergeMessag
 }
 
 const styles = StyleSheet.create({
+    dica: { borderStyle: "dashed", backgroundColor: c.background },
+    dicaIcone: { width: 56, height: 56, borderRadius: 12, backgroundColor: "#ECEDEA", alignItems: "center", justifyContent: "center" },
+    dicaSelo: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#ECEDEA", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 5, marginTop: 8, alignSelf: "flex-start" },
+    dicaSeloText: { fontSize: 12.5, fontWeight: "600", color: c.text.secondary, flexShrink: 1 },
+    osm: { fontSize: 11.5, color: c.text.secondary, marginTop: 4 },
+    trajeto: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: c.primarySoft, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
+    trajetoText: { fontSize: 11.5, fontWeight: "700", color: c.primaryDark },
     temDesconto: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: "#FDF3E3", borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
     temDescontoText: { fontSize: 11.5, fontWeight: "700", color: "#7A4F0E" },
     box: { alignSelf: "stretch", backgroundColor: c.surface, borderRadius: theme.borderRadius.lg, borderWidth: 1, borderColor: c.border, overflow: "hidden" },

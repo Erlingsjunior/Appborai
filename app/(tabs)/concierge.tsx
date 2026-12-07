@@ -24,6 +24,9 @@ import { EsperaConcierge } from "@/components/EsperaConcierge";
 import { escolhas } from "@/services/concierge/opcoes";
 import { fraseEscolha } from "@/services/concierge/mockConcierge";
 import { ReguaConcierge } from "@/components/ReguaConcierge";
+import { AgendaNegocios } from "@/components/AgendaNegocios";
+import { GuiaCidade } from "@/components/GuiaCidade";
+import { textoTrajeto } from "@/components/textoTrajeto";
 
 const c = theme.colors;
 
@@ -51,6 +54,7 @@ function PlanCard({ plan }: { plan: ConciergePlan }) {
                         <View style={{ flex: 1 }}>
                             <Text style={styles.planName}>{place?.name}</Text>
                             <Text style={styles.planLabel}>{it.label}</Text>
+                            {it.trajeto ? <Text style={styles.planTrajeto}>{textoTrajeto(it.trajeto, t, true)}</Text> : null}
                         </View>
                         <View style={{ alignItems: "flex-end" }}>
                             <Text style={styles.planTime}>{it.time}</Text>
@@ -89,6 +93,7 @@ function Bubble({ m, escolhidas }: { m: ConciergeMessage; escolhidas?: Record<st
                 <Text style={[styles.bubbleText, mine && { color: "#fff" }]}>{m.text}</Text>
             </View>
             {/* Conversas antigas escolhiam por mensagem: o panorama lê essas escolhas para continuar de onde parou. */}
+            {m.guia ? <GuiaCidade guia={m.guia} /> : null}
             {m.options?.length ? <PanoramaConcierge m={m} escolhidasAntigas={escolhidas} /> : null}
             {m.plan ? <PlanCard plan={m.plan} /> : null}
         </View>
@@ -97,7 +102,10 @@ function Bubble({ m, escolhidas }: { m: ConciergeMessage; escolhidas?: Record<st
 
 export default function Concierge() {
     const { t, language } = useI18n();
-    const { messages, typing, send, greet, nova, foco, tirarFoco, rascunho, limparRascunho } = useConciergeStore();
+    const { messages, typing, send, greet, nova, foco, tirarFoco, rascunho, limparRascunho, atual } = useConciergeStore();
+    /** conversa em que a pessoa tocou "Prefiro escrever" no cartão Sua agenda */
+    const [escreverEm, setEscreverEm] = useState<string | null>(null);
+    const mostrarAgenda = foco === "negocios" && !typing && !messages.some((m) => m.role === "viajante") && escreverEm !== atual;
     const router = useRouter();
     const [text, setText] = useState("");
     const scroll = useRef<ScrollView>(null);
@@ -196,6 +204,7 @@ export default function Concierge() {
                             <Bubble m={m} escolhidas={m.options?.length ? escolhas(messages, i, fraseEscolha) : undefined} />
                         </View>
                     ))}
+                    {mostrarAgenda ? <AgendaNegocios onEscrever={() => setEscreverEm(atual)} /> : null}
                     {typing ? <EsperaConcierge /> : null}
                     {quick?.length ? (
                         <View style={styles.quick}>
@@ -273,6 +282,7 @@ const styles = StyleSheet.create({
     planLabel: { fontSize: 13, color: c.text.secondary },
     planTime: { fontFamily: theme.font.title, fontSize: 16, color: c.primary },
     planDay: { fontSize: 12, color: c.text.secondary },
+    planTrajeto: { fontSize: 12.5, color: c.primaryDark, fontWeight: "600", marginTop: 1 },
     inputBar: {
         flexDirection: "row",
         alignItems: "center",

@@ -25,7 +25,9 @@
     "bemestar": "Wellbeing",
     "hospedagem": "Stays",
     "experiencias": "Experiences",
-    "cultura": "Culture"
+    "cultura": "Culture",
+    "trabalho": "Work",
+    "transporte": "Transport"
   },
   "entrada": {
     "taggedTitulo": "Already on Tagged?",
@@ -120,7 +122,9 @@
       "porQue": "Why it fits",
       "visitas": "{n} visits",
       "verMais": "See more",
-      "verMenos": "See less"
+      "verMenos": "See less",
+      "porTrecho": "/trip",
+      "porHora": "/hour"
     },
     "etapas": {
       "ondeFicar": "Where to stay",
@@ -329,13 +333,19 @@
     "casa": "Whole house",
     "barbearia": "Barber shop",
     "balada": "Nightclub",
-    "barDj": "DJ bar"
+    "barDj": "DJ bar",
+    "restauranteNegocios": "Business restaurant",
+    "translado": "Executive transfer",
+    "motorista": "Car with driver",
+    "coworking": "Coworking",
+    "salaReuniao": "Meeting room"
   },
   "regioes": {
     "todas": "Whole state",
     "litoral": "Coast",
     "serra": "Mountains",
-    "interior": "Countryside"
+    "interior": "Countryside",
+    "cidade": "City"
   },
   "demo": {
     "selo": "Demo"
@@ -474,7 +484,9 @@
     "gasto": "Spend per item",
     "ate": "up to R$ {v}",
     "semLimite": "no limit",
-    "ajustar": "Adjust region and spend"
+    "ajustar": "Adjust region and spend",
+    "cidade": "City",
+    "escolherCidade": "Choose the city"
   },
   "editarPerfil": {
     "titulo": "Edit profile",
@@ -675,5 +687,84 @@
     "passados": "Used and expired",
     "usadoEm": "used on {data}",
     "vencido": "expired on {data}"
+  },
+  "negocios": {
+    "etapas": {
+      "hotel": "Hotel near your meeting",
+      "jantar": "Business dinner",
+      "almoco": "Business lunch",
+      "transporte": "Transport",
+      "trabalho": "Coworking or room",
+      "noite": "For the free evening"
+    },
+    "mock": {
+      "pronto": "Done. Everything is near {local} and fits your meeting time. Pick one per step and I'll book only what you chose.",
+      "prontoSemLocal": "Done. Everything fits your meeting time. Pick one per step and I'll book only what you chose."
+    },
+    "agenda": {
+      "titulo": "Your schedule",
+      "trocar": "change",
+      "escolhaCidade": "Choose the city",
+      "ondeE": "Where is the meeting? (area, address or company)",
+      "dia": "Day",
+      "hora": "Time",
+      "organizo": "What I'll arrange",
+      "montar": "Build my schedule",
+      "prefiro": "I'd rather type",
+      "itens": {
+        "hotel": "Hotel nearby",
+        "refeicao": "Business lunch or dinner",
+        "transporte": "Transport",
+        "trabalho": "Coworking or room",
+        "noite": "Free evening"
+      },
+      "pedido": "I have a meeting in {cidade}{local}, {dia} at {hora}. Arrange: {itens}.",
+      "pedidoLocal": ", near {local}",
+      "e": " and "
+    }
+  },
+  "cidade": {
+    "mock": {
+      "semParceiros": "The first partners in {cidade} are on their way. I've noted your request and will tell you here when a place there can confirm through Boraí."
+    },
+    "escolher": {
+      "titulo": "Which city?",
+      "busca": "Type the city (e.g. New York, NYC)",
+      "grandes": "Big destinations",
+      "comParceiros": "With Boraí partners",
+      "usadas": "Used by you",
+      "usar": "Use “{cidade}”",
+      "fechar": "Close",
+      "temParceiros": "has partners who confirm bookings"
+    },
+    "chegandoTitulo": "The first partners in {cidade} are on their way",
+    "chegandoTexto": "The concierge already takes your request: it plans the route, suggests where to stay and eat, and tells you here when a place there can confirm through Boraí.",
+    "pedir": "Ask the concierge",
+    "jaSabe": "The concierge already knows about {cidade}",
+    "aTrabalho": "For work",
+    "noiteLivre": "Free evening",
+    "enquanto": "Meanwhile, free now",
+    "pedidoConcierge": "I want to go to {cidade}. What do you suggest?"
+  },
+  "trajeto": {
+    "pe": "{n} min walk",
+    "carro": "{n} min by car",
+    "cercaDe": "about {t}",
+    "desde": "{t} from {de}"
+  },
+  "naoParceiro": {
+    "selo": "Not a Boraí partner: you book it yourself, no QR",
+    "osm": "© OpenStreetMap contributors",
+    "dica": "concierge tip"
+  },
+  "guia": {
+    "titulo": "Before you go to {cidade}",
+    "moeda": "Currency",
+    "fuso": "Time zone",
+    "idioma": "Language",
+    "gorjeta": "Tipping",
+    "tomada": "Plug",
+    "documentos": "Documents",
+    "verificado": "Checked on {data}"
   }
 }

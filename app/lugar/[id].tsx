@@ -25,6 +25,7 @@ import { money, useTx } from "@/hooks/useTx";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { CartaoDesconto } from "@/components/CartaoDesconto";
+import { unidadeDoPreco } from "@/services/concierge/panorama";
 
 const c = theme.colors;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -36,7 +37,8 @@ function BookingSheet({ place, open, onClose }: { place: Place; open: boolean; o
     const [day, setDay] = useState<Booking["dayLabelKey"]>("hoje");
     const [slot, setSlot] = useState(place.slots[0]);
     const [people, setPeople] = useState(2);
-    const total = place.priceFrom * (place.category === "hospedagem" ? 1 : people);
+    // Só o preço por pessoa multiplica pelas pessoas (noite, trecho e hora, não).
+    const total = place.priceFrom * (unidadeDoPreco(place.category) === "pessoa" ? people : 1);
 
     const confirm = () => {
         add({
@@ -155,7 +157,7 @@ export default function Lugar() {
     const ownerReply = catalogo.ownerReply(place);
     const shown = allReviews ? celebrations : celebrations.slice(0, 3);
     const porNoite = place.category === "hospedagem";
-    const unidade = t(porNoite ? "concierge.opcoes.porNoite" : "concierge.opcoes.porPessoa");
+    const unidade = t(`concierge.opcoes.${({ noite: "porNoite", pessoa: "porPessoa", trecho: "porTrecho", hora: "porHora" } as const)[unidadeDoPreco(place.category)]}`);
     const local = pagina.localAproximado;
     const descontos = catalogo.descontos(place);
 

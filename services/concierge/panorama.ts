@@ -11,8 +11,13 @@ export const RESPONDE_RAPIDO_MIN = 15;
 
 export const respondeRapido = (min?: number | null) => typeof min === "number" && min >= 0 && min <= RESPONDE_RAPIDO_MIN;
 
-/** Preço por noite na hospedagem; por pessoa no resto. */
-export const unidadeDoPreco = (category?: string): "noite" | "pessoa" => (category === "hospedagem" ? "noite" : "pessoa");
+/** Preço por noite na hospedagem, por trecho no transporte, por hora no coworking ou sala; por pessoa no resto. */
+export type UnidadePreco = "noite" | "pessoa" | "trecho" | "hora";
+export const unidadeDoPreco = (category?: string): UnidadePreco =>
+    category === "hospedagem" ? "noite" : category === "transporte" ? "trecho" : category === "trabalho" ? "hora" : "pessoa";
+
+/** Dá para escolher e reservar? Dica de quem não é parceiro Boraí, não. */
+export const reservavel = (o: Pick<ConciergeOption, "parceiro" | "reservavel">) => o.parceiro !== false && o.reservavel !== false;
 
 export type EstadoPanorama = {
     etapas: { group: string; items: ConciergeOption[] }[];
@@ -28,15 +33,17 @@ export type EstadoPanorama = {
 /** Só vale a escolha que aponta para uma opção que existe naquela etapa. */
 export function estadoDoPanorama(options: ConciergeOption[], escolhidas: Record<string, string>): EstadoPanorama {
     const etapas = agruparOpcoes(options);
-    const ok = (e: { group: string; items: ConciergeOption[] }) => e.items.some((o) => o.placeId === escolhidas[e.group]);
-    const feitas = etapas.filter(ok).length;
-    return { etapas, total: etapas.length, feitas, falta: etapas.find((e) => !ok(e))?.group ?? null, podeReservar: feitas > 0 };
+    // Etapa só com dicas (ninguém ali é parceiro) não conta: não tem o que escolher.
+    const contam = etapas.filter((e) => e.items.some(reservavel));
+    const ok = (e: { group: string; items: ConciergeOption[] }) => e.items.some((o) => reservavel(o) && o.placeId === escolhidas[e.group]);
+    const feitas = contam.filter(ok).length;
+    return { etapas, total: contam.length, feitas, falta: contam.find((e) => !ok(e))?.group ?? null, podeReservar: feitas > 0 };
 }
 
 /** Os lugares escolhidos, na ordem das etapas. */
 export function escolhidosEmOrdem(options: ConciergeOption[], escolhidas: Record<string, string>): string[] {
     return estadoDoPanorama(options, escolhidas)
-        .etapas.map((e) => e.items.find((o) => o.placeId === escolhidas[e.group])?.placeId)
+        .etapas.map((e) => e.items.find((o) => reservavel(o) && o.placeId === escolhidas[e.group])?.placeId)
         .filter((id): id is string => !!id);
 }
 

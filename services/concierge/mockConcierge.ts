@@ -10,8 +10,9 @@
 import { catalogo } from "@/services/catalogo";
 import { melhorDesconto } from "@/services/descontos";
 import { t } from "@/services/i18nService";
+import { dicasDaCidade, guiaDemo, mesmaCidade, nomeDaCidade } from "@/services/cidades";
 import type { Place, Region } from "@/types/borai";
-import type { ConciergeClient, ConciergeMessage, ConciergeOption, ConciergePlan, ConciergeReply, ConciergeRequest, PlanItem } from "./types";
+import type { ConciergeClient, ConciergeMessage, ConciergeOption, ConciergePlan, ConciergeReply, ConciergeRequest, PlanItem, Trajeto } from "./types";
 import { agruparOpcoes, escolhas, ultimaComOpcoes } from "./opcoes";
 import { BUSCA_DO_FOCO, dentroDaRegua, ehFoco, type RegiaoRegua } from "./foco";
 
@@ -210,12 +211,98 @@ const gente = (n: number) => (n === 1 ? t("comum.pessoa") : t("comum.pessoas", {
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Número fixo a partir de um texto (o mesmo texto dá sempre o mesmo número). */
+function hash(s: string): number {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+}
+
+/** Na demonstração: de 4 a 19 minutos; até 12, a pé. Sempre estimado ("cerca de"). */
+export function trajetoDemo(de: string, para: string): Trajeto {
+    const minutos = 4 + (hash(`${de}→${para}`) % 16);
+    const meio = minutos <= 12 ? "a pé" : "carro";
+    return { de, minutos, meio, km: Math.round(minutos * (meio === "a pé" ? 0.08 : 0.4) * 10) / 10, estimado: true };
+}
+
+/** Negócios: o que organizar, lido no pedido (o cartão "Sua agenda" escreve o pedido com estas palavras). */
+const NEGOCIOS: { chave: string; cat: Place["category"]; palavras: string[] }[] = [
+    { chave: "hotel", cat: "hospedagem", palavras: ["hotel", "hospedagem", "onde ficar", "dormir", "stay", "alojamiento"] },
+    { chave: "refeicao", cat: "comer", palavras: ["almoco", "jantar", "refeicao", "lunch", "dinner", "meal", "almuerzo", "cena", "comida"] },
+    { chave: "transporte", cat: "transporte", palavras: ["transporte", "transport", "translado", "taxi", "motorista", "transfer", "traslado", "chofer", "driver"] },
+    { chave: "trabalho", cat: "trabalho", palavras: ["coworking", "sala de reuniao", "meeting room", "sala de reunion", "lugar para trabalhar"] },
+    { chave: "noite", cat: "beber", palavras: ["noite livre", "free evening", "noche libre"] },
+];
+
+function respostaNegocios(req: ConciergeRequest, text: string, pool: Place[], guia: ConciergeMessage["guia"]): ConciergeMessage[] | null {
+    const comp = req.negocios?.compromisso;
+    if (!comp) return null;
+    const l = lang(req);
+    const chaves = NEGOCIOS.filter((n) => firstIndex(text, n.palavras) >= 0 || (n.chave === "noite" && req.negocios?.noiteLivre));
+    const etapas = chaves.length ? chaves : NEGOCIOS.slice(0, 2);
+    const almoco = firstIndex(text, ["almoco", "lunch", "almuerzo"]) >= 0 && firstIndex(text, ["jantar", "dinner", "cena"]) < 0;
+    const perto = comp.local?.trim() || req.destino?.cidade || "";
+    const options: ConciergeOption[] = [];
+    for (const n of etapas) {
+        const tres = pool.filter((p) => p.category === n.cat).sort((a, b) => b.rating - a.rating || b.visits - a.visits).slice(0, 3);
+        if (!tres.length) continue;
+        const group = t(`negocios.etapas.${n.chave === "refeicao" ? (almoco ? "almoco" : "jantar") : n.chave}`);
+        for (const p of tres) {
+            const desconto = melhorDesconto(catalogo.descontos(p), new Date());
+            const trajeto = perto && n.cat !== "transporte" ? trajetoDemo(perto, p.id) : undefined;
+            options.push({
+                group,
+                placeId: p.id,
+                name: p.name,
+                category: p.category,
+                city: p.city,
+                region: p.region,
+                rating: p.rating,
+                visits: p.visits,
+                priceFrom: p.priceFrom,
+                description: p.description[l],
+                reason: [p.now[l], ...p.tags.slice(0, 2).map((x) => x[l])].join(" · "),
+                inside: p.description[l],
+                ...(n.cat === "comer" ? { time: almoco ? "12:30" : "20:00" } : n.cat === "beber" ? { time: "21:00" } : {}),
+                ...(trajeto ? { trajeto } : {}),
+                ...(desconto ? { desconto: { id: desconto.id, titulo: desconto.titulo } } : {}),
+            });
+        }
+    }
+    if (!options.length) return null;
+    return [say(perto ? t("negocios.mock.pronto", { local: perto }) : t("negocios.mock.prontoSemLocal"), { options, ...(guia ? { guia } : {}) })];
+}
+
 function reply(req: ConciergeRequest): ConciergeMessage[] {
     // A régua (região e gasto por item) vale para tudo o que o concierge oferece.
     const todos = catalogo.places();
-    const places = todos.filter((p) => dentroDaRegua(p, (req.region ?? "") as RegiaoRegua, req.budgetMax));
+    const destino = req.region === "cidade" ? req.destino : undefined;
+    const places = destino
+        ? todos.filter((p) => mesmaCidade(p.city, destino.cidade) && dentroDaRegua(p, "", req.budgetMax))
+        : todos.filter((p) => dentroDaRegua(p, (req.region ?? "") as RegiaoRegua, req.budgetMax));
     const raw = req.text;
     const text = norm(raw);
+    const guia = destino ? guiaDemo(destino, lang(req)) : undefined;
+
+    // Cidade grande sem nenhum parceiro: o concierge fala só da cidade, sem citar estabelecimento.
+    if (destino && !todos.some((p) => mesmaCidade(p.city, destino.cidade)) && todos.length) {
+        const cidade = nomeDaCidade(destino, lang(req));
+        const dicas = dicasDaCidade(destino.cidade);
+        const dica = dicas ? ` ${(req.focus === "negocios" ? dicas.trabalho : dicas.noite)[lang(req)]}` : "";
+        return [say(t("cidade.mock.semParceiros", { cidade }) + dica, { semParceiros: true, ...(guia ? { guia } : {}) })];
+    }
+
+    // Negócios com o compromisso marcado: tudo perto dele e no horário (hotel, refeição, transporte, sala, noite).
+    if (req.focus === "negocios" && req.negocios?.compromisso) {
+        // Sem cidade escolhida, a agenda de negócios fica na cidade grande que tem parceiros.
+        const naCidade = places.filter((p) => p.region === "cidade");
+        const pool = destino || !naCidade.length ? places : naCidade;
+        const r = respostaNegocios(req, text, pool, guia);
+        if (r) return r;
+    }
 
     if (raw === t("concierge.plano.reservarOsDois") || raw === t("concierge.plano.reservar")) {
         return [say(t("concierge.mock.planoConfirmado"))];
@@ -356,7 +443,15 @@ function plan(list: Place[], people: number, when?: When, whens: (When | undefin
         .sort((a, b) => ORDEM_DIA[a.it.dayKey] - ORDEM_DIA[b.it.dayKey] || a.i - b.i)
         .map(({ it }) => it);
     const first = list.find((p) => p.id === items[0].placeId) ?? list[0];
-    return { title: t("concierge.plano.titulo", { city: first.city }), people, items };
+    // Na cidade grande: do lugar anterior até este, no mesmo dia ("cerca de 12 min a pé").
+    const comTrajeto = items.map((it, i) => {
+        const ant = items[i - 1];
+        const lugar = list.find((p) => p.id === it.placeId);
+        const antes = ant && list.find((p) => p.id === ant.placeId);
+        if (!ant || !lugar || !antes || lugar.region !== "cidade" || ant.dayKey !== it.dayKey || ant.dateLabel !== it.dateLabel) return it;
+        return { ...it, trajeto: trajetoDemo(antes.name, lugar.id) };
+    });
+    return { title: t("concierge.plano.titulo", { city: first.city }), people, items: comTrajeto };
 }
 
 /**

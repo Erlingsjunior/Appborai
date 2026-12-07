@@ -13,6 +13,8 @@ import { Sino } from "@/components/Brand/Sino";
 import { useI18n } from "@/hooks/useI18n";
 import { usePrefsStore } from "@/stores/prefsStore";
 import { REGIOES_REGUA, fracaoDoGasto, gastoDaFracao, type RegiaoRegua } from "@/services/concierge/foco";
+import { nomeDaCidade } from "@/services/cidades";
+import { EscolherCidade } from "@/components/EscolherCidade";
 
 const c = theme.colors;
 const BOLA = 28;
@@ -87,8 +89,14 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
     const gastoMax = usePrefsStore((s) => s.gastoMax);
     const setRegiao = usePrefsStore((s) => s.setRegiao);
     const setGastoMax = usePrefsStore((s) => s.setGastoMax);
+    const cidade = usePrefsStore((s) => s.cidade);
     const [aberta, setAberta] = useState(false);
-    const nomeRegiao = (r: RegiaoRegua) => (r ? t(`regioes.${r}`) : t("regua.todas"));
+    const [escolhendo, setEscolhendo] = useState(false);
+    const lang = language === "en" ? "en" : language === "es" ? "es" : "pt";
+    const nomeRegiao = (r: RegiaoRegua) => (r === "cidade" ? (cidade ? nomeDaCidade(cidade, lang) : t("regua.cidade")) : r ? t(`regioes.${r}`) : t("regua.todas"));
+    // Cidade: tocar abre a escolha da cidade (também para trocar a que já está escolhida).
+    const tocar = (r: RegiaoRegua) => (r === "cidade" && (regiao === "cidade" || !cidade) ? setEscolhendo(true) : setRegiao(r));
+    const escolha = <EscolherCidade aberta={escolhendo} onFechar={() => setEscolhendo(false)} />;
     const gasto = rotuloGasto(gastoMax, t, language);
 
     if (compacta && !aberta) {
@@ -99,6 +107,7 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
                     {nomeRegiao(regiao)} · {gasto}
                 </Text>
                 <Ionicons name="chevron-down" size={14} color={c.primaryDark} />
+                {escolha}
             </Pressable>
         );
     }
@@ -112,15 +121,17 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
                     return (
                         <Pressable
                             key={r || "todas"}
-                            onPress={() => setRegiao(r)}
-                            style={[styles.seg, on && styles.segOn]}
+                            onPress={() => tocar(r)}
+                            style={[styles.seg, r === "cidade" && { flex: 1.5 }, on && styles.segOn]}
                             accessibilityRole="button"
                             accessibilityState={{ selected: on }}
                             accessibilityLabel={`${t("regua.regiao")}: ${nomeRegiao(r)}`}
                         >
-                            <Text style={[styles.segText, on && styles.segTextOn]} numberOfLines={1}>
+                            {r === "cidade" ? <Ionicons name="business" size={13} color={on ? "#fff" : c.primaryDark} /> : null}
+                            <Text style={[styles.segText, on && styles.segTextOn, r === "cidade" && { flexShrink: 1 }]} numberOfLines={1}>
                                 {nomeRegiao(r)}
                             </Text>
+                            {r === "cidade" ? <Ionicons name="caret-down" size={10} color={on ? "#fff" : c.primaryDark} /> : null}
                         </Pressable>
                     );
                 })}
@@ -133,6 +144,7 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
                     {gasto}
                 </Text>
             </View>
+            {escolha}
         </View>
     );
 }
@@ -140,7 +152,7 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
 const styles = StyleSheet.create({
     regua: { paddingHorizontal: 12, paddingVertical: 8, gap: 6, backgroundColor: c.surface, borderBottomWidth: 1, borderBottomColor: c.border },
     linha: { flexDirection: "row", alignItems: "center", gap: 6 },
-    seg: { flex: 1, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: c.background, borderWidth: 1, borderColor: c.border, paddingHorizontal: 4 },
+    seg: { flex: 1, height: 30, borderRadius: 15, flexDirection: "row", gap: 3, alignItems: "center", justifyContent: "center", backgroundColor: c.background, borderWidth: 1, borderColor: c.border, paddingHorizontal: 4 },
     segOn: { backgroundColor: c.primary, borderColor: c.primary },
     segText: { fontSize: 12.5, fontWeight: "600", color: c.text.primary },
     segTextOn: { color: "#fff" },
