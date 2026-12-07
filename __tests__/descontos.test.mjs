@@ -66,6 +66,14 @@ test("melhor desconto: o que economiza mais, só entre os que ainda valem", () =
     const pausado = D({ id: "c", valor: 50, ativo: false });
     assert.equal(melhorDesconto([pouco, muito, pausado], HOJE).id, "b");
     assert.equal(melhorDesconto([pausado], HOJE), undefined);
+    // regra combinada com o concierge: reais de economia primeiro; sem preço, o maior percentual; empate, o que vence antes
+    const loja15 = D({ id: "l15", alvo: "loja", item: undefined, tipo: "percentual", valor: 15 });
+    const loja10 = D({ id: "l10", alvo: "loja", item: undefined, tipo: "percentual", valor: 10 });
+    assert.equal(melhorDesconto([loja15, pouco], HOJE).id, "a", "com preço para comparar, ganha a economia em reais");
+    assert.equal(melhorDesconto([loja10, loja15], HOJE).id, "l15");
+    const tarde = D({ id: "t", valor: 20, validoAte: "2027-01-31" });
+    const cedo = D({ id: "e", valor: 20, validoAte: "2026-12-20" });
+    assert.equal(melhorDesconto([muito, tarde, cedo], HOJE).id, "e", "empate: o que vence primeiro");
 });
 
 test("demonstração: muitos lugares com desconto, sempre os mesmos, no formato do motor", () => {

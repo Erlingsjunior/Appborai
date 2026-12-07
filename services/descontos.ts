@@ -56,16 +56,24 @@ export function precoComDesconto(d: Desconto): number | null {
     return Math.max(0, Math.round((d.tipo === "valor" ? p - d.valor : p * (1 - d.valor / 100)) * 100) / 100);
 }
 
-/** Quanto o viajante economiza, para comparar descontos (na loja toda, em % conta como pontos). */
-function economia(d: Desconto): number {
+/** Quantos reais o viajante economiza, quando dá para saber (desconto de um item com preço). */
+function economiaEmReais(d: Desconto): number | null {
     const final = precoComDesconto(d);
-    if (d.item && final != null) return d.item.precoBRL - final;
-    return d.valor;
+    return d.item && final != null ? d.item.precoBRL - final : null;
 }
 
-/** O melhor desconto para o viajante, entre os que ainda podem ser guardados. É o que o concierge oferece. */
+/**
+ * O melhor desconto para o viajante, entre os que ainda podem ser guardados. É o que o concierge oferece.
+ * A mesma regra do concierge no motor: mais reais de economia; sem preço para comparar, o maior percentual;
+ * empatou, o que vence primeiro (sem data fica por último).
+ */
 export function melhorDesconto(lista: Desconto[], agora: Date): Desconto | undefined {
-    return lista.filter((d) => descontoDisponivel(d, agora)).sort((a, b) => economia(b) - economia(a))[0];
+    const ativos = lista.filter((d) => descontoDisponivel(d, agora));
+    const comPreco = ativos.filter((d) => economiaEmReais(d) != null);
+    const grupo = comPreco.length ? comPreco : ativos.filter((d) => d.tipo === "percentual");
+    const nota = (d: Desconto) => (comPreco.length ? economiaEmReais(d)! : d.valor);
+    const vence = (d: Desconto) => d.validoAte ?? "9999-12-31";
+    return [...(grupo.length ? grupo : ativos)].sort((a, b) => nota(b) - nota(a) || vence(a).localeCompare(vence(b)))[0];
 }
 
 export type ResultadoGuardar = { cupom: Cupom; novo: boolean } | { erro: "usado" | "indisponivel" };
