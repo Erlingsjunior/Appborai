@@ -489,80 +489,81 @@
     "proximo": "Next",
     "comecar": "Get started",
     "voltarPerfil": "Back to profile",
-    "outroLado": "And on the other side…",
     "passo": "{n} of {total}",
-    "verDeNovo": "How Boraí works",
-    "telas": [
+    "rotulo": "How Boraí works",
+    "nota": "Demo with fictional places.",
+    "verDeNovo": "Show the welcome tour again",
+    "verDeNovoDica": "When on, it shows the next time you open Boraí.",
+    "verAgora": "Watch now",
+    "atos": [
       {
-        "selo": "Ubatuba, as a family",
-        "titulo": "Ask for the whole trip in one sentence",
-        "texto": "Pick the region, the spending ruler and the Family shortcut. Then just say what you want.",
-        "lado": "Places on the coast are ready to take the request."
+        "selo": "You ask",
+        "titulo": "It all starts with one sentence.",
+        "texto": "You say what you want, your way. The concierge understands and gets to work."
       },
       {
-        "selo": "In seconds",
-        "titulo": "The concierge plans it all, 3 options per step",
-        "texto": "Inn, lunch, dinner for two, babysitter, yoga and spa: in the order they happen, with photo, price and why each was picked.",
-        "lado": "Only places with real availability that day show up."
+        "selo": "It asks everyone",
+        "titulo": "It asks dozens of places at the same time.",
+        "texto": "Availability, price, time: it reaches every place that could fit and gets the answers back in seconds. For a person, that would be days on the phone. For each place, it would mean stopping work to reply."
       },
       {
-        "selo": "No waiting",
-        "titulo": "It talks to the places for you and confirms right away",
-        "texto": "Places with the “replies instantly” badge confirm in seconds. You just tap “yes”.",
-        "lado": "The inn already got the request and set up the crib in the room."
+        "selo": "Builds the overview",
+        "titulo": "And builds the overview for you.",
+        "texto": "Only what’s available, with photo, rating and starting price. All on one screen."
       },
       {
-        "selo": "On arrival",
-        "titulo": "Your QR Code is your booking",
-        "texto": "Show the QR at the front desk, the table or the class. Each booking has its own, in the Bookings tab.",
-        "lado": "The front desk scans the QR and the visit is verified."
+        "selo": "You pick, it books",
+        "titulo": "You pick. It books only what you picked.",
+        "texto": "The concierge goes back only to the places you picked, confirms each booking and creates the QR Codes: one on your phone, another on your host’s."
       },
       {
-        "selo": "Real ratings",
-        "titulo": "Only people who went can rate. Low scores become advice",
-        "texto": "Every verified visit can be rated. What wasn't good reaches the place as advice, not a public fight.",
-        "lado": "The teacher gets the advice privately and improves the next class."
+        "selo": "Travel, nothing prepaid",
+        "titulo": "Now just travel.",
+        "texto": "Nothing is paid in advance. You pay at the place, on the spot, with no money held up. The QR Code checks you in."
       },
       {
-        "selo": "Already have a place?",
-        "titulo": "Staying at an Airbnb? The concierge handles the rest",
-        "texto": "Boat trip, a bakery that opens early, dinner with a view: the rest of the trip in one tap.",
-        "lado": "The host gets a helper, and the stay remains there."
+        "selo": "It stays with you",
+        "titulo": "And it stays with you.",
+        "texto": "Swap the wine, change a time, add one more person: just ask. It talks to the place and sorts it out right away."
       }
     ],
-    "mock": {
-      "litoral": "Coast",
-      "serra": "Mountains",
-      "interior": "Countryside",
-      "ate": "up to R$ 2,000",
-      "familia": "Family",
-      "pedido": "We're 4, two little ones, Friday to Sunday. Beachfront inn, a family lunch, dinner for two, someone with the kids, yoga and spa.",
-      "etapas": [
-        "Beachfront inn",
-        "Family lunch",
-        "Dinner for two",
-        "Trusted babysitter",
-        "Beach yoga",
-        "Saturday spa"
-      ],
-      "opcoes": "3 options",
-      "respondeNaHora": "replies instantly",
-      "confirmado": "Confirmed: veranda table, 8:30 pm",
-      "quarto": "Family room booked, Friday and Saturday. Want a crib?",
-      "sim": "Yes",
-      "reserva": "Friday, 2 pm · 4 people · family room",
-      "comprovada": "Verified visit",
-      "avaliacao": "The playground is the best! The kids loved it.",
-      "conselho": "Advice",
-      "conselhoTexto": "At 7 am the sand was cold: worth telling people to bring an extra towel.",
-      "soQuemFoi": "Only those who went",
-      "casa": "Beach house",
-      "hospedagem": "Stay sorted",
-      "resto": [
-        "Boat trip for kids",
-        "Bakery that opens at 6 am",
-        "Dinner with a sea view"
-      ]
+    "cena": {
+      "cel": "Boraí concierge",
+      "online": "available now",
+      "c1": "I want to book a weekend in Ubatuba. We’re 4, with two kids: a guesthouse, a caiçara dinner and a surf lesson.",
+      "c2": "Certainly. I’m checking every place that could fit and shall bring you the overview shortly.",
+      "c3": "Checking the places…",
+      "c4": "Answers received ✓",
+      "p0": "Your overview",
+      "g1": "Guesthouse · Friday to Sunday",
+      "g2": "Caiçara dinner · Saturday",
+      "g3": "Surf and sea · Sunday",
+      "desde": "from",
+      "p1": "Booking only your picks…",
+      "q0": "All booked ✓",
+      "q1": "Arrival QR Code",
+      "q2": "Pay at the place, on the spot.",
+      "pc0": "In the app, business side",
+      "pc": "Rafael · 4 people · QR Code ready",
+      "v1": "Nothing paid in advance",
+      "v2": "You pay at the place",
+      "v3": "No money held up",
+      "v4": "QR Code on arrival",
+      "d1": "Could we swap the dinner wine for a sparkling one?",
+      "d2": "It is done. Cozinha Caiçara Água Fria has swapped it for sparkling wine.",
+      "d3": "Move the surf lesson to 9am?",
+      "d4": "Moved to 9am ✓",
+      "d5": "One more person is coming to dinner.",
+      "d6": "Table for 5 confirmed ✓",
+      "h1": "places checked",
+      "h2": "questions sent",
+      "h3": "answers received",
+      "rh": "replies instantly",
+      "cq": "Space? Price?",
+      "cl": "free",
+      "cs": "full",
+      "cr": "booked ✓",
+      "ch": "Concierge"
     }
   }
 }

@@ -18,7 +18,8 @@ type PrefsState = Prefs & {
     setSomDoSino: (v: boolean) => void;
     setRegiao: (r: RegiaoRegua) => void;
     setGastoMax: (v: number) => void;
-    setViuApresentacao: () => void;
+    /** true = já viu (não mostra mais); false = mostra de novo na próxima abertura (chave do Perfil). */
+    setViuApresentacao: (v?: boolean) => void;
     hydrate: () => Promise<void>;
 };
 
@@ -49,9 +50,9 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
         set({ gastoMax });
         salvar({ ...prefs(), gastoMax });
     },
-    setViuApresentacao: () => {
-        set({ viuApresentacao: true });
-        salvar({ ...prefs(), viuApresentacao: true });
+    setViuApresentacao: (viuApresentacao = true) => {
+        set({ viuApresentacao });
+        salvar({ ...prefs(), viuApresentacao });
     },
     hydrate: async () => {
         if (get().carregado) return;

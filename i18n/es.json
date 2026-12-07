@@ -489,80 +489,81 @@
     "proximo": "Siguiente",
     "comecar": "Empezar",
     "voltarPerfil": "Volver al perfil",
-    "outroLado": "Y del otro lado…",
     "passo": "{n} de {total}",
-    "verDeNovo": "Cómo funciona Boraí",
-    "telas": [
+    "rotulo": "Cómo funciona Boraí",
+    "nota": "Demostración con lugares ficticios.",
+    "verDeNovo": "Ver la presentación de nuevo",
+    "verDeNovoDica": "Activada, aparece la próxima vez que abras Boraí.",
+    "verAgora": "Ver ahora",
+    "atos": [
       {
-        "selo": "Ubatuba, en familia",
-        "titulo": "Pida el viaje entero en una frase",
-        "texto": "Elija la región, la regla de gastos y el atajo Familia. Después, solo cuente lo que quieren.",
-        "lado": "Los lugares del litoral ya están listos para recibir el pedido."
+        "selo": "Tú pides",
+        "titulo": "Todo empieza con una frase.",
+        "texto": "Dices lo que quieres, a tu manera. El concierge entiende y se pone en marcha."
       },
       {
-        "selo": "En segundos",
-        "titulo": "El concierge arma todo, con 3 opciones por etapa",
-        "texto": "Posada, almuerzo, cena para dos, niñera, yoga y spa: en el orden en que van a pasar, con foto, precio y el motivo de cada elección.",
-        "lado": "Solo aparece quien tiene lugar de verdad ese día."
+        "selo": "Pregunta a todos",
+        "titulo": "Pregunta a decenas de lugares al mismo tiempo.",
+        "texto": "Cupo, precio, horario: escribe a todos los lugares que pueden servir y recibe las respuestas en segundos. Para una persona, serían días al teléfono. Para cada lugar, sería dejar el trabajo para responder."
       },
       {
-        "selo": "Sin esperar",
-        "titulo": "Habla con los lugares por usted y confirma al instante",
-        "texto": "Quien tiene el sello “responde al instante” confirma en segundos. Usted solo toca “sí”.",
-        "lado": "La posada ya recibió el pedido y preparó la cuna en la habitación."
+        "selo": "Arma el panorama",
+        "titulo": "Y arma el panorama para ti.",
+        "texto": "Solo lo que tiene cupo, con foto, nota y precio desde. Todo en una pantalla."
       },
       {
-        "selo": "Al llegar",
-        "titulo": "Su código QR es su reserva",
-        "texto": "Muestre el QR en la recepción, en la mesa o en la clase. Cada reserva tiene el suyo, en la pestaña Reservas.",
-        "lado": "La recepción lee el QR y la visita queda comprobada."
+        "selo": "Eliges, él reserva",
+        "titulo": "Tú eliges. Él reserva solo lo que elegiste.",
+        "texto": "El concierge vuelve solo a los lugares elegidos, confirma cada reserva y genera los QR: uno en tu celular, otro en el de quien te recibe."
       },
       {
-        "selo": "Notas de verdad",
-        "titulo": "Solo evalúa quien fue. Una nota baja se vuelve consejo",
-        "texto": "Cada visita comprobada se puede evaluar. Lo que no estuvo bien llega al lugar como consejo, sin pelea en público.",
-        "lado": "La profesora recibe el consejo en privado y mejora la próxima clase."
+        "selo": "Viaja sin dinero retenido",
+        "titulo": "Ahora, solo viaja.",
+        "texto": "Nada se paga antes. Pagas en el lugar, en el momento, sin dinero retenido. El QR hace la llegada."
       },
       {
-        "selo": "¿Ya tiene dónde quedarse?",
-        "titulo": "¿Hospedado en un Airbnb? El concierge se ocupa del resto",
-        "texto": "Paseo en barco, panadería que abre temprano, cena con vista: el resto del viaje en un toque.",
-        "lado": "El anfitrión gana un ayudante, y el hospedaje sigue allí."
+        "selo": "Sigue contigo",
+        "titulo": "Y sigue contigo.",
+        "texto": "Cambiar el vino, mover un horario, sumar una persona: solo pídelo. Él habla con el lugar y lo resuelve al momento."
       }
     ],
-    "mock": {
-      "litoral": "Litoral",
-      "serra": "Sierra",
-      "interior": "Interior",
-      "ate": "hasta R$ 2.000",
-      "familia": "Familia",
-      "pedido": "Somos 4, dos pequeños, de viernes a domingo. Posada frente al mar, almuerzo en familia, cena para dos, alguien con los niños, yoga y spa.",
-      "etapas": [
-        "Posada frente al mar",
-        "Almuerzo en familia",
-        "Cena para dos",
-        "Niñera de confianza",
-        "Yoga en la playa",
-        "Spa el sábado"
-      ],
-      "opcoes": "3 opciones",
-      "respondeNaHora": "responde al instante",
-      "confirmado": "Confirmado: mesa en la terraza, 20:30",
-      "quarto": "Habitación familiar reservada, viernes y sábado. ¿Quieren cuna?",
-      "sim": "Sí",
-      "reserva": "Viernes, 14 h · 4 personas · habitación familiar",
-      "comprovada": "Visita comprobada",
-      "avaliacao": "¡El parque infantil es lo máximo! A los niños les encantó.",
-      "conselho": "Consejo",
-      "conselhoTexto": "A las 7 h la arena estaba fría: conviene avisar que lleven una toalla extra.",
-      "soQuemFoi": "Solo quien fue",
-      "casa": "Casa en la playa",
-      "hospedagem": "Hospedaje resuelto",
-      "resto": [
-        "Paseo en barco para niños",
-        "Panadería que abre a las 6 h",
-        "Cena con vista al mar"
-      ]
+    "cena": {
+      "cel": "Concierge Boraí",
+      "online": "disponible ahora",
+      "c1": "Quiero reservar el fin de semana en Ubatuba. Somos 4, con dos niños: posada, una cena caiçara y clase de surf.",
+      "c2": "Cómo no. Consulto ahora todos los lugares que pueden servir y enseguida le traigo el panorama.",
+      "c3": "Consultando los lugares…",
+      "c4": "Respuestas recibidas ✓",
+      "p0": "Tu panorama",
+      "g1": "Posada · viernes a domingo",
+      "g2": "Cena caiçara · sábado",
+      "g3": "Surf y mar · domingo",
+      "desde": "desde",
+      "p1": "Reservando solo lo elegido…",
+      "q0": "Todo reservado ✓",
+      "q1": "QR de llegada",
+      "q2": "Paga en el lugar, en el momento.",
+      "pc0": "En la app, lado del negocio",
+      "pc": "Rafael · 4 personas · QR listo",
+      "v1": "Nada se paga antes",
+      "v2": "Pagas en el lugar",
+      "v3": "Sin dinero retenido",
+      "v4": "QR al llegar",
+      "d1": "¿Se puede cambiar el vino de la cena por un espumante?",
+      "d2": "Listo. La Cozinha Caiçara Água Fria ya lo cambió por espumante.",
+      "d3": "¿Pasas la clase de surf a las 9h?",
+      "d4": "Cambiada a las 9h ✓",
+      "d5": "Va una persona más a la cena.",
+      "d6": "Mesa para 5 confirmada ✓",
+      "h1": "lugares consultados",
+      "h2": "preguntas enviadas",
+      "h3": "respuestas recibidas",
+      "rh": "responde al instante",
+      "cq": "¿Cupo? ¿Precio?",
+      "cl": "libre",
+      "cs": "sin cupo",
+      "cr": "reservado ✓",
+      "ch": "Concierge"
     }
   }
 }

@@ -35,6 +35,8 @@ export default function Perfil() {
     const setTratamento = usePrefsStore((s) => s.setTratamento);
     const somDoSino = usePrefsStore((s) => s.somDoSino);
     const setSomDoSino = usePrefsStore((s) => s.setSomDoSino);
+    const viuApresentacao = usePrefsStore((s) => s.viuApresentacao);
+    const setViuApresentacao = usePrefsStore((s) => s.setViuApresentacao);
     const bookings = useBookingsStore((s) => s.bookings);
     const done = bookings.filter((b) => b.status === "feita");
     const [tab, setTab] = useState<"fotos" | "visitas">("fotos");
@@ -124,6 +126,28 @@ export default function Perfil() {
                             accessibilityLabel={t("sino.somTitulo")}
                         />
                     </View>
+                    {/* Ligada: a apresentação "Como funciona o Boraí" aparece de novo na próxima abertura. */}
+                    <View style={styles.somLinha}>
+                        <Ionicons name="play-circle-outline" size={20} color={c.primary} />
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.somTitulo}>{t("apresentacao.verDeNovo")}</Text>
+                            <Text style={styles.tratDica}>{t("apresentacao.verDeNovoDica")}</Text>
+                            <Text
+                                style={styles.verAgora}
+                                accessibilityRole="button"
+                                onPress={() => router.push({ pathname: "/apresentacao", params: { de: "perfil" } })}
+                            >
+                                {t("apresentacao.verAgora")}
+                            </Text>
+                        </View>
+                        <Switch
+                            value={!viuApresentacao}
+                            onValueChange={(ligada) => setViuApresentacao(!ligada)}
+                            trackColor={{ false: "#8A949C", true: c.primary }}
+                            thumbColor="#fff"
+                            accessibilityLabel={t("apresentacao.verDeNovo")}
+                        />
+                    </View>
                 </View>
 
                 <SegmentedTabs
@@ -170,14 +194,6 @@ export default function Perfil() {
                     <Wordmark size={22} />
                     <Text style={styles.footerText}>{t("marca.frase")}</Text>
                     <Button
-                        label={t("apresentacao.verDeNovo")}
-                        icon="play-circle-outline"
-                        variant="suave"
-                        compact
-                        onPress={() => router.push({ pathname: "/apresentacao", params: { de: "perfil" } })}
-                        style={{ marginTop: 10, alignSelf: "stretch" }}
-                    />
-                    <Button
                         label={t("perfil.sair")}
                         variant="contorno"
                         compact
@@ -219,6 +235,7 @@ const styles = StyleSheet.create({
     tratTitulo: { fontFamily: theme.font.title, fontSize: 15, color: c.text.primary },
     tratDica: { fontSize: 13, color: c.text.secondary, marginBottom: 6 },
     somLinha: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },
+    verAgora: { fontSize: 13.5, fontWeight: "700", color: c.primaryDark, textDecorationLine: "underline", alignSelf: "flex-start", paddingVertical: 4 },
     somTitulo: { fontSize: 14, fontWeight: "600", color: c.text.primary },
     footerText: { fontSize: 13, color: c.text.secondary },
 });
