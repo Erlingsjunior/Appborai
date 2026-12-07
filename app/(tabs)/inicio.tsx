@@ -22,6 +22,9 @@ import { VerboQueTroca } from "@/components/VerboQueTroca";
 import { dividirPergunta } from "@/services/verbos";
 import { tocarSino } from "@/services/sinoSom";
 import { usePrefsStore } from "@/stores/prefsStore";
+import { usePerfilStore } from "@/stores/perfilStore";
+import { perfilVisivel } from "@/services/perfilBorai";
+import { primeiroNome } from "@/services/auth/contaTagged";
 
 const c = theme.colors;
 /** recuo da pergunta, uns dois tabs, como continuação do "Bom dia, Fulano," */
@@ -64,8 +67,10 @@ export default function Inicio() {
     const tamTitulo = Math.max(20, Math.min(theme.size.screenTitle, Math.floor((width - 32 - RECUO - 4) / (pergunta.antes.length * 0.54))));
     const estiloTitulo = [styles.title, { fontSize: tamTitulo, lineHeight: Math.round(tamTitulo * 1.3) }];
     const [regioes, setRegioes] = useState(false);
-    const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
-    const first = me.name.split(" ")[0];
+    // Saudação com o primeiro nome da pessoa logada: o do perfil do Boraí, senão o da conta da Tagged.
+    // Sem conta (demonstração), "Bom dia," sozinho.
+    const ajustes = usePerfilStore((s) => (user ? s.porConta[user.uid] : undefined));
+    const first = user ? primeiroNome(perfilVisivel({ uid: user.uid, name: user.name, handle: user.handle }, ajustes).nome) : "";
 
     const places = catalogo.places();
     const near = useMemo(() => [...places].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6), [places]);
@@ -139,7 +144,7 @@ export default function Inicio() {
             ) : null}
 
             <View style={styles.titleBox}>
-                {/* Tom de carta: "Bom dia, Teste," e a pergunta logo abaixo, recuada, como continuação. */}
+                {/* Tom de carta: "Bom dia, Erling," e a pergunta logo abaixo, recuada, como continuação. */}
                 <Text style={[styles.title, styles.hello]}>{(first ? t("inicio.bomDia", { nome: first }) : t("inicio.bomDiaSemNome")).replace(/^¡/, "").replace(/[!.,]?$/, ",")}</Text>
                 <View style={styles.recuo}>
                     {/* key: mudou o tamanho da letra ou a língua, o verbo mede as palavras de novo */}

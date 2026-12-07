@@ -40,7 +40,12 @@
     "criarConta": "Crear cuenta",
     "criarAviso": "La cuenta nueva será la misma de Tagged y Blimey. Este camino llega junto con el acceso real.",
     "erroEmail": "Revisa el correo: parece que falta algo.",
-    "erroSenha": "La contraseña tiene al menos 6 letras o números."
+    "erroSenha": "La contraseña tiene al menos 6 letras o números.",
+    "erroLogin": {
+      "credenciais": "El correo o la contraseña no coinciden con su cuenta de Tagged.",
+      "tentativas": "Demasiados intentos seguidos. Espere unos minutos e intente de nuevo.",
+      "rede": "No hay conexión con Tagged ahora. Revise su internet e intente de nuevo."
+    }
   },
   "inicio": {
     "bomDia": "Buenos días, {nome}",
@@ -459,14 +464,10 @@
     "contaUnica": "Sus datos vienen de la cuenta única (la misma de Tagged). Aquí cambia solo lo que aparece en Boraí.",
     "foto": "Foto en Boraí",
     "trocarFoto": "Cambiar foto",
-    "fotoDaConta": "Foto de la cuenta",
+    "fotoDaConta": "Foto de Tagged",
     "ilustracao": "Ilustración",
-    "galeriaEmBreve": "La foto de la galería llega en la próxima versión.",
-    "ondeUsar": "¿Dónde usar esta foto?",
+    "galeriaEmBreve": "Fotos de la galería y de la cámara: llegan en la próxima versión.",
     "soBorai": "Solo en Boraí",
-    "ambos": "En Boraí y en Tagged",
-    "cancelar": "Cancelar",
-    "taggedPendente": "Guardado. La foto pasa a Tagged cuando el inicio de sesión real esté activo; hoy nada cambia en su cuenta de Tagged.",
     "nome": "Nombre",
     "arroba": "@ (cuenta única)",
     "arrobaDica": "El @ es el mismo en las dos apps.",
@@ -476,6 +477,11 @@
     "cidadeDica": "Ej.: Campinas",
     "salvar": "Guardar",
     "salvo": "Perfil guardado",
-    "semLogin": "Entre con la cuenta de Tagged para editar su perfil."
+    "semLogin": "Entre con la cuenta de Tagged para editar su perfil.",
+    "fotoAgoraTagged": "La misma foto de su Tagged.",
+    "fotoAgoraBorai": "Foto solo de Boraí. En Tagged sigue la de allí.",
+    "nosDois": "La misma en las dos apps",
+    "nosDoisDica": "Para cambiar la foto en las dos, cámbiela en Tagged: Boraí la sigue solo.",
+    "email": "Correo (cuenta única)"
   }
 }

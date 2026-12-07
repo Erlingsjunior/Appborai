@@ -1,8 +1,9 @@
 /**
  * 👤 Perfil do Boraí em cima da conta única (a mesma do Tagged).
  * - Nome, @, foto, bio e cidade vêm da conta. O Boraí nunca pede de novo o que a conta já tem.
- * - O que a pessoa muda aqui vale SÓ no Boraí (guardado no aparelho), a não ser a foto quando ela
- *   escolhe "Usar no Boraí e no Tagged".
+ * - O que a pessoa muda aqui vale SÓ no Boraí (guardado no aparelho). O Boraí nunca escreve na Tagged.
+ * - Foto: a padrão é a da Tagged (a mesma nos dois apps). A pessoa pode escolher uma foto só do Boraí
+ *   e voltar para a da Tagged quando quiser. Trocou a foto na Tagged? O Boraí acompanha.
  * - O @ é da conta única: não muda aqui.
  * Arquivo puro (sem React Native) para os testes rodarem no Node.
  */
@@ -10,18 +11,16 @@
 /** O que a conta única traz (Firebase Auth + perfil do Tagged, quando o login de verdade ligar). */
 export type ContaUnica = { uid: string; name: string; handle: string; photoURL?: string | null; bio?: string | null; city?: string | null };
 
-/** Foto do Boraí: a da conta, ou uma ilustração (nunca rosto de pessoa real). */
-export type FotoBorai = { tipo: "conta" } | { tipo: "ilustracao"; cores: [string, string] };
-export type EscopoFoto = "borai" | "ambos";
+/** Foto do Boraí: a da Tagged (padrão), uma ilustração ou uma foto do celular (só no Boraí). */
+export type FotoBorai = { tipo: "conta" } | { tipo: "ilustracao"; cores: [string, string] } | { tipo: "arquivo"; uri: string };
 
 /** O que a pessoa mudou no Boraí. Campo ausente = usa o da conta. */
 export type AjustesBorai = {
     nome?: string;
     bio?: string;
     cidade?: string;
+    /** ausente = a foto da Tagged */
     foto?: FotoBorai;
-    /** escolheu levar a foto para o Tagged também; fica pendente até o login de verdade gravar lá */
-    fotoParaTagged?: boolean;
 };
 
 /** Ilustrações para escolher como foto (cores da marca). */
@@ -42,8 +41,10 @@ export function perfilVisivel(conta: ContaUnica | null, ajustes: AjustesBorai = 
         handle: limpo(conta?.handle),
         bio: ajustes.bio !== undefined ? limpo(ajustes.bio) : limpo(conta?.bio),
         cidade: ajustes.cidade !== undefined ? limpo(ajustes.cidade) : limpo(conta?.city),
-        /** URL da foto quando é a da conta; null quando é ilustração ou a conta não tem foto */
-        photoURL: foto.tipo === "conta" ? (conta?.photoURL ?? null) : null,
+        /** URL da foto (a da Tagged ou a do celular); null quando é ilustração ou a conta não tem foto */
+        photoURL: foto.tipo === "conta" ? (conta?.photoURL ?? null) : foto.tipo === "arquivo" ? foto.uri : null,
+        /** a foto mostrada é a da Tagged (a mesma nos dois apps) */
+        fotoDaTagged: foto.tipo === "conta",
         cores: foto.tipo === "ilustracao" ? foto.cores : null,
     };
 }
@@ -66,7 +67,9 @@ export function ajustesDoFormulario(conta: ContaUnica | null, form: { nome: stri
     return out;
 }
 
-/** Trocou a foto: "só no Boraí" nunca marca o Tagged; "Boraí e Tagged" marca para levar. */
-export function trocarFoto(antes: AjustesBorai, foto: FotoBorai, escopo: EscopoFoto): AjustesBorai {
-    return { ...antes, foto, fotoParaTagged: escopo === "ambos" };
+/** Trocou a foto. Voltar para a da Tagged apaga a do Boraí (e o Boraí volta a seguir a Tagged). */
+export function trocarFoto(antes: AjustesBorai, foto: FotoBorai): AjustesBorai {
+    const { foto: _velha, ...resto } = antes as AjustesBorai & { fotoParaTagged?: boolean };
+    delete (resto as { fotoParaTagged?: boolean }).fotoParaTagged;
+    return foto.tipo === "conta" ? resto : { ...resto, foto };
 }

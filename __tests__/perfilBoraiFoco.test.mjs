@@ -29,13 +29,21 @@ test("nome apagado volta para o da conta", () => {
     assert.equal(perfilVisivel(conta, a).bio, "");
 });
 
-test("foto: só no Boraí nunca marca o Tagged", () => {
+test("foto: a padrão é a da Tagged; a do Boraí fica só no Boraí", () => {
+    assert.equal(perfilVisivel(conta).photoURL, "https://x/foto.jpg");
+    assert.equal(perfilVisivel(conta).fotoDaTagged, true);
     const ilu = { tipo: "ilustracao", cores: ["#fff", "#000"] };
-    const so = trocarFoto({}, ilu, "borai");
-    assert.equal(so.fotoParaTagged, false);
+    const so = trocarFoto({}, ilu);
     assert.equal(perfilVisivel(conta, so).photoURL, null);
+    assert.equal(perfilVisivel(conta, so).fotoDaTagged, false);
     assert.deepEqual(perfilVisivel(conta, so).cores, ["#fff", "#000"]);
-    assert.equal(trocarFoto(so, ilu, "ambos").fotoParaTagged, true);
+    // foto do celular: só no Boraí
+    const cel = trocarFoto(so, { tipo: "arquivo", uri: "file:///foto.jpg" });
+    assert.equal(perfilVisivel(conta, cel).photoURL, "file:///foto.jpg");
+    // voltar para a da Tagged apaga a do Boraí e nada marca para escrever na Tagged
+    const volta = trocarFoto({ ...cel, fotoParaTagged: true }, { tipo: "conta" });
+    assert.deepEqual(volta, {});
+    assert.equal(perfilVisivel(conta, volta).photoURL, "https://x/foto.jpg");
 });
 
 test("régua: região e gasto por item", () => {

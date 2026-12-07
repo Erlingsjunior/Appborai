@@ -4,7 +4,7 @@
  * Hoje o login é um rascunho (services/auth/taggedAuth.ts): qualquer e-mail
  * e senha com formato válido entram com a viajante de exemplo.
  */
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -17,13 +17,14 @@ import { Wordmark } from "@/components/Brand/Wordmark";
 import { Button, LanguagePicker } from "@/components/UI";
 import { useI18n } from "@/hooks/useI18n";
 import { useAuthStore } from "@/stores/authStore";
+import { lembrarEmail, lerEmailSalvo } from "@/services/auth/emailSalvo";
 
 const c = theme.colors;
 
 export default function Entrada() {
     const { t } = useI18n();
     const router = useRouter();
-    const { login, isLoading } = useAuthStore();
+    const { login, isLoading, error } = useAuthStore();
     const [showPassword, setShowPassword] = useState(false);
     const [remember, setRemember] = useState(true);
     const [notice, setNotice] = useState<string | null>(null);
@@ -37,6 +38,7 @@ export default function Entrada() {
     const {
         control,
         handleSubmit,
+        reset,
         formState: { errors },
     } = useForm<Form>({
         resolver: zodResolver(schema),
@@ -44,7 +46,19 @@ export default function Entrada() {
         defaultValues: { email: "", password: "" },
     });
 
+    // E-mail guardado da última vez (só o e-mail; a senha nunca).
+    useEffect(() => {
+        let vivo = true;
+        lerEmailSalvo().then((email) => {
+            if (vivo && email) reset({ email, password: "" });
+        });
+        return () => {
+            vivo = false;
+        };
+    }, [reset]);
+
     const onSubmit = handleSubmit(async ({ email, password }) => {
+        await lembrarEmail(email, remember);
         const ok = await login(email, password);
         if (ok) router.replace("/inicio");
     });
@@ -133,6 +147,13 @@ export default function Entrada() {
                     </Pressable>
                 </View>
 
+                {error ? (
+                    <View style={styles.erro} accessibilityRole="alert">
+                        <Ionicons name="alert-circle" size={18} color={c.error} />
+                        <Text style={styles.erroText}>{t(`entrada.erroLogin.${error}`)}</Text>
+                    </View>
+                ) : null}
+
                 <Button label={t("entrada.entrarComTagged")} onPress={onSubmit} loading={isLoading} style={{ marginTop: 8 }} />
                 <Button label={t("entrada.criarConta")} variant="contorno" onPress={() => setNotice(t("entrada.criarAviso"))} style={{ marginTop: 12 }} />
 
@@ -186,6 +207,8 @@ const styles = StyleSheet.create({
     box: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: c.text.disabled, alignItems: "center", justifyContent: "center" },
     checkText: { fontSize: 14, color: c.text.primary },
     link: { color: c.primary, fontWeight: "600", fontSize: 14 },
+    erro: { flexDirection: "row", gap: 8, alignItems: "center", padding: 12, borderRadius: theme.borderRadius.md, backgroundColor: "#FDECEA", marginBottom: 4 },
+    erroText: { flex: 1, fontSize: 13.5, lineHeight: 19, color: "#8A1C14" },
     notice: { flexDirection: "row", gap: 8, marginTop: 14, padding: 12, borderRadius: theme.borderRadius.md, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border },
     noticeText: { flex: 1, fontSize: 13, color: c.text.secondary, lineHeight: 18 },
     family: { textAlign: "center", color: c.text.secondary, fontSize: 12, marginTop: 24, letterSpacing: 0.5 },

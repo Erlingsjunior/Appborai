@@ -40,7 +40,12 @@
     "criarConta": "Create account",
     "criarAviso": "Your new account will be the same one used on Tagged and Blimey. This arrives together with the real sign-in.",
     "erroEmail": "Check your email: something seems to be missing.",
-    "erroSenha": "Your password has at least 6 letters or numbers."
+    "erroSenha": "Your password has at least 6 letters or numbers.",
+    "erroLogin": {
+      "credenciais": "Email or password doesn't match your Tagged account.",
+      "tentativas": "Too many attempts in a row. Wait a few minutes and try again.",
+      "rede": "Can't reach Tagged right now. Check your internet and try again."
+    }
   },
   "inicio": {
     "bomDia": "Good morning, {nome}",
@@ -459,14 +464,10 @@
     "contaUnica": "Your details come from your single account (the same as Tagged). Here you only change what shows on Boraí.",
     "foto": "Photo on Boraí",
     "trocarFoto": "Change photo",
-    "fotoDaConta": "Account photo",
+    "fotoDaConta": "Tagged photo",
     "ilustracao": "Illustration",
-    "galeriaEmBreve": "Gallery photos arrive in the next version.",
-    "ondeUsar": "Where should this photo be used?",
+    "galeriaEmBreve": "Photos from your gallery and camera: coming in the next version.",
     "soBorai": "Only on Boraí",
-    "ambos": "On Boraí and Tagged",
-    "cancelar": "Cancel",
-    "taggedPendente": "Saved. The photo goes to Tagged once the real login is on; today nothing changes on your Tagged account.",
     "nome": "Name",
     "arroba": "@ (single account)",
     "arrobaDica": "Your @ is the same in both apps.",
@@ -476,6 +477,11 @@
     "cidadeDica": "E.g.: Campinas",
     "salvar": "Save",
     "salvo": "Profile saved",
-    "semLogin": "Sign in with your Tagged account to edit your profile."
+    "semLogin": "Sign in with your Tagged account to edit your profile.",
+    "fotoAgoraTagged": "The same photo as your Tagged.",
+    "fotoAgoraBorai": "A Boraí-only photo. Tagged keeps its own.",
+    "nosDois": "The same in both apps",
+    "nosDoisDica": "To change the photo in both, change it on Tagged: Boraí follows on its own.",
+    "email": "Email (single account)"
   }
 }
