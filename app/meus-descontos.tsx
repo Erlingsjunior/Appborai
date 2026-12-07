@@ -5,7 +5,7 @@
  *  - Descontos para guardar: nunca fica vazio, sempre há lugares com desconto para escolher.
  * Nada é pago pelo app: o viajante paga direto no lugar.
  */
-import React from "react";
+import React, { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -57,6 +57,9 @@ export default function MeusDescontos() {
     const router = useRouter();
     const { cupom: emFoco } = useLocalSearchParams<{ cupom?: string }>();
     const cupons = useDescontosStore((s) => s.cupons);
+    useEffect(() => {
+        useDescontosStore.getState().sincronizar();
+    }, []);
     const agora = new Date();
     const comSituacao = cupons.map((x) => ({ ...x, situacao: situacaoHoje(x, agora) }));
     const valendo = comSituacao.filter((x) => x.situacao === "valido").sort((a, b) => (a.id === emFoco ? -1 : b.id === emFoco ? 1 : 0));

@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { catalogo } from "@/services/catalogo";
 import type { Booking, Txt } from "@/types/borai";
 import type { ConciergePlan } from "@/services/concierge";
+import { chamarMotor, motorLigado } from "@/services/motor/cliente";
+import { corpoDoPedido, juntarPedidos, type ComentarioMotor, type PedidoMotor } from "@/services/motor/formato";
 
 type NewBooking = { placeId: string; dayLabelKey: Booking["dayLabelKey"]; dateLabel?: string; time: string; people: number; detail?: Txt };
 
@@ -30,6 +32,10 @@ type BookingsState = {
     bookPlan: (plan: ConciergePlan) => string[];
     /** Só depois do QR Code lido (status "feita"). */
     rate: (bookingId: string, stars: number, extra?: { texto?: string; conselhoAoDono?: boolean }) => void;
+    /** Manda de novo um pedido que não chegou ao motor. */
+    reenviar: (bookingId: string) => void;
+    /** Lê no motor o estado dos pedidos (aguardando, aceito com QR, outro horário, recusado) e os comentários. */
+    sincronizar: () => Promise<void>;
 };
 
 const code = () => {
@@ -48,6 +54,20 @@ let seq = 0;
 let pedidos = 0;
 
 export const useBookingsStore = create<BookingsState>((set, get) => {
+    /** Parceiro de verdade: o pedido vai ao motor, e quem aceita é o dono, no app Boraí Parceiro. */
+    const enviar = async (id: string) => {
+        const b = get().bookings.find((x) => x.id === id);
+        const place = b && catalogo.place(b.placeId);
+        if (!b || !place) return;
+        const muda = (m: Partial<Booking>) => set((s) => ({ bookings: s.bookings.map((x) => (x.id === id ? { ...x, ...m } : x)) }));
+        try {
+            const { pedido } = await chamarMotor<{ pedido: PedidoMotor }>("/viajante/pedidos", { metodo: "POST", corpo: corpoDoPedido(b, place, new Date()), login: true });
+            muda({ pedidoId: pedido.id, naoEnviado: false });
+        } catch {
+            muda({ naoEnviado: true });
+        }
+    };
+
     const confirmarDepois = (id: string) => {
         const ms = RESPOSTA_SIMULADA_MS[pedidos++ % RESPOSTA_SIMULADA_MS.length];
         setTimeout(() => {
@@ -65,9 +85,12 @@ export const useBookingsStore = create<BookingsState>((set, get) => {
         ),
         comentarios: {},
         add: (b) => {
-            const booking: Booking = { id: `bk-${Date.now()}-${seq++}`, code: code(), status: "aguardando", ...b, detail: b.detail ?? catalogo.place(b.placeId)?.bookingDetail ?? NO_DETAIL };
+            const doMotor = motorLigado && catalogo.place(b.placeId)?.origem === "motor";
+            // parceiro de verdade: o código curto vem do motor quando o dono aceita
+            const booking: Booking = { id: `bk-${Date.now()}-${seq++}`, code: doMotor ? "" : code(), status: "aguardando", ...b, detail: b.detail ?? catalogo.place(b.placeId)?.bookingDetail ?? NO_DETAIL };
             set((s) => ({ bookings: [booking, ...s.bookings] }));
-            confirmarDepois(booking.id);
+            if (doMotor) enviar(booking.id);
+            else confirmarDepois(booking.id);
             return booking;
         },
         bookPlan: (plan) => {
@@ -85,6 +108,39 @@ export const useBookingsStore = create<BookingsState>((set, get) => {
             if (!b || b.status !== "feita" || get().rated[bookingId]) return;
             const comentario: MeuComentario = { nota: stars, texto: extra?.texto?.trim() ?? "", em: Date.now(), publico: stars >= 4, conselhoAoDono: stars <= 2 && !!extra?.conselhoAoDono };
             set((s) => ({ rated: { ...s.rated, [bookingId]: stars }, comentarios: { ...s.comentarios, [bookingId]: comentario } }));
+            if (b.pedidoId) {
+                chamarMotor("/viajante/avaliacoes", { metodo: "POST", corpo: { pedidoId: b.pedidoId, nota: stars, texto: comentario.texto }, login: true }).catch(() => {});
+            }
+        },
+        reenviar: (bookingId) => {
+            set((s) => ({ bookings: s.bookings.map((x) => (x.id === bookingId ? { ...x, naoEnviado: false } : x)) }));
+            enviar(bookingId);
+        },
+        sincronizar: async () => {
+            if (!motorLigado) return;
+            try {
+                const { pedidos } = await chamarMotor<{ pedidos: PedidoMotor[] }>("/viajante/pedidos", { login: true });
+                if (Array.isArray(pedidos)) set((s) => ({ bookings: juntarPedidos(s.bookings, pedidos, new Date()) }));
+            } catch {
+                return; // sem login ou sem motor: fica como está
+            }
+            try {
+                const { comentarios } = await chamarMotor<{ comentarios: ComentarioMotor[] }>("/viajante/comentarios", { login: true });
+                if (!Array.isArray(comentarios)) return;
+                set((s) => {
+                    const rated = { ...s.rated };
+                    const meus = { ...s.comentarios };
+                    for (const c of comentarios) {
+                        const b = s.bookings.find((x) => x.pedidoId === c.pedidoId);
+                        if (!b) continue;
+                        rated[b.id] = c.nota;
+                        meus[b.id] = meus[b.id] ?? { nota: c.nota, texto: c.texto, em: Date.parse(c.em) || Date.now(), publico: c.publico, conselhoAoDono: c.conselhoAoDono };
+                    }
+                    return { rated, comentarios: meus };
+                });
+            } catch {
+                // os comentários ficam como estão
+            }
         },
     };
 });

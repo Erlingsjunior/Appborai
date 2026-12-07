@@ -10,6 +10,7 @@ import { Chip, DemoBadge, FirstHere, SectionTitle } from "@/components/UI";
 import { PlaceCard } from "@/components/PlaceCard";
 import { Wordmark } from "@/components/Brand/Wordmark";
 import { catalogo } from "@/services/catalogo";
+import { useMotorStore } from "@/stores/motorStore";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { Region } from "@/types/borai";
 import type { Foco } from "@/services/concierge/foco";
@@ -72,6 +73,8 @@ export default function Inicio() {
     const ajustes = usePerfilStore((s) => (user ? s.porConta[user.uid] : undefined));
     const first = user ? primeiroNome(perfilVisivel({ uid: user.uid, name: user.name, handle: user.handle }, ajustes).nome) : "";
 
+    // parceiros de verdade chegando do motor: a tela se refaz com eles
+    useMotorStore((s) => s.lugares);
     const places = catalogo.places();
     const near = useMemo(() => [...places].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6), [places]);
     const early = useMemo(

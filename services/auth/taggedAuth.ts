@@ -12,7 +12,9 @@
  */
 
 import { arrobaDoEmail, nomeDoEmail } from "@/services/perfil";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { contaDaTagged, motivoDoErro, type DocFirestore } from "./contaTagged";
+import { expiraEmDe, precisaRenovar, renovacaoRecusada, sessaoRenovada, type RespostaRenovacao, type Sessao } from "./sessao";
 
 export type BoraiUser = {
     uid: string;
@@ -34,10 +36,75 @@ const PROJECT_ID = process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID ?? "";
 /** O login de verdade está ligado? (as 2 linhas do .env preenchidas) */
 export const loginDeVerdade = !!API_KEY && !!PROJECT_ID;
 
-let tokenDaSessao: string | null = null;
+const CHAVE = "borai.sessao.v1";
+let sessao: Sessao<BoraiUser> | null = null;
+let renovando: Promise<string | null> | null = null;
+
+async function guardar(s: Sessao<BoraiUser> | null) {
+    sessao = s;
+    try {
+        if (s) await AsyncStorage.setItem(CHAVE, JSON.stringify(s));
+        else await AsyncStorage.removeItem(CHAVE);
+    } catch {
+        // sem armazenamento (raro): a sessão vale só enquanto o app está aberto
+    }
+}
+
+/** Ao abrir o app: devolve a pessoa da sessão guardada (ou null se precisa entrar de novo). */
+export async function restaurarSessao(): Promise<BoraiUser | null> {
+    if (!loginDeVerdade) return null;
+    try {
+        const txt = await AsyncStorage.getItem(CHAVE);
+        sessao = txt ? (JSON.parse(txt) as Sessao<BoraiUser>) : null;
+    } catch {
+        sessao = null;
+    }
+    if (!sessao?.refreshToken) return null;
+    // vencido: tenta renovar já; sem rede, entra assim mesmo e renova na próxima chamada ao motor
+    if (precisaRenovar(sessao) && (await renovar()) === null && !sessao) return null;
+    return sessao.user;
+}
+
+/** Pede um idToken novo com o token de renovação. null quando a conta precisa entrar de novo. */
+async function renovar(): Promise<string | null> {
+    if (renovando) return renovando;
+    renovando = (async () => {
+        const atual = sessao;
+        if (!atual) return null;
+        try {
+            const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(atual.refreshToken)}`,
+            });
+            const j = await r.json();
+            if (!r.ok) {
+                if (renovacaoRecusada(j?.error?.message)) {
+                    await guardar(null);
+                    aoPerderSessao?.();
+                }
+                return null;
+            }
+            const nova = sessaoRenovada(atual, j as RespostaRenovacao);
+            await guardar(nova);
+            return nova.idToken;
+        } catch {
+            return null; // sem rede: tenta de novo na próxima chamada
+        } finally {
+            renovando = null;
+        }
+    })();
+    return renovando;
+}
+
+/** Quem quer saber quando a conta precisa entrar de novo (o authStore manda para a entrada). */
+let aoPerderSessao: (() => void) | null = null;
+export function quandoPerderSessao(fn: () => void) {
+    aoPerderSessao = fn;
+}
 
 async function entrarDeVerdade(email: string, senha: string): Promise<SignInResult> {
-    let auth: { localId: string; email: string; displayName?: string; idToken: string };
+    let auth: { localId: string; email: string; displayName?: string; idToken: string; refreshToken: string; expiresIn: string };
     try {
         const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`, {
             method: "POST",
@@ -50,7 +117,6 @@ async function entrarDeVerdade(email: string, senha: string): Promise<SignInResu
     } catch {
         return { ok: false, reason: "rede" };
     }
-    tokenDaSessao = auth.idToken;
     // Perfil da Tagged. Se não vier (sem rede, documento ausente), entra assim mesmo com o nome da conta.
     let doc: DocFirestore | null = null;
     try {
@@ -61,7 +127,9 @@ async function entrarDeVerdade(email: string, senha: string): Promise<SignInResu
     } catch {
         // segue sem o perfil
     }
-    return { ok: true, user: contaDaTagged(auth, doc) };
+    const user = contaDaTagged(auth, doc);
+    await guardar({ idToken: auth.idToken, refreshToken: auth.refreshToken, expiraEm: expiraEmDe(auth.expiresIn), user });
+    return { ok: true, user };
 }
 
 export async function signInWithTagged(email: string, password: string): Promise<SignInResult> {
@@ -76,7 +144,7 @@ export async function signInWithTagged(email: string, password: string): Promise
 }
 
 export async function signOut(): Promise<void> {
-    tokenDaSessao = null;
+    await guardar(null);
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {
@@ -88,7 +156,11 @@ export async function sendPasswordReset(email: string): Promise<void> {
     }).catch(() => undefined);
 }
 
-/** Token da sessão para o motor conferir quem pede. Só existe com o login de verdade. */
+/** Token da sessão para o motor conferir quem pede. Só existe com o login de verdade. Renova sozinho perto de vencer. */
 export async function getSessionToken(): Promise<string | null> {
-    return tokenDaSessao;
+    if (!sessao) return null;
+    if (!precisaRenovar(sessao)) return sessao.idToken;
+    const novo = await renovar();
+    // sem rede para renovar: manda o atual se ainda não venceu de fato
+    return novo ?? (sessao && Date.now() < sessao.expiraEm ? sessao.idToken : null);
 }

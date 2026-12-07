@@ -6,7 +6,7 @@
  * Descontos do lugar: um toque guarda na carteira (Perfil › Meus descontos), com o QR para o caixa.
  * A reserva vai como pedido ao lugar ("aguardando" até ele aceitar).
  */
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -18,6 +18,7 @@ import { distanceLabel } from "@/components/PlaceCard";
 import { MoreIdeas, NextIdea } from "@/components/NextIdea";
 import { Gallery } from "@/components/Gallery";
 import { catalogo } from "@/services/catalogo";
+import { useMotorStore } from "@/stores/motorStore";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { Booking, Place } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
@@ -116,6 +117,12 @@ function BookingSheet({ place, open, onClose }: { place: Place; open: boolean; o
 
 export default function Lugar() {
     const { id } = useLocalSearchParams<{ id: string }>();
+    // parceiro de verdade: a página completa (fotos, descontos, comentários) vem do motor
+    useMotorStore((s) => s.paginas[id ?? ""]);
+    useEffect(() => {
+        const p = id ? catalogo.place(id) : undefined;
+        if (id && (!p || p.origem === "motor")) useMotorStore.getState().carregarLugar(id);
+    }, [id]);
     const place = catalogo.place(id);
     const router = useRouter();
     const { t, language } = useI18n();
@@ -182,10 +189,11 @@ export default function Lugar() {
                 </Gallery>
 
                 <View style={styles.body}>
-                    <DemoBadge style={{ marginBottom: 6 }} />
+                    {place.origem !== "motor" ? <DemoBadge style={{ marginBottom: 6 }} /> : null}
                     <Text style={styles.name}>{place.name}</Text>
                     <Text style={styles.kind}>
-                        {t(`subtipos.${place.subtype}`)} · {place.city} · {distanceLabel(place.distanceKm, language)}
+                        {t(`subtipos.${place.subtype}`)} · {place.city}
+                        {place.origem !== "motor" ? ` · ${distanceLabel(place.distanceKm, language)}` : ""}
                     </Text>
 
                     {pagina.verificado || pagina.respondeRapido ? (

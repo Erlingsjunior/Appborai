@@ -205,7 +205,17 @@
     "avaliar": "Opinar",
     "feitasIntro": "Cada visita comprobada abre tu opinión durante 7 días.",
     "aguardando": "Esperando al lugar",
-    "qrDepois": "El código QR aparece aquí cuando el lugar confirme."
+    "qrDepois": "El código QR aparece aquí cuando el lugar confirme.",
+    "sugerida": "Otro horario",
+    "recusada": "Esta vez no",
+    "sugeriuOutro": "El lugar sugirió otro horario: {quando}. Si te sirve, pídelo de nuevo al conserje.",
+    "recusadaTexto": "El lugar no puede en este horario. El conserje te encuentra otro lugar.",
+    "pedirConcierge": "Pedir al conserje",
+    "naoEnviado": "No enviado",
+    "naoEnviadoTexto": "El pedido no llegó al lugar. Revisa la conexión e inténtalo de nuevo.",
+    "tentarDeNovo": "Intentar de nuevo",
+    "codigoDepois": "Llega con la aceptación",
+    "as": "a las"
   },
   "avaliar": {
     "visitaComprovada": "Visita comprobada",
@@ -686,7 +696,8 @@
     "paraGuardar": "Descuentos para guardar",
     "passados": "Usados y vencidos",
     "usadoEm": "usado el {data}",
-    "vencido": "venció el {data}"
+    "vencido": "venció el {data}",
+    "semConexao": "No pude guardarlo ahora. Revisa la conexión e inténtalo de nuevo."
   },
   "negocios": {
     "etapas": {

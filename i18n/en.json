@@ -205,7 +205,17 @@
     "avaliar": "Rate",
     "feitasIntro": "Each verified visit opens your rating for 7 days.",
     "aguardando": "Waiting for the place",
-    "qrDepois": "The QR code shows up here once the place confirms."
+    "qrDepois": "The QR code shows up here once the place confirms.",
+    "sugerida": "Another time",
+    "recusada": "Not this time",
+    "sugeriuOutro": "The place suggested another time: {quando}. If it works, ask the concierge again.",
+    "recusadaTexto": "The place can't make it at this time. The concierge will find you another place.",
+    "pedirConcierge": "Ask the concierge",
+    "naoEnviado": "Not sent",
+    "naoEnviadoTexto": "The request didn't reach the place. Check your connection and try again.",
+    "tentarDeNovo": "Try again",
+    "codigoDepois": "Comes when accepted",
+    "as": "at"
   },
   "avaliar": {
     "visitaComprovada": "Verified visit",
@@ -686,7 +696,8 @@
     "paraGuardar": "Discounts to save",
     "passados": "Used and expired",
     "usadoEm": "used on {data}",
-    "vencido": "expired on {data}"
+    "vencido": "expired on {data}",
+    "semConexao": "Couldn't save it now. Check your connection and try again."
   },
   "negocios": {
     "etapas": {

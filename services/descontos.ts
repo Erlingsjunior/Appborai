@@ -76,7 +76,7 @@ export function melhorDesconto(lista: Desconto[], agora: Date): Desconto | undef
     return [...(grupo.length ? grupo : ativos)].sort((a, b) => nota(b) - nota(a) || vence(a).localeCompare(vence(b)))[0];
 }
 
-export type ResultadoGuardar = { cupom: Cupom; novo: boolean } | { erro: "usado" | "indisponivel" };
+export type ResultadoGuardar = { cupom: Cupom; novo: boolean } | { erro: "usado" | "indisponivel" | "rede" };
 
 /**
  * A mesma regra do motor, para a demonstração:

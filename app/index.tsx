@@ -6,8 +6,9 @@ import { usePrefsStore } from "@/stores/prefsStore";
 export default function Index() {
     const user = useAuthStore((s) => s.user);
     const carregado = usePrefsStore((s) => s.carregado);
+    const restaurado = useAuthStore((s) => s.restaurado);
     const viu = usePrefsStore((s) => s.viuApresentacao);
-    if (!carregado) return null;
+    if (!carregado || !restaurado) return null;
     if (!viu) return <Redirect href="/apresentacao" />;
     return <Redirect href={user ? "/inicio" : "/entrada"} />;
 }

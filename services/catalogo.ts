@@ -13,6 +13,7 @@ import type { Booking, Desconto, DemoConversation, Place, Traveller, Txt } from 
 import { perfilDaPessoa } from "@/services/perfil";
 import { CONVERSAS_PRONTAS, descontosDemo, FOTOS, FOTOS_FOCO, FOTOS_MEDIDAS, gerarDemo, paginaDemo } from "@/demo";
 import { respondeRapido } from "@/services/concierge/panorama";
+import { fotoValida, paginaDoMotor, type PaginaMotor } from "@/services/motor/formato";
 
 const demo = MODO_DEMO ? gerarDemo() : null;
 
@@ -42,13 +43,37 @@ const real = {
     bookings: [] as Booking[],
 };
 
+/** Parceiros de verdade da vitrine do motor (quem preenche é o motorStore). */
+const vivos = {
+    places: [] as Place[],
+    paginas: {} as Record<string, PaginaMotor>,
+};
+
+/** Foto que veio do motor (endereço): o tamanho certo ainda não é conhecido, o corte usa o centro. */
+const fotoDoMotor = (url: string): FotoRef => ({ source: { uri: url }, width: 1200, height: 900 });
+
 export type AuthLike = { uid: string; name: string; handle: string } | null;
 
 export const catalogo = {
     demo: MODO_DEMO,
 
+    /** O motorStore chama ao receber a vitrine ou a página de um parceiro. */
+    usarDoMotor(places: Place[], paginas: Record<string, PaginaMotor>) {
+        vivos.places = places;
+        vivos.paginas = paginas;
+    },
+
+    /** A página completa do parceiro de verdade já chegou? */
+    paginaDoMotor(id: string): PaginaMotor | undefined {
+        return vivos.paginas[id];
+    },
+
     places(): Place[] {
-        return demo ? demo.places : real.places;
+        // parceiros de verdade primeiro; a demonstração continua logo depois
+        const base = demo ? demo.places : real.places;
+        if (!vivos.places.length) return base;
+        const ids = new Set(vivos.places.map((p) => p.id));
+        return [...vivos.places, ...base.filter((p) => !ids.has(p.id))];
     },
 
     place(id: string): Place | undefined {
@@ -82,7 +107,10 @@ export const catalogo = {
 
     /** Foto com tamanho original e ponto de foco (para o corte pelo assunto). */
     photo(key?: string): FotoRef | undefined {
-        if (!key || !demo) return undefined;
+        if (!key) return undefined;
+        const url = fotoValida(key);
+        if (url) return fotoDoMotor(url);
+        if (!demo) return undefined;
         const source = FOTOS[key];
         const medida = FOTOS_MEDIDAS[key];
         if (!source || !medida) return undefined;
@@ -91,12 +119,28 @@ export const catalogo = {
 
     /** Fotos da galeria do lugar (capa primeiro), só as que existem no banco. */
     gallery(place: Place): FotoRef[] {
+        if (place.origem === "motor") return [...new Set([place.photoKey, ...(place.gallery ?? [])].filter(Boolean) as string[])].map((k) => catalogo.photo(k)).filter((f): f is FotoRef => !!f);
         if (!demo) return [];
         const keys = [...new Set([place.photoKey, ...(place.gallery ?? [])].filter(Boolean) as string[])];
         return keys.map((k) => catalogo.photo(k)).filter((f): f is FotoRef => !!f);
     },
 
     pagina(place: Place): PaginaParceiro {
+        if (place.origem === "motor") {
+            const p = vivos.paginas[place.id];
+            const doMotor = p ? paginaDoMotor(p, new Date()) : null;
+            return {
+                anfitriao: doMotor?.anfitriao,
+                inclui: doMotor?.inclui ?? [],
+                idiomas: doMotor?.idiomas ?? ["pt"],
+                localAproximado: doMotor?.localAproximado ?? { cidade: place.city, regiao: place.region },
+                verificado: doMotor?.verificado ?? false,
+                tempoRespostaMin: doMotor?.tempoRespostaMin ?? null,
+                respondeRapido: respondeRapido(doMotor?.tempoRespostaMin),
+                acessibilidade: doMotor?.acessibilidade ?? null,
+                comentarios: doMotor?.comentarios ?? [],
+            };
+        }
         const extra = demo ? paginaDemo(place) : null;
         // Na demonstração, longe do mar não aparece comentário falando de praia.
         const doMar = (r: { text: Txt }) => place.region !== "litoral" && /\b(mar|praias?|areia|ondas?)\b/i.test(r.text.pt);
@@ -123,6 +167,7 @@ export const catalogo = {
      * enquanto o app não fala com o motor, a lista vem vazia e a página não mostra a seção.
      */
     descontos(place: Place): Desconto[] {
+        if (place.origem === "motor") return (vivos.paginas[place.id]?.descontos ?? []).filter((d) => d.ativo);
         return demo ? descontosDemo(place).filter((d) => d.ativo) : [];
     },
 

@@ -41,9 +41,9 @@ export function CartaoDesconto({ desconto, lugar, destaque = true, compacto = fa
     const [aviso, setAviso] = useState<string | null>(null);
     const situacao = cupom ? situacaoHoje(cupom, new Date()) : null;
 
-    const onGuardar = () => {
-        const r = guardar(desconto, lugar);
-        setAviso("erro" in r ? t(r.erro === "usado" ? "descontos.jaUsou" : "descontos.indisponivel") : null);
+    const onGuardar = async () => {
+        const r = await guardar(desconto, lugar);
+        setAviso("erro" in r ? t(r.erro === "usado" ? "descontos.jaUsou" : r.erro === "rede" ? "descontos.semConexao" : "descontos.indisponivel") : null);
     };
     const verQr = () => cupom && router.push(`/meus-descontos?cupom=${cupom.id}`);
 

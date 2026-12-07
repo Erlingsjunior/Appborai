@@ -12,6 +12,7 @@ import { Screen } from "@/components/Screen";
 import { Chip, DemoBadge, FirstHere } from "@/components/UI";
 import { PlaceCard } from "@/components/PlaceCard";
 import { catalogo } from "@/services/catalogo";
+import { useMotorStore } from "@/stores/motorStore";
 import { CATEGORIES, type Category, type Region } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
@@ -60,6 +61,8 @@ export default function Explorar() {
         if (params.categoria) setCat(params.categoria);
     }, [params.categoria]);
 
+    // parceiros de verdade chegando do motor: a tela se refaz com eles
+    useMotorStore((s) => s.lugares);
     const places = catalogo.places();
     const chamadas = useMemo(() => chamadasComLugares(places), [places]);
     const ativa = acharChamada(chamadaKey);

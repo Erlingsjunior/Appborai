@@ -205,7 +205,17 @@
     "avaliar": "Avaliar",
     "feitasIntro": "Cada visita comprovada abre a sua avaliação por 7 dias.",
     "aguardando": "Aguardando o lugar",
-    "qrDepois": "O QR Code aparece aqui quando o lugar confirmar."
+    "qrDepois": "O QR Code aparece aqui quando o lugar confirmar.",
+    "sugerida": "Outro horário",
+    "recusada": "Não deu desta vez",
+    "sugeriuOutro": "O lugar sugeriu outro horário: {quando}. Se servir, peça de novo ao concierge.",
+    "recusadaTexto": "O lugar não pode neste horário. O concierge acha outro lugar para você.",
+    "pedirConcierge": "Pedir ao concierge",
+    "naoEnviado": "Não enviado",
+    "naoEnviadoTexto": "O pedido não chegou ao lugar. Confira a internet e tente de novo.",
+    "tentarDeNovo": "Tentar de novo",
+    "codigoDepois": "Vem com o aceite",
+    "as": "às"
   },
   "avaliar": {
     "visitaComprovada": "Visita comprovada",
@@ -686,7 +696,8 @@
     "paraGuardar": "Descontos para guardar",
     "passados": "Já usados e vencidos",
     "usadoEm": "usado em {data}",
-    "vencido": "venceu em {data}"
+    "vencido": "venceu em {data}",
+    "semConexao": "Não consegui guardar agora. Confira a internet e tente de novo."
   },
   "negocios": {
     "etapas": {

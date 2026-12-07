@@ -1,7 +1,7 @@
 /** 5 · Minhas reservas — Próximas / Feitas, com o QR Code de chegada. */
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import QRCode from "react-native-qrcode-svg";
 import { theme } from "@/constants/Theme";
@@ -14,6 +14,7 @@ import { useTx } from "@/hooks/useTx";
 import { useI18n } from "@/hooks/useI18n";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { NextIdea } from "@/components/NextIdea";
+import { rotuloDoDia } from "@/services/motor/formato";
 
 const c = theme.colors;
 
@@ -25,8 +26,17 @@ function dayText(b: Booking, t: (k: string) => string) {
     return b.dateLabel ?? "";
 }
 
+/** Quando o lugar sugeriu outro dia ou horário ("amanhã às 16:00"). */
+function quandoSugerido(b: Booking, t: (k: string) => string) {
+    const s = b.sugestao ?? {};
+    const dia = s.dia ? dayText({ ...b, ...rotuloDoDia(s.dia, new Date()) }, t) : "";
+    return [dia, s.horario ? `${t("reservas.as")} ${s.horario}` : ""].filter(Boolean).join(" ");
+}
+
 function TicketCard({ b }: { b: Booking }) {
     const { t } = useI18n();
+    const router = useRouter();
+    const reenviar = useBookingsStore((s) => s.reenviar);
     const place = catalogo.place(b.placeId);
     const tx = useTx();
     if (!place) return null;
@@ -39,7 +49,17 @@ function TicketCard({ b }: { b: Booking }) {
                         {dayText(b, t)} · {b.time} · {(b.people === 1 ? t("comum.pessoa") : t("comum.pessoas", { n: b.people }))}
                     </Text>
                 </View>
-                {b.status === "aguardando" ? (
+                {b.naoEnviado ? (
+                    <View style={[styles.okPill, { backgroundColor: "#FBE9E7" }]}>
+                        <Ionicons name="cloud-offline-outline" size={14} color="#9A3B2C" />
+                        <Text style={[styles.okText, { color: "#9A3B2C" }]}>{t("reservas.naoEnviado")}</Text>
+                    </View>
+                ) : b.status === "sugerida" || b.status === "recusada" ? (
+                    <View style={[styles.okPill, { backgroundColor: c.sunSoft }]}>
+                        <Ionicons name={b.status === "sugerida" ? "time-outline" : "close-circle-outline"} size={14} color="#7A4F0E" />
+                        <Text style={[styles.okText, { color: "#7A4F0E" }]}>{t(`reservas.${b.status}`)}</Text>
+                    </View>
+                ) : b.status === "aguardando" ? (
                     <View style={[styles.okPill, { backgroundColor: c.sunSoft }]}>
                         <View style={styles.esperaDot} />
                         <Text style={[styles.okText, { color: "#7A4F0E" }]}>{t("reservas.aguardando")}</Text>
@@ -52,7 +72,19 @@ function TicketCard({ b }: { b: Booking }) {
                 )}
             </View>
             {/* O QR Code só aparece depois que o lugar aceita o pedido. */}
-            {b.status === "aguardando" ? (
+            {b.naoEnviado ? (
+                <View style={styles.qrWrap}>
+                    <Ionicons name="cloud-offline-outline" size={28} color="#9A3B2C" />
+                    <Text style={styles.qrHint}>{t("reservas.naoEnviadoTexto")}</Text>
+                    <Button compact label={t("reservas.tentarDeNovo")} icon="refresh" onPress={() => reenviar(b.id)} />
+                </View>
+            ) : b.status === "sugerida" || b.status === "recusada" ? (
+                <View style={styles.qrWrap}>
+                    <Ionicons name={b.status === "sugerida" ? "time-outline" : "compass-outline"} size={28} color={c.sun} />
+                    <Text style={styles.qrHint}>{b.status === "sugerida" ? t("reservas.sugeriuOutro", { quando: quandoSugerido(b, t) }) : t("reservas.recusadaTexto")}</Text>
+                    <Button compact variant="suave" label={t("reservas.pedirConcierge")} icon="chatbubble-ellipses-outline" onPress={() => router.push("/concierge")} />
+                </View>
+            ) : b.status === "aguardando" ? (
                 <View style={styles.qrWrap}>
                     <Ionicons name="hourglass-outline" size={28} color={c.sun} />
                     <Text style={styles.qrHint}>{t("reservas.qrDepois")}</Text>
@@ -61,7 +93,7 @@ function TicketCard({ b }: { b: Booking }) {
             <View style={styles.qrWrap}>
                 <View style={styles.qrBox}>
                     {/* O QR leva só o código da reserva; quem confere é o atendente do lugar. */}
-                    <QRCode value={`borai:${b.code}`} size={176} color={c.text.primary} backgroundColor="#fff" />
+                    <QRCode value={b.qr ?? `borai:${b.code}`} size={176} color={c.text.primary} backgroundColor="#fff" />
                 </View>
                 <Text style={styles.qrHint}>{t("reservas.mostreNaChegada")}</Text>
             </View>
@@ -74,7 +106,7 @@ function TicketCard({ b }: { b: Booking }) {
                 </View>
                 <View style={styles.fact}>
                     <Text style={styles.factLabel}>{t("reservas.codigo")}</Text>
-                    <Text style={[styles.factValue, { letterSpacing: 1 }]}>{b.code}</Text>
+                    <Text style={[styles.factValue, b.code ? { letterSpacing: 1 } : { fontSize: 13, fontWeight: "600", color: c.text.secondary }]}>{b.code || t("reservas.codigoDepois")}</Text>
                 </View>
                 <View style={styles.fact}>
                     <Text style={styles.factLabel}>{t("reservas.pessoas")}</Text>
@@ -128,6 +160,15 @@ export default function Reservas() {
     const router = useRouter();
     const [tab, setTab] = useState<"proximas" | "feitas">("proximas");
     const bookings = useBookingsStore((s) => s.bookings);
+    const sincronizar = useBookingsStore((s) => s.sincronizar);
+    // Com parceiros de verdade: lê o estado dos pedidos ao abrir a tela e a cada 30 s com ela aberta.
+    useFocusEffect(
+        useCallback(() => {
+            sincronizar();
+            const id = setInterval(sincronizar, 30_000);
+            return () => clearInterval(id);
+        }, [sincronizar]),
+    );
     const next = bookings.filter((b) => b.status !== "feita");
     const done = bookings.filter((b) => b.status === "feita");
 

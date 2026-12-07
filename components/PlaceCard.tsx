@@ -38,10 +38,12 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
                 <Text style={styles.kind}>{t(`subtipos.${place.subtype}`)} · {place.city}</Text>
                 <View style={styles.row}>
                     <RatingInline rating={place.rating} visits={place.visits} />
-                    <View style={styles.dist}>
-                        <Ionicons name="navigate" size={12} color={c.text.secondary} />
-                        <Text style={styles.distText}>{distanceLabel(place.distanceKm, language)}</Text>
-                    </View>
+                    {place.origem !== "motor" ? (
+                        <View style={styles.dist}>
+                            <Ionicons name="navigate" size={12} color={c.text.secondary} />
+                            <Text style={styles.distText}>{distanceLabel(place.distanceKm, language)}</Text>
+                        </View>
+                    ) : null}
                 </View>
                 <View style={styles.live}>
                     <View style={styles.liveDot} />

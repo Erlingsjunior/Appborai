@@ -11,6 +11,9 @@ import { useConciergeStore } from "@/stores/conciergeStore";
 import { usePrefsStore } from "@/stores/prefsStore";
 import { usePerfilStore } from "@/stores/perfilStore";
 import { useDescontosStore } from "@/stores/descontosStore";
+import { useAuthStore } from "@/stores/authStore";
+import { useBookingsStore } from "@/stores/bookingsStore";
+import { useMotorStore } from "@/stores/motorStore";
 import { UpdateModal } from "@/components/UpdateModal";
 import { checkForUpdate, type AppUpdateInfo } from "@/services/appUpdateService";
 
@@ -77,7 +80,18 @@ export default function RootLayout() {
         usePrefsStore.getState().hydrate();
         usePerfilStore.getState().hydrate();
         useDescontosStore.getState().hydrate();
+        // login guardado no aparelho (renova o token sozinho) e a vitrine dos parceiros de verdade
+        useAuthStore.getState().restaurar();
+        useMotorStore.getState().carregarLugares();
     }, [hydrate]);
+
+    // Com a pessoa logada: pedidos, comentários e cupons dos parceiros de verdade.
+    const uid = useAuthStore((s) => s.user?.uid);
+    useEffect(() => {
+        if (!uid) return;
+        useBookingsStore.getState().sincronizar();
+        useDescontosStore.getState().sincronizar();
+    }, [uid]);
 
     useEffect(() => {
         if (loaded) SplashScreen.hideAsync().catch(() => {});

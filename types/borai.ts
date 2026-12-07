@@ -61,6 +61,8 @@ export type Place = {
     slots: string[];
     /** onde fica a reserva ("Varanda", "Saída do porto"), mostrado no bilhete */
     bookingDetail?: Txt;
+    /** veio da vitrine do motor (parceiro de verdade); sem isso, é da demonstração */
+    origem?: "motor";
 };
 
 export type Traveller = {
@@ -90,7 +92,15 @@ export type Booking = {
     detail: Txt;
     code: string;
     /** aguardando: o pedido foi ao lugar e ele ainda não respondeu; confirmada: o lugar aceitou (QR Code liberado); feita: QR Code lido na chegada */
-    status: "aguardando" | "confirmada" | "feita";
+    status: "aguardando" | "confirmada" | "feita" | "sugerida" | "recusada";
+    /** id do pedido no motor (reserva com parceiro de verdade) */
+    pedidoId?: string;
+    /** o texto assinado do QR que o motor manda quando o lugar aceita */
+    qr?: string;
+    /** outro dia ou horário que o lugar sugeriu */
+    sugestao?: { dia?: string; horario?: string };
+    /** o pedido não chegou ao motor (sem internet): dá para tentar de novo */
+    naoEnviado?: boolean;
     /** nota já dada (feitas) */
     stars?: number;
 };
@@ -143,4 +153,6 @@ export type Cupom = {
     codigo?: string;
     /** 6 letras e números para digitar à mão (sem 0/O e 1/I/L); só vem enquanto vale */
     curto?: string;
+    /** veio do motor (parceiro de verdade); sem isso, é da demonstração */
+    origem?: "motor";
 };
