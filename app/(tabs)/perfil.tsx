@@ -24,6 +24,7 @@ import { TRATAMENTOS } from "@/services/concierge/tratamento";
 import { acoesDoPerfil, TAGGED_PERFIL_WEB, type AcaoPerfil } from "@/services/perfil";
 import { perfilVisivel } from "@/services/perfilBorai";
 import { usePerfilStore } from "@/stores/perfilStore";
+import { BoraiEspalhar } from "@/components/BoraiEspalhar";
 
 const c = theme.colors;
 
@@ -149,6 +150,8 @@ export default function Perfil() {
                         />
                     </View>
                 </View>
+
+                <BoraiEspalhar handle={user?.handle} />
 
                 <Pressable
                     onPress={() => router.push("/meus-descontos")}

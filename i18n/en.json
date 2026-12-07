@@ -777,5 +777,16 @@
     "tomada": "Plug",
     "documentos": "Documents",
     "verificado": "Checked on {data}"
+  },
+  "espalhar": {
+    "titulo": "Spread Boraí!",
+    "dica": "Send Boraí to people who travel and to people who host travelers.",
+    "viajante": "Traveler app",
+    "viajanteDica": "For friends who travel: the concierge finds and books places.",
+    "parceiro": "Partner app",
+    "parceiroDica": "For anyone with an inn, restaurant, tour or shop.",
+    "msgViajante": "I travel with Boraí: the concierge finds places and books them for us. Get it here: {link}",
+    "msgParceiro": "Put your business on the path of people arriving: with Boraí Partner, travelers send bookings straight to you. See here: {link}",
+    "fechar": "Close"
   }
 }

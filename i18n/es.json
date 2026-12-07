@@ -777,5 +777,16 @@
     "tomada": "Enchufe",
     "documentos": "Documentos",
     "verificado": "Revisado el {data}"
+  },
+  "espalhar": {
+    "titulo": "¡Boraí a difundir!",
+    "dica": "Envía Boraí a quien viaja y a quien recibe viajeros.",
+    "viajante": "App del viajero",
+    "viajanteDica": "Para amigos que viajan: el conserje encuentra y reserva los lugares.",
+    "parceiro": "App del socio",
+    "parceiroDica": "Para quien tiene posada, restaurante, paseo o tienda.",
+    "msgViajante": "Viajo con Boraí: el conserje encuentra los lugares y reserva por nosotros. Descárgalo aquí: {link}",
+    "msgParceiro": "Tu negocio en el camino de quien llega: con Boraí Socio, los viajeros te piden reserva directo. Míralo aquí: {link}",
+    "fechar": "Cerrar"
   }
 }

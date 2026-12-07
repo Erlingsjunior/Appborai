@@ -777,5 +777,16 @@
     "tomada": "Tomada",
     "documentos": "Documentos",
     "verificado": "Conferido em {data}"
+  },
+  "espalhar": {
+    "titulo": "Boraí espalhar!",
+    "dica": "Mande o Boraí para quem viaja e para quem recebe viajantes.",
+    "viajante": "App do viajante",
+    "viajanteDica": "Para amigos que viajam: o concierge acha e reserva os lugares.",
+    "parceiro": "App do parceiro",
+    "parceiroDica": "Para quem tem pousada, restaurante, passeio ou loja.",
+    "msgViajante": "Vou viajar com o Boraí: o concierge acha os lugares e reserva para a gente. Baixe aqui: {link}",
+    "msgParceiro": "Seu negócio no caminho de quem está chegando: com o Boraí Parceiro, viajantes pedem reserva direto para você. Veja aqui: {link}",
+    "fechar": "Fechar"
   }
 }
