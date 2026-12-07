@@ -17,8 +17,31 @@ export const ehFoco = (v: unknown): v is Foco => typeof v === "string" && (FOCOS
 export type RegiaoRegua = "" | "litoral" | "serra" | "interior";
 export const REGIOES_REGUA: RegiaoRegua[] = ["", "litoral", "serra", "interior"];
 
-/** Paradas do controle de gasto por item, em R$. 0 = sem limite (fica no fim da régua). */
-export const PARADAS_GASTO = [100, 200, 400, 800, 0];
+/**
+ * Gasto por item: régua contínua, sem paradas, de R$ 200 a R$ 50 mil (tem hotel e restaurante caríssimo).
+ * A escala é logarítmica: o começo da régua anda de 10 em 10, o fim de 500 em 500.
+ */
+export const GASTO_MIN = 200;
+export const GASTO_MAX = 50_000;
+
+/** Arredonda para um valor fácil de ler: de 10 em 10 até 500, 50 em 50 até 2 mil, 100 em 100 até 10 mil, depois de 500 em 500. */
+export function arredondarGasto(v: number): number {
+    const passo = v < 500 ? 10 : v < 2000 ? 50 : v < 10_000 ? 100 : 500;
+    return Math.min(GASTO_MAX, Math.max(GASTO_MIN, Math.round(v / passo) * passo));
+}
+
+/** Ponto da régua (0…1) → valor em R$. */
+export function gastoDaFracao(fracao: number): number {
+    const f = Math.min(1, Math.max(0, fracao));
+    return arredondarGasto(GASTO_MIN * Math.pow(GASTO_MAX / GASTO_MIN, f));
+}
+
+/** Valor em R$ → ponto da régua (0…1). 0 ou vazio (de versões antigas) = fim da régua. */
+export function fracaoDoGasto(v: number): number {
+    if (!v || v >= GASTO_MAX) return 1;
+    if (v <= GASTO_MIN) return 0;
+    return Math.log(v / GASTO_MIN) / Math.log(GASTO_MAX / GASTO_MIN);
+}
 
 /** O lugar cabe na régua? Sem preço conhecido, cabe em qualquer gasto. */
 export function dentroDaRegua(p: { region?: string; priceFrom?: number }, region: RegiaoRegua | undefined, budgetMax: number | undefined): boolean {
@@ -44,9 +67,3 @@ export const BUSCA_DO_FOCO: Record<Foco, string[]> = {
     familia: ["cat:passeios", "cat:comer"],
     romantico: ["cat:hospedagem", "cat:comer"],
 };
-
-/** Índice da parada mais perto de um ponto da régua (0…1). */
-export function paradaNoPonto(fracao: number, total = PARADAS_GASTO.length): number {
-    const f = Math.min(1, Math.max(0, fracao));
-    return Math.round(f * (total - 1));
-}

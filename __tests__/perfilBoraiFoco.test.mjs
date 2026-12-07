@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ajustesDoFormulario, perfilVisivel, trocarFoto } from "../services/perfilBorai.ts";
-import { dentroDaRegua, ehFoco, paradaNoPonto, PARADAS_GASTO, FOCOS, BUSCA_DO_FOCO } from "../services/concierge/foco.ts";
+import { dentroDaRegua, ehFoco, fracaoDoGasto, gastoDaFracao, GASTO_MAX, GASTO_MIN, FOCOS, BUSCA_DO_FOCO } from "../services/concierge/foco.ts";
 
 const conta = { uid: "u1", name: "Ana Souza", handle: "@ana", photoURL: "https://x/foto.jpg", bio: "Gosto de trilha", city: "Campinas" };
 
@@ -43,9 +43,25 @@ test("régua: região e gasto por item", () => {
     assert.ok(!dentroDaRegua({ region: "serra", priceFrom: 150 }, "litoral", 0));
     assert.ok(!dentroDaRegua({ region: "serra", priceFrom: 250 }, "serra", 200));
     assert.ok(dentroDaRegua({ region: "serra" }, "serra", 100));
-    assert.equal(PARADAS_GASTO[paradaNoPonto(0)], 100);
-    assert.equal(PARADAS_GASTO[paradaNoPonto(1)], 0);
-    assert.equal(PARADAS_GASTO[paradaNoPonto(2)], 0);
+});
+
+test("gasto: régua contínua de R$ 200 a R$ 50 mil, valores redondos", () => {
+    assert.equal(gastoDaFracao(0), GASTO_MIN);
+    assert.equal(gastoDaFracao(1), GASTO_MAX);
+    assert.equal(gastoDaFracao(-3), GASTO_MIN);
+    assert.equal(gastoDaFracao(9), GASTO_MAX);
+    const meio = gastoDaFracao(0.5);
+    assert.ok(meio > 2000 && meio < 4000, String(meio));
+    assert.equal(meio % 100, 0);
+    assert.equal(gastoDaFracao(0.1) % 10, 0);
+    // ida e volta fica no mesmo lugar
+    for (const v of [200, 450, 1500, 12000, 50000]) assert.equal(gastoDaFracao(fracaoDoGasto(v)), v);
+    // valor antigo "0 = sem limite" vira o fim da régua
+    assert.equal(fracaoDoGasto(0), 1);
+    // muitos valores diferentes: sem travinhas
+    const vistos = new Set();
+    for (let i = 0; i <= 200; i++) vistos.add(gastoDaFracao(i / 200));
+    assert.ok(vistos.size > 100, String(vistos.size));
 });
 
 test("focos: as 11 chaves do motor, cada uma com busca", () => {

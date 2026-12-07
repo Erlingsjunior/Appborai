@@ -1,7 +1,7 @@
 /**
  * 📏 Régua do chat, logo abaixo de "Seu concierge":
  *   Região:  [Todas] [Litoral] [Serra] [Interior]
- *   Gasto por item:  ●━━━━○────────  até R$ 200
+ *   Gasto por item:  ━━━━━●──────  até R$ 1.500   (contínua, de R$ 200 a R$ 50 mil)
  * Tudo o que o concierge oferece fica dentro dela (o pedido leva region e budgetMax).
  * Com o teclado aberto, vira uma linha só ("Litoral · até R$ 200"), que abre ao tocar.
  */
@@ -11,38 +11,47 @@ import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { useI18n } from "@/hooks/useI18n";
 import { usePrefsStore } from "@/stores/prefsStore";
-import { PARADAS_GASTO, REGIOES_REGUA, paradaNoPonto, type RegiaoRegua } from "@/services/concierge/foco";
+import { REGIOES_REGUA, fracaoDoGasto, gastoDaFracao, type RegiaoRegua } from "@/services/concierge/foco";
 
 const c = theme.colors;
 const BOLA = 22;
 
 function rotuloGasto(v: number, t: (k: string, p?: Record<string, string | number>) => string, language: string) {
-    return v > 0 ? t("regua.ate", { v: v.toLocaleString(language) }) : t("regua.semLimite");
+    return t("regua.ate", { v: v.toLocaleString(language) });
 }
 
-/** Controle deslizante com paradas (100, 200, 400, 800, sem limite): arrastar ou tocar no trilho. */
+/** Controle deslizante contínuo (sem paradas): arrastar ou tocar em qualquer ponto do trilho. */
 function GastoDeslizante({ valor, onMudar, rotulo }: { valor: number; onMudar: (v: number) => void; rotulo: string }) {
     const [largura, setLargura] = useState(0);
     const larguraRef = useRef(0);
-    const iAtual = Math.max(0, PARADAS_GASTO.indexOf(valor));
-    const ultimo = PARADAS_GASTO.length - 1;
+    const fracao = fracaoDoGasto(valor);
+    const fracaoRef = useRef(fracao);
+    fracaoRef.current = fracao;
     const onMudarRef = useRef(onMudar);
     onMudarRef.current = onMudar;
-    const escolher = (x: number) => {
+    const inicio = useRef(0);
+    const deX = (x: number) => {
         const w = larguraRef.current - BOLA;
-        if (w <= 0) return;
-        onMudarRef.current(PARADAS_GASTO[paradaNoPonto((x - BOLA / 2) / w)]);
+        return w > 0 ? (x - BOLA / 2) / w : fracaoRef.current;
     };
     const pan = useRef(
         PanResponder.create({
             onStartShouldSetPanResponder: () => true,
             onMoveShouldSetPanResponder: () => true,
             onPanResponderTerminationRequest: () => false,
-            onPanResponderGrant: (e) => escolher(e.nativeEvent.locationX),
-            onPanResponderMove: (e) => escolher(e.nativeEvent.locationX),
+            onPanResponderGrant: (e) => {
+                // tocar no trilho já leva a bola até ali; arrastar segue o dedo a partir dela
+                inicio.current = Math.min(1, Math.max(0, deX(e.nativeEvent.locationX)));
+                onMudarRef.current(gastoDaFracao(inicio.current));
+            },
+            onPanResponderMove: (_e, g) => {
+                const w = larguraRef.current - BOLA;
+                if (w > 0) onMudarRef.current(gastoDaFracao(inicio.current + g.dx / w));
+            },
         }),
     ).current;
-    const pos = largura ? (iAtual / ultimo) * (largura - BOLA) : 0;
+    const pos = largura ? fracao * (largura - BOLA) : 0;
+    const passo = (d: number) => onMudar(gastoDaFracao(fracao + d));
     return (
         <View
             style={styles.trilhoArea}
@@ -55,17 +64,11 @@ function GastoDeslizante({ valor, onMudar, rotulo }: { valor: number; onMudar: (
             accessibilityLabel={rotulo}
             accessibilityValue={{ text: rotulo }}
             accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-            onAccessibilityAction={(e) => {
-                const n = e.nativeEvent.actionName === "increment" ? Math.min(ultimo, iAtual + 1) : Math.max(0, iAtual - 1);
-                onMudar(PARADAS_GASTO[n]);
-            }}
+            onAccessibilityAction={(e) => passo(e.nativeEvent.actionName === "increment" ? 0.05 : -0.05)}
             {...pan.panHandlers}
         >
             <View pointerEvents="none" style={styles.trilho} />
             <View pointerEvents="none" style={[styles.trilhoCheio, { width: pos }]} />
-            {PARADAS_GASTO.map((_, i) => (
-                <View key={i} pointerEvents="none" style={[styles.parada, { left: largura ? (i / ultimo) * (largura - BOLA) + BOLA / 2 - 2 : 0 }, i <= iAtual && { backgroundColor: "#fff" }]} />
-            ))}
             <View pointerEvents="none" style={[styles.bola, { left: pos }]} />
         </View>
     );
@@ -139,7 +142,6 @@ const styles = StyleSheet.create({
     trilhoArea: { flex: 1, height: 32, justifyContent: "center" },
     trilho: { position: "absolute", left: BOLA / 2, right: BOLA / 2, height: 4, borderRadius: 2, backgroundColor: "#C9D3D8" },
     trilhoCheio: { position: "absolute", left: BOLA / 2, height: 4, borderRadius: 2, backgroundColor: c.primary },
-    parada: { position: "absolute", width: 4, height: 4, borderRadius: 2, backgroundColor: "#8A949C" },
     bola: {
         position: "absolute",
         width: BOLA,

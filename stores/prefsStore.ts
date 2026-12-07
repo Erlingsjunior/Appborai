@@ -1,12 +1,12 @@
 /**
  * ⚙️ Preferências da pessoa guardadas no aparelho: como o concierge a trata e o som do sino.
- * Também a régua do chat: região e gasto máximo por item (0 = sem limite).
+ * Também a régua do chat: região e gasto máximo por item (R$ 200 a R$ 50 mil).
  * O tratamento nunca é adivinhado: null = ainda não escolheu (o concierge pergunta no primeiro toque).
  */
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Tratamento } from "@/services/concierge/tratamento";
-import type { RegiaoRegua } from "@/services/concierge/foco";
+import { GASTO_MAX, type RegiaoRegua } from "@/services/concierge/foco";
 
 const CHAVE = "borai.prefs.v1";
 
@@ -28,7 +28,7 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
     tratamento: null,
     somDoSino: true,
     regiao: "",
-    gastoMax: 0,
+    gastoMax: GASTO_MAX,
     carregado: false,
     setTratamento: (tratamento) => {
         set({ tratamento });
@@ -51,7 +51,7 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
         try {
             const raw = await AsyncStorage.getItem(CHAVE);
             const p = raw ? (JSON.parse(raw) as Partial<Prefs>) : {};
-            set({ tratamento: p.tratamento ?? null, somDoSino: p.somDoSino ?? true, regiao: p.regiao ?? "", gastoMax: typeof p.gastoMax === "number" ? p.gastoMax : 0 });
+            set({ tratamento: p.tratamento ?? null, somDoSino: p.somDoSino ?? true, regiao: p.regiao ?? "", gastoMax: typeof p.gastoMax === "number" && p.gastoMax > 0 ? p.gastoMax : GASTO_MAX });
         } catch {
             // sem memória do aparelho: segue com o padrão
         }
