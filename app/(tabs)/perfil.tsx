@@ -6,7 +6,7 @@
  * Os botões vêm de acoesDoPerfil(), coberta pelo teste __tests__/perfil.test.mjs.
  */
 import React, { useState } from "react";
-import { Linking, StyleSheet, Switch, Text, View } from "react-native";
+import { Linking, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
@@ -150,6 +150,20 @@ export default function Perfil() {
                     </View>
                 </View>
 
+                <Pressable
+                    onPress={() => router.push("/meus-comentarios")}
+                    style={({ pressed }) => [styles.comentarios, pressed && { backgroundColor: c.primarySoft }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("comentarios.titulo")}
+                >
+                    <Ionicons name="chatbubbles-outline" size={20} color={c.primary} />
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.somTitulo}>{t("comentarios.titulo")}</Text>
+                        <Text style={styles.comentariosDica}>{t("comentarios.dica")}</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={c.text.secondary} />
+                </Pressable>
+
                 <SegmentedTabs
                     tabs={[
                         { key: "fotos", label: t("perfil.abaFotos") },
@@ -235,6 +249,8 @@ const styles = StyleSheet.create({
     tratTitulo: { fontFamily: theme.font.title, fontSize: 15, color: c.text.primary },
     tratDica: { fontSize: 13, color: c.text.secondary, marginBottom: 6 },
     somLinha: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },
+    comentarios: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: theme.borderRadius.lg, padding: 12, marginBottom: 16 },
+    comentariosDica: { fontSize: 13, color: c.text.secondary },
     verAgora: { fontSize: 13.5, fontWeight: "700", color: c.primaryDark, textDecorationLine: "underline", alignSelf: "flex-start", paddingVertical: 4 },
     somTitulo: { fontSize: 14, fontWeight: "600", color: c.text.primary },
     footerText: { fontSize: 13, color: c.text.secondary },

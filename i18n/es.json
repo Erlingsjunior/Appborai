@@ -95,7 +95,7 @@
     },
     "mock": {
       "planoIntro": "Lo armé así, con tiempo para descansar entre uno y otro:",
-      "planoConfirmado": "Listo, reserva hecha. ✦ Tu código QR de llegada ya está en Reservas. Boraí no te cobra nada.",
+      "planoConfirmado": "Pedido enviado a los lugares. ✦ Cada uno aparece en Reservas como \"esperando\" y pasa a \"confirmada\" cuando el lugar acepte. Boraí no te cobra nada.",
       "padrao": "Tengo buenas ideas de la costa a la sierra. ¿Empezamos por una de estas?",
       "umLugar": "Encontré un lugar muy bien valorado en {cidade}: {lugar}. ¿Lo reservo?",
       "queroOutro": "Quiero ver {lugar}",
@@ -103,7 +103,7 @@
       "lugarEscolhido": "¡Excelente elección! Separé {lugar} para {dia}, a las {hora}, para {pessoas}. ¿Otro día, horario o cantidad de personas? Solo dime.",
       "ajustado": "¡Hecho! Lo cambié para {dia}, a las {hora}, para {pessoas}.",
       "somosQuatro": "Somos 4",
-      "opcoesIntro": "Separé hasta 3 opciones para cada parte de tu pedido. Toca Elegir en la que más te guste.",
+      "opcoesIntro": "Listo. Pregunté a los lugares y separé los que tienen cupo. Elige uno por etapa y reservo solo los elegidos.",
       "escolhaAnotada": "Anotado: {lugar}. Ahora elige {etapa}.",
       "planoDasEscolhas": "Listo, armé el plan con lo que elegiste. Revisa los horarios y reserva.",
       "foraDaRegua": "Con esta región y este gasto no tengo opciones ahora. ¿Qué tal abrir la regla de arriba (otra región o un gasto mayor)?"
@@ -130,6 +130,19 @@
       "passeio": "Paseo",
       "bemEstar": "Bienestar",
       "cultura": "Cultura"
+    },
+    "espera": {
+      "q0": "Tocando la campanilla…",
+      "q1": "Saliendo de la sala…",
+      "q2": "En camino…",
+      "q3": "Yendo a los lugares…",
+      "q4": "Preguntando cupo y precio…",
+      "q5": "Armando tu panorama…",
+      "calmo": "Preguntando a los lugares y armando tu panorama…",
+      "vaga": "¿Cupo?",
+      "livre": "Libre ✓",
+      "valor": "¿Precio?",
+      "taxi": "TAXI"
     }
   },
   "explorar": {
@@ -171,7 +184,8 @@
     "ctaBotao": "Reservar con el conserje",
     "verHorarios": "Ver horarios",
     "maisIdeias": "¿Qué tal también?",
-    "pedirCurto": "Pedir al concierge"
+    "pedirCurto": "Pedir al concierge",
+    "aPartirCurto": "desde"
   },
   "reservas": {
     "titulo": "Reservas",
@@ -185,7 +199,9 @@
     "semCobranca": "Boraí no te cobra nada. La cuenta la pagas directo en el lugar.",
     "visitaComprovada": "Visita comprobada",
     "avaliar": "Opinar",
-    "feitasIntro": "Cada visita comprobada abre tu opinión durante 7 días."
+    "feitasIntro": "Cada visita comprobada abre tu opinión durante 7 días.",
+    "aguardando": "Esperando al lugar",
+    "qrDepois": "El código QR aparece aquí cuando el lugar confirme."
   },
   "avaliar": {
     "visitaComprovada": "Visita comprobada",
@@ -259,7 +275,9 @@
     "obrigado": {
       "titulo": "Gracias por contarlo",
       "texto": "Tu nota ya ayuda al próximo viajero. El consejo queda abierto 7 días si quieres enviarlo."
-    }
+    },
+    "soComQrTitulo": "La reseña se abre después de la visita",
+    "soComQrTexto": "Solo quien tuvo su código QR leído al llegar puede comentar. Así cada comentario es de alguien que estuvo allí."
   },
   "perfil": {
     "visitas": "visitas",
@@ -565,5 +583,71 @@
       "cr": "reservado ✓",
       "ch": "Concierge"
     }
+  },
+  "panorama": {
+    "titulo": "Tu panorama",
+    "respondeRapido": "responde rápido",
+    "verPagina": "Ver la página",
+    "porQueEscolhi": "Por qué lo elegí:",
+    "escolher": "Elegir",
+    "escolhida": "Elegida",
+    "escolhidaEtapa": "elegida",
+    "umaOpcao": "1 opción",
+    "opcoes": "{n} opciones",
+    "escolhaUm": "Elige 1 por etapa",
+    "falta": "Falta: {etapa}",
+    "tudoEscolhido": "Todo elegido",
+    "conta": "{n} de {total} elegidos",
+    "reservar": "Reservar",
+    "reservarEscolhidos": "Reservar los elegidos",
+    "reservadosTitulo": "Reservando los elegidos",
+    "confirmada": "confirmada",
+    "aguardando": "esperando",
+    "aindaAguardando": "{n} todavía va a responder. Te aviso aquí en cuanto confirme.",
+    "tudoConfirmado": "Todo confirmado. El código QR de llegada está en Reservas.",
+    "nadaPago": "No se paga nada antes. Pagas en el lugar, en el momento.",
+    "verReservas": "Ver mis reservas"
+  },
+  "pagina": {
+    "verificado": "verificado",
+    "parceiroVerificado": "Socio verificado",
+    "visitaComprovada": "visita comprobada",
+    "visitaPeloQr": "visita comprobada por código QR",
+    "quemRecebe": "Quién te recibe",
+    "desde": "en Boraí desde {ano}",
+    "oferece": "Lo que ofrece",
+    "aPartirDe": "desde",
+    "porHora": "/hora",
+    "inclui": "Qué incluye",
+    "idiomas": "Te habla en",
+    "idioma": {
+      "pt": "portugués",
+      "en": "inglés",
+      "es": "español"
+    },
+    "horarios": "Horarios",
+    "todosOsDias": "Todos los días, de {de} a {ate}",
+    "acessibilidade": "Accesibilidad",
+    "acessibilidadePergunte": "Pregunta al concierge: confirma con el lugar antes de reservar.",
+    "ondeFica": "Dónde queda",
+    "enderecoNaReserva": "La dirección exacta llega con la reserva aceptada.",
+    "comentarios": "Lo que cuentan los viajeros",
+    "respondeEm": "{n} min",
+    "paraResponder": "para responder",
+    "criticas": "Las críticas llegan primero al dueño, como consejo, para que pueda mejorar.",
+    "pedirConcierge": "Pedir al concierge",
+    "diaTodo": "Todos los días, a cualquier hora"
+  },
+  "comentarios": {
+    "titulo": "Mis comentarios",
+    "dica": "Lo que contaste de los lugares que visitaste",
+    "publico": "Aparece en la página del lugar",
+    "soDono": "Solo lo ve el dueño",
+    "conselho": "Consejo enviado al dueño",
+    "soNota": "Solo dejaste la nota.",
+    "vazioTitulo": "Tu primer comentario empieza al llegar",
+    "vazioTexto": "Muestra el código QR en el lugar. Después de la visita, la reseña se abre en Reservas, en la pestaña Hechas.",
+    "avaliarAgora": "Reseñar ahora",
+    "paraAvaliar": "{n} visita(s) esperando tu reseña"
   }
 }

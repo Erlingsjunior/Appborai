@@ -39,11 +39,25 @@ function TicketCard({ b }: { b: Booking }) {
                         {dayText(b, t)} · {b.time} · {(b.people === 1 ? t("comum.pessoa") : t("comum.pessoas", { n: b.people }))}
                     </Text>
                 </View>
-                <View style={styles.okPill}>
-                    <Ionicons name="checkmark-circle" size={14} color={c.success} />
-                    <Text style={styles.okText}>{t("reservas.confirmada")}</Text>
-                </View>
+                {b.status === "aguardando" ? (
+                    <View style={[styles.okPill, { backgroundColor: c.sunSoft }]}>
+                        <View style={styles.esperaDot} />
+                        <Text style={[styles.okText, { color: "#7A4F0E" }]}>{t("reservas.aguardando")}</Text>
+                    </View>
+                ) : (
+                    <View style={styles.okPill}>
+                        <Ionicons name="checkmark-circle" size={14} color={c.success} />
+                        <Text style={styles.okText}>{t("reservas.confirmada")}</Text>
+                    </View>
+                )}
             </View>
+            {/* O QR Code só aparece depois que o lugar aceita o pedido. */}
+            {b.status === "aguardando" ? (
+                <View style={styles.qrWrap}>
+                    <Ionicons name="hourglass-outline" size={28} color={c.sun} />
+                    <Text style={styles.qrHint}>{t("reservas.qrDepois")}</Text>
+                </View>
+            ) : (
             <View style={styles.qrWrap}>
                 <View style={styles.qrBox}>
                     {/* O QR leva só o código da reserva; quem confere é o atendente do lugar. */}
@@ -51,6 +65,7 @@ function TicketCard({ b }: { b: Booking }) {
                 </View>
                 <Text style={styles.qrHint}>{t("reservas.mostreNaChegada")}</Text>
             </View>
+            )}
             <View style={styles.cut} />
             <View style={styles.facts}>
                 <View style={styles.fact}>
@@ -163,6 +178,7 @@ export default function Reservas() {
 }
 
 const styles = StyleSheet.create({
+    esperaDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.sun },
     head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
     title: { fontFamily: theme.font.title, fontSize: theme.size.screenTitle, color: c.text.primary, letterSpacing: -0.3 },
     ticketHead: { flexDirection: "row", alignItems: "center", gap: 8, padding: 16, paddingBottom: 6 },

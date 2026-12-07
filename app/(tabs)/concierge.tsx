@@ -4,7 +4,6 @@
  * isolada). Hoje responde o concierge simulado; amanhã, o motor do BotAí.
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Easing } from "react-native";
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -20,7 +19,8 @@ import { TAB_BAR_SPACE } from "@/stores/tabBarStore";
 import { catalogo } from "@/services/catalogo";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { ConciergeMessage, ConciergePlan } from "@/services/concierge";
-import { OpcoesConcierge } from "@/components/OpcoesConcierge";
+import { PanoramaConcierge } from "@/components/PanoramaConcierge";
+import { EsperaConcierge } from "@/components/EsperaConcierge";
 import { escolhas } from "@/services/concierge/opcoes";
 import { fraseEscolha } from "@/services/concierge/mockConcierge";
 import { ReguaConcierge } from "@/components/ReguaConcierge";
@@ -83,44 +83,14 @@ function PlanCard({ plan }: { plan: ConciergePlan }) {
 
 function Bubble({ m, escolhidas }: { m: ConciergeMessage; escolhidas?: Record<string, string> }) {
     const mine = m.role === "viajante";
-    const send = useConciergeStore((s) => s.send);
     return (
         <View style={{ alignItems: mine ? "flex-end" : "flex-start", gap: 8 }}>
             <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
                 <Text style={[styles.bubbleText, mine && { color: "#fff" }]}>{m.text}</Text>
             </View>
-            {m.options?.length ? <OpcoesConcierge options={m.options} escolhas={escolhidas ?? {}} onEscolher={(o) => send(fraseEscolha(o))} /> : null}
+            {/* Conversas antigas escolhiam por mensagem: o panorama lê essas escolhas para continuar de onde parou. */}
+            {m.options?.length ? <PanoramaConcierge m={m} escolhidasAntigas={escolhidas} /> : null}
             {m.plan ? <PlanCard plan={m.plan} /> : null}
-        </View>
-    );
-}
-
-/** Três pontinhos pulando enquanto o concierge pensa. */
-function Typing() {
-    const { t } = useI18n();
-    const dots = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
-    useEffect(() => {
-        const loops = dots.map((v, i) =>
-            Animated.loop(
-                Animated.sequence([
-                    Animated.delay(i * 160),
-                    Animated.timing(v, { toValue: 1, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-                    Animated.timing(v, { toValue: 0, duration: 320, easing: Easing.in(Easing.quad), useNativeDriver: true }),
-                    Animated.delay((2 - i) * 160),
-                ]),
-            ),
-        );
-        loops.forEach((l) => l.start());
-        return () => loops.forEach((l) => l.stop());
-    }, [dots]);
-    return (
-        <View style={[styles.bubble, styles.theirs, styles.typing]} accessibilityLabel={t("concierge.digitando")} accessibilityLiveRegion="polite">
-            {dots.map((v, i) => (
-                <Animated.View
-                    key={i}
-                    style={[styles.dot, { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }]}
-                />
-            ))}
         </View>
     );
 }
@@ -133,6 +103,8 @@ export default function Concierge() {
     const scroll = useRef<ScrollView>(null);
     /** onde começa cada mensagem na lista (para rolar até os cartões quando chegam) */
     const ys = useRef<Record<string, number>>({});
+    /** última mensagem já rolada: escolher no panorama muda a mensagem, mas não deve mexer na rolagem */
+    const rolada = useRef<string | null>(null);
     // Teclado aberto: o campo e a última mensagem sobem junto, e a barra de abas sai da frente.
     const irAoFim = useCallback(() => setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60), []);
     const teclado = useTeclado(irAoFim);
@@ -152,6 +124,9 @@ export default function Concierge() {
     // Nas outras mensagens, rola até o fim.
     useEffect(() => {
         const ultima = messages[messages.length - 1];
+        const chave = `${ultima?.id}|${typing}`;
+        if (rolada.current === chave) return;
+        rolada.current = chave;
         if (!typing && ultima?.options?.length) {
             Keyboard.dismiss();
             const id = ultima.id;
@@ -221,7 +196,7 @@ export default function Concierge() {
                             <Bubble m={m} escolhidas={m.options?.length ? escolhas(messages, i, fraseEscolha) : undefined} />
                         </View>
                     ))}
-                    {typing ? <Typing /> : null}
+                    {typing ? <EsperaConcierge /> : null}
                     {quick?.length ? (
                         <View style={styles.quick}>
                             {quick.map((q) => (
@@ -255,8 +230,6 @@ const styles = StyleSheet.create({
     focoLinha: { flexDirection: "row", paddingHorizontal: 12, paddingTop: 8, paddingBottom: 2, backgroundColor: c.surface },
     foco: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: c.primarySoft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: "rgba(10,110,140,0.25)" },
     focoText: { fontSize: 13, fontWeight: "700", color: c.primaryDark },
-    typing: { flexDirection: "row", gap: 5, alignItems: "center", paddingVertical: 14 },
-    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },
     safe: { flex: 1, backgroundColor: c.background },
     header: {
         flexDirection: "row",

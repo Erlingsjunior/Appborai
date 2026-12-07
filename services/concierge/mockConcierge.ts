@@ -354,13 +354,26 @@ function plan(list: Place[], people: number, when?: When, whens: (When | undefin
     return { title: t("concierge.plano.titulo", { city: first.city }), people, items };
 }
 
+/**
+ * Panorama reservado: monta o plano (dia, hora, pessoas) só com os lugares escolhidos,
+ * lendo o pedido que a pessoa fez antes das opções ("sábado", "somos 4").
+ */
+export function planoDasEscolhas(history: ConciergeMessage[], indice: number, lugares: Place[], language: string): ConciergePlan | null {
+    if (!lugares.length) return null;
+    const pedido = norm([...history.slice(0, indice)].reverse().find((m) => m.role === "viajante")?.text ?? "");
+    return plan(lugares, peopleIn(pedido, lugares[0].category === "bemestar" ? 1 : 2), whenIn(pedido, language));
+}
+
+/** Nos testes (Node), sem espera; no app, tempo para a viagem do concierge aparecer. */
+const ESPERA_MS = typeof process !== "undefined" && process.env?.NODE_TEST_CONTEXT ? 0 : 3600;
+
 const lang = (req: ConciergeRequest) => (req.language === "en" ? "en" : req.language === "es" ? "es" : "pt");
 
 export const mockConcierge: ConciergeClient = {
     name: "simulado",
     async send(req: ConciergeRequest): Promise<ConciergeReply> {
-        // Um respiro curto, para a conversa parecer gente e o "montando" aparecer.
-        await new Promise((r) => setTimeout(r, 700));
+        // Um respiro, para a conversa parecer gente e a viagem do concierge aparecer.
+        await new Promise((r) => setTimeout(r, ESPERA_MS));
         return { messages: reply(req) };
     },
 };

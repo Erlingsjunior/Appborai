@@ -11,9 +11,29 @@ import type { FotoRef } from "@/components/UI/FocusImage";
 import { MODO_DEMO } from "@/config/demo";
 import type { Booking, DemoConversation, Place, Traveller, Txt } from "@/types/borai";
 import { perfilDaPessoa } from "@/services/perfil";
-import { CONVERSAS_PRONTAS, FOTOS, FOTOS_FOCO, FOTOS_MEDIDAS, gerarDemo } from "@/demo";
+import { CONVERSAS_PRONTAS, FOTOS, FOTOS_FOCO, FOTOS_MEDIDAS, gerarDemo, paginaDemo } from "@/demo";
+import { respondeRapido } from "@/services/concierge/panorama";
 
 const demo = MODO_DEMO ? gerarDemo() : null;
+
+/**
+ * Página do parceiro (o mesmo formato da `Pagina` do app Boraí Parceiro e de `GET /lugares/:id` no motor).
+ * Campos que o parceiro ainda não preencheu ficam vazios, e a tela simplesmente não mostra a seção.
+ * O endereço é sempre aproximado: a rua só vai com a reserva aceita.
+ */
+export type PaginaParceiro = {
+    anfitriao?: { nome: string; desde?: string; texto: Txt };
+    inclui: Txt[];
+    idiomas: ("pt" | "en" | "es")[];
+    localAproximado: { bairro?: string; cidade: string; regiao: string };
+    /** só a equipe do Boraí marca; enquanto for false, o selo não aparece */
+    verificado: boolean;
+    tempoRespostaMin: number | null;
+    respondeRapido: boolean;
+    acessibilidade: Txt | null;
+    /** só notas 4 e 5 (celebrações); nota baixa vira conselho, só para o dono */
+    comentarios: { id: string; nome: string; nota: number; texto: Txt; monthsAgo: number }[];
+};
 
 /** Dados de verdade: chegam do servidor (Firestore / motor do BotAí) quando existir. */
 const real = {
@@ -74,6 +94,28 @@ export const catalogo = {
         if (!demo) return [];
         const keys = [...new Set([place.photoKey, ...(place.gallery ?? [])].filter(Boolean) as string[])];
         return keys.map((k) => catalogo.photo(k)).filter((f): f is FotoRef => !!f);
+    },
+
+    pagina(place: Place): PaginaParceiro {
+        const extra = demo ? paginaDemo(place) : null;
+        // Na demonstração, longe do mar não aparece comentário falando de praia.
+        const doMar = (r: { text: Txt }) => place.region !== "litoral" && /\b(mar|praias?|areia|ondas?)\b/i.test(r.text.pt);
+        const celebracoes = place.reviews.filter((r) => r.kind === "celebracao" && r.stars >= 4);
+        const semMar = celebracoes.filter((r) => !doMar(r));
+        const comentarios = (semMar.length ? semMar : celebracoes)
+            .map((r) => ({ id: r.id, nome: this.traveller(r.authorId)?.name ?? "", nota: r.stars, texto: r.text, monthsAgo: r.monthsAgo }))
+            .filter((r) => r.nome);
+        return {
+            anfitriao: extra?.anfitriao,
+            inclui: extra?.inclui ?? [],
+            idiomas: extra?.idiomas ?? ["pt"],
+            localAproximado: extra?.localAproximado ?? { cidade: place.city, regiao: place.region },
+            verificado: extra?.verificado ?? false,
+            tempoRespostaMin: extra?.tempoRespostaMin ?? null,
+            respondeRapido: respondeRapido(extra?.tempoRespostaMin),
+            acessibilidade: extra?.acessibilidade ?? null,
+            comentarios,
+        };
     },
 
     /** Resposta que o dono escolheu publicar junto com um conselho ("Ouvimos e mudamos"). */

@@ -95,7 +95,7 @@
     },
     "mock": {
       "planoIntro": "Here's the plan, with time to rest in between:",
-      "planoConfirmado": "All set, you're booked. ✦ Your arrival QR code is already in Bookings. Boraí never charges you anything.",
+      "planoConfirmado": "Request sent to the places. ✦ Each one shows in Bookings as \"waiting\" and turns \"confirmed\" when the place accepts. Boraí never charges you.",
       "padrao": "I have great ideas from the coast to the mountains. Want to start with one of these?",
       "umLugar": "I found a highly rated spot in {cidade}: {lugar}. Shall I book it?",
       "queroOutro": "Show me {lugar}",
@@ -103,7 +103,7 @@
       "lugarEscolhido": "Great choice! I've set aside {lugar} for {dia} at {hora}, for {pessoas}. Want another day, time or group size? Just tell me.",
       "ajustado": "Done! I've changed it to {dia} at {hora}, for {pessoas}.",
       "somosQuatro": "We're 4",
-      "opcoesIntro": "I picked up to 3 options for each part of your request. Tap Choose on the one that suits you best.",
+      "opcoesIntro": "Done. I asked the places and picked the ones with space. Choose one per step and I'll book only what you chose.",
       "escolhaAnotada": "Noted: {lugar}. Now choose {etapa}.",
       "planoDasEscolhas": "Done, here is the plan with your choices. Check the times and book.",
       "foraDaRegua": "With this region and budget I have no options right now. How about opening the ruler at the top (another region or a higher budget)?"
@@ -130,6 +130,19 @@
       "passeio": "Tour",
       "bemEstar": "Wellness",
       "cultura": "Culture"
+    },
+    "espera": {
+      "q0": "Ringing the bell…",
+      "q1": "Leaving the desk…",
+      "q2": "On the way…",
+      "q3": "Heading to the places…",
+      "q4": "Asking about space and price…",
+      "q5": "Putting your overview together…",
+      "calmo": "Asking the places and putting your overview together…",
+      "vaga": "Space?",
+      "livre": "Free ✓",
+      "valor": "Price?",
+      "taxi": "TAXI"
     }
   },
   "explorar": {
@@ -171,7 +184,8 @@
     "ctaBotao": "Book with the concierge",
     "verHorarios": "See times",
     "maisIdeias": "You might also like",
-    "pedirCurto": "Ask the concierge"
+    "pedirCurto": "Ask the concierge",
+    "aPartirCurto": "from"
   },
   "reservas": {
     "titulo": "Bookings",
@@ -185,7 +199,9 @@
     "semCobranca": "Boraí never charges you. You pay the bill straight to the place.",
     "visitaComprovada": "Verified visit",
     "avaliar": "Rate",
-    "feitasIntro": "Each verified visit opens your rating for 7 days."
+    "feitasIntro": "Each verified visit opens your rating for 7 days.",
+    "aguardando": "Waiting for the place",
+    "qrDepois": "The QR code shows up here once the place confirms."
   },
   "avaliar": {
     "visitaComprovada": "Verified visit",
@@ -259,7 +275,9 @@
     "obrigado": {
       "titulo": "Thanks for sharing",
       "texto": "Your rating already helps the next traveller. Advice stays open for 7 days if you'd like to send it."
-    }
+    },
+    "soComQrTitulo": "Reviews open after your visit",
+    "soComQrTexto": "Only people whose QR code was scanned on arrival can comment. That way every comment comes from someone who was there."
   },
   "perfil": {
     "visitas": "visits",
@@ -565,5 +583,71 @@
       "cr": "booked ✓",
       "ch": "Concierge"
     }
+  },
+  "panorama": {
+    "titulo": "Your overview",
+    "respondeRapido": "replies fast",
+    "verPagina": "See the page",
+    "porQueEscolhi": "Why I picked it:",
+    "escolher": "Choose",
+    "escolhida": "Chosen",
+    "escolhidaEtapa": "chosen",
+    "umaOpcao": "1 option",
+    "opcoes": "{n} options",
+    "escolhaUm": "Choose 1 per step",
+    "falta": "Still to choose: {etapa}",
+    "tudoEscolhido": "All chosen",
+    "conta": "{n} of {total} chosen",
+    "reservar": "Book",
+    "reservarEscolhidos": "Book the chosen ones",
+    "reservadosTitulo": "Booking your choices",
+    "confirmada": "confirmed",
+    "aguardando": "waiting",
+    "aindaAguardando": "{n} still to reply. I'll let you know here as soon as it confirms.",
+    "tudoConfirmado": "All confirmed. Your arrival QR code is in Bookings.",
+    "nadaPago": "Nothing is paid in advance. You pay at the place, on the day.",
+    "verReservas": "See my bookings"
+  },
+  "pagina": {
+    "verificado": "verified",
+    "parceiroVerificado": "Verified partner",
+    "visitaComprovada": "verified visit",
+    "visitaPeloQr": "visit verified by QR code",
+    "quemRecebe": "Your host",
+    "desde": "on Boraí since {ano}",
+    "oferece": "What they offer",
+    "aPartirDe": "from",
+    "porHora": "/hour",
+    "inclui": "What's included",
+    "idiomas": "Speaks",
+    "idioma": {
+      "pt": "Portuguese",
+      "en": "English",
+      "es": "Spanish"
+    },
+    "horarios": "Opening hours",
+    "todosOsDias": "Every day, {de} to {ate}",
+    "acessibilidade": "Accessibility",
+    "acessibilidadePergunte": "Ask the concierge: it checks with the place before booking.",
+    "ondeFica": "Where it is",
+    "enderecoNaReserva": "The exact address comes with the accepted booking.",
+    "comentarios": "What travellers say",
+    "respondeEm": "{n} min",
+    "paraResponder": "to reply",
+    "criticas": "Criticism goes to the owner first, as advice, so they can improve.",
+    "pedirConcierge": "Ask the concierge",
+    "diaTodo": "Every day, around the clock"
+  },
+  "comentarios": {
+    "titulo": "My comments",
+    "dica": "What you said about the places you visited",
+    "publico": "Shown on the place's page",
+    "soDono": "Only the owner sees it",
+    "conselho": "Advice sent to the owner",
+    "soNota": "You only left a rating.",
+    "vazioTitulo": "Your first comment starts on arrival",
+    "vazioTexto": "Show the QR code at the place. After the visit, the review opens in Bookings, under Done.",
+    "avaliarAgora": "Review now",
+    "paraAvaliar": "{n} visit(s) waiting for your review"
   }
 }

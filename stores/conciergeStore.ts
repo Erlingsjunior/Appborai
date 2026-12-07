@@ -14,6 +14,10 @@ import { novaConversa, tituloDaConversa, type Conversa } from "@/services/concie
 import { falaDeChegada, tratamentoDaResposta, vocativo, TRATAMENTOS, type Tratamento } from "@/services/concierge/tratamento";
 import { usePrefsStore } from "@/stores/prefsStore";
 import type { Foco } from "@/services/concierge/foco";
+import { escolhidosEmOrdem } from "@/services/concierge/panorama";
+import { planoDasEscolhas } from "@/services/concierge/mockConcierge";
+import { useBookingsStore } from "@/stores/bookingsStore";
+import type { Place } from "@/types/borai";
 
 const CHAVE = "borai.conversas.v1";
 
@@ -46,6 +50,10 @@ type ConciergeState = {
     arquivar: (id: string, arquivada?: boolean) => void;
     apagar: (id: string) => void;
     hydrate: () => Promise<void>;
+    /** Panorama: escolhe 1 lugar na etapa (sem mandar mensagem). Tocar de novo no escolhido desmarca. */
+    escolher: (msgId: string, group: string, placeId: string) => void;
+    /** Panorama: "Reservar os escolhidos". Cada escolhido vira um pedido ao lugar ("aguardando"). */
+    reservarEscolhidos: (msgId: string, escolhidasIniciais?: Record<string, string>) => void;
 };
 
 let seq = 0;
@@ -176,6 +184,33 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
             const lista = get().conversas.filter((c) => c.id !== id);
             set({ conversas: lista, ...(get().atual === id ? { atual: null, messages: [] } : {}) });
             salvar(lista);
+        },
+
+        escolher: (msgId, group, placeId) => {
+            mudar((msgs) =>
+                msgs.map((m) => {
+                    if (m.id !== msgId || m.reservas) return m;
+                    const atual = { ...(m.escolhidas ?? {}) };
+                    if (atual[group] === placeId) delete atual[group];
+                    else atual[group] = placeId;
+                    return { ...m, escolhidas: atual };
+                }),
+            );
+        },
+
+        reservarEscolhidos: (msgId, escolhidasIniciais) => {
+            const msgs = get().messages;
+            const i = msgs.findIndex((m) => m.id === msgId);
+            const m = msgs[i];
+            if (!m?.options?.length || m.reservas) return;
+            const escolhidas = m.escolhidas ?? escolhidasIniciais ?? {};
+            const lugares = escolhidosEmOrdem(m.options, escolhidas)
+                .map((id) => catalogo.place(id))
+                .filter((p): p is Place => !!p);
+            const plano = planoDasEscolhas(msgs, i, lugares, getLanguage());
+            if (!plano) return;
+            const ids = useBookingsStore.getState().bookPlan(plano);
+            mudar((lista) => lista.map((x) => (x.id === msgId ? { ...x, escolhidas, reservas: ids } : x)));
         },
 
         send: async (text) => {

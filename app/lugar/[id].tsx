@@ -1,6 +1,9 @@
 /**
- * 4 · Cartão do lugar — foto, nota de visitas comprovadas, cardápio com preço,
- * celebrações dos viajantes, conselhos atendidos e a reserva em três toques.
+ * 4 · Página do parceiro (vale para todo tipo de lugar), no jeito de rede social:
+ * galeria, quem recebe falando de si e do lugar, o que oferece com preços "a partir de",
+ * o que inclui, horários, acessibilidade, idiomas, onde fica (aproximado), selos e comentários
+ * de quem teve o QR Code lido. Mesmo formato da `Pagina` do app Boraí Parceiro.
+ * A reserva vai como pedido ao lugar ("aguardando" até ele aceitar).
  */
 import React, { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -143,11 +146,15 @@ export default function Lugar() {
         );
     }
 
-    const celebrations = place.reviews.filter((r) => r.kind === "celebracao");
+    const pagina = catalogo.pagina(place);
+    const celebrations = pagina.comentarios;
     const advice = place.reviews.filter((r) => r.kind === "conselho");
     const answered = advice.filter((r) => r.ownerReplied).length;
     const ownerReply = catalogo.ownerReply(place);
     const shown = allReviews ? celebrations : celebrations.slice(0, 3);
+    const porNoite = place.category === "hospedagem";
+    const unidade = t(porNoite ? "concierge.opcoes.porNoite" : "concierge.opcoes.porPessoa");
+    const local = pagina.localAproximado;
 
     const askConcierge = () => {
         greet();
@@ -175,17 +182,30 @@ export default function Lugar() {
                     <Text style={styles.kind}>
                         {t(`subtipos.${place.subtype}`)} · {place.city} · {distanceLabel(place.distanceKm, language)}
                     </Text>
-                    <Text style={styles.desc}>{tx(place.description)}</Text>
+
+                    {pagina.verificado || pagina.respondeRapido ? (
+                        <View style={styles.selos}>
+                            {/* O selo só aparece quando a equipe do Boraí marcou o parceiro como verificado. */}
+                            {pagina.verificado ? (
+                                <View style={[styles.selo, { backgroundColor: c.sunSoft }]}>
+                                    <Ionicons name="shield-checkmark" size={14} color="#8A5A12" />
+                                    <Text style={[styles.seloText, { color: "#7A4F0E" }]}>{t("pagina.parceiroVerificado")}</Text>
+                                </View>
+                            ) : null}
+                            {pagina.respondeRapido ? (
+                                <View style={[styles.selo, { backgroundColor: "#E7F4EC" }]}>
+                                    <Ionicons name="flash" size={14} color={c.success} />
+                                    <Text style={[styles.seloText, { color: c.success }]}>{t("panorama.respondeRapido")}</Text>
+                                </View>
+                            ) : null}
+                        </View>
+                    ) : null}
 
                     <View style={styles.stats}>
                         <View style={styles.stat}>
                             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
                                 <Ionicons name="star" size={16} color={c.sun} />
-                                <Text style={styles.statNum}>
-                                    {place.rating.toLocaleString(language, {
-                                        minimumFractionDigits: 1,
-                                    })}
-                                </Text>
+                                <Text style={styles.statNum}>{place.rating.toLocaleString(language, { minimumFractionDigits: 1 })}</Text>
                             </View>
                             <Text style={styles.statLabel}>{t("lugar.nota")}</Text>
                         </View>
@@ -195,107 +215,152 @@ export default function Lugar() {
                             <Text style={styles.statLabel}>{t("lugar.visitasComprovadas")}</Text>
                         </View>
                         <View style={styles.statDiv} />
-                        <View style={styles.stat}>
-                            <Text style={styles.statNum}>{money(place.priceFrom, language)}</Text>
-                            <Text style={styles.statLabel}>{t(place.category === "hospedagem" ? "lugar.aPartirNoite" : "lugar.aPartir")}</Text>
-                        </View>
+                        {pagina.tempoRespostaMin != null ? (
+                            <View style={styles.stat}>
+                                <Text style={styles.statNum}>{t("pagina.respondeEm", { n: pagina.tempoRespostaMin })}</Text>
+                                <Text style={styles.statLabel}>{t("pagina.paraResponder")}</Text>
+                            </View>
+                        ) : (
+                            <View style={styles.stat}>
+                                <Text style={styles.statNum}>{money(place.priceFrom, language)}</Text>
+                                <Text style={styles.statLabel}>{t(porNoite ? "lugar.aPartirNoite" : "lugar.aPartir")}</Text>
+                            </View>
+                        )}
                     </View>
 
+                    <Text style={styles.desc}>{tx(place.description)}</Text>
                     <View style={styles.live}>
                         <View style={styles.liveDot} />
                         <Text style={styles.liveText}>{tx(place.now)}</Text>
                     </View>
 
-                    <View style={styles.tags}>
-                        {place.tags.map((tag) => (
-                            <Chip key={tag.pt} label={tx(tag)} />
-                        ))}
-                        {place.rating >= 4.7 ? <Chip label={t("lugar.elogiado")} tone="sol" icon="star" /> : null}
-                    </View>
-
-                    <View style={styles.open}>
-                        <Ionicons name="time-outline" size={18} color={c.success} />
-                        <Text style={styles.openText}>{t("lugar.abertoHoje", { de: place.opens, ate: place.closes })}</Text>
-                    </View>
+                    {pagina.anfitriao ? (
+                        <>
+                            <Text style={styles.section}>{t("pagina.quemRecebe")}</Text>
+                            <Card style={{ padding: 14, gap: 10 }}>
+                                <View style={styles.who}>
+                                    {/* Sem foto de pessoa: só a inicial. */}
+                                    <Avatar name={pagina.anfitriao.nome} size={42} />
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={styles.whoName}>{pagina.anfitriao.nome}</Text>
+                                        {pagina.anfitriao.desde ? <Text style={styles.whoWhen}>{t("pagina.desde", { ano: pagina.anfitriao.desde.slice(0, 4) })}</Text> : null}
+                                    </View>
+                                </View>
+                                <Text style={styles.quote}>{tx(pagina.anfitriao.texto)}</Text>
+                            </Card>
+                        </>
+                    ) : null}
 
                     {place.menu.length ? (
                         <>
-                            <Text style={styles.section}>
-                                {t(place.category === "comer" || place.category === "beber" ? "lugar.cardapio" : "lugar.opcoes")}
-                            </Text>
+                            <Text style={styles.section}>{t("pagina.oferece")}</Text>
                             <Card style={{ paddingHorizontal: 14 }}>
                                 {place.menu.map((m, i) => (
                                     <View key={m.name.pt} style={[styles.menuRow, i > 0 && styles.menuLine]}>
                                         <Text style={styles.menuName}>{tx(m.name)}</Text>
-                                        <Text style={styles.menuPrice}>{money(m.price, language)}</Text>
+                                        <View style={{ alignItems: "flex-end" }}>
+                                            <Text style={styles.menuDe}>{t("pagina.aPartirDe")}</Text>
+                                            <Text style={styles.menuPrice}>{money(m.price, language)}</Text>
+                                        </View>
                                     </View>
                                 ))}
                             </Card>
                         </>
                     ) : null}
 
-                    <View style={styles.verified}>
+                    {pagina.inclui.length ? (
+                        <>
+                            <Text style={styles.section}>{t("pagina.inclui")}</Text>
+                            <View style={styles.tags}>
+                                {pagina.inclui.map((x) => (
+                                    <Chip key={x.pt} label={tx(x)} icon="checkmark" />
+                                ))}
+                                {place.tags.map((tag) => (
+                                    <Chip key={tag.pt} label={tx(tag)} />
+                                ))}
+                            </View>
+                        </>
+                    ) : null}
+
+                    <View style={styles.infos}>
+                        <View style={styles.info}>
+                            <Ionicons name="time-outline" size={18} color={c.primary} />
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.infoTitulo}>{t("pagina.horarios")}</Text>
+                                <Text style={styles.infoTexto}>{place.opens === "00:00" && place.closes >= "23:59" ? t("pagina.diaTodo") : t("pagina.todosOsDias", { de: place.opens, ate: place.closes })}</Text>
+                            </View>
+                        </View>
+                        <View style={styles.info}>
+                            <Ionicons name="accessibility-outline" size={18} color={c.primary} />
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.infoTitulo}>{t("pagina.acessibilidade")}</Text>
+                                <Text style={styles.infoTexto}>{pagina.acessibilidade ? tx(pagina.acessibilidade) : t("pagina.acessibilidadePergunte")}</Text>
+                            </View>
+                        </View>
+                        <View style={styles.info}>
+                            <Ionicons name="chatbubbles-outline" size={18} color={c.primary} />
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.infoTitulo}>{t("pagina.idiomas")}</Text>
+                                <Text style={styles.infoTexto}>{pagina.idiomas.map((l) => t(`pagina.idioma.${l}`)).join(", ")}</Text>
+                            </View>
+                        </View>
+                        <View style={styles.info}>
+                            <Ionicons name="location-outline" size={18} color={c.primary} />
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.infoTitulo}>{t("pagina.ondeFica")}</Text>
+                                <Text style={styles.infoTexto}>{[local.bairro, local.cidade, t(`regioes.${local.regiao}`)].filter(Boolean).join(" · ")}</Text>
+                                <Text style={styles.infoDica}>{t("pagina.enderecoNaReserva")}</Text>
+                            </View>
+                        </View>
+                    </View>
+
+                    <Text style={styles.section}>{t("pagina.comentarios")}</Text>
+                    <View style={[styles.verified, { marginTop: 0, marginBottom: 10 }]}>
                         <Ionicons name="shield-checkmark" size={16} color="#8A5A12" />
                         <Text style={styles.verifiedText}>{t("lugar.soQuemVisitou")}</Text>
                     </View>
-
-                    <Text style={styles.section}>{t("lugar.celebram")}</Text>
                     {shown.length ? (
                         <View style={{ gap: 10 }}>
-                            {shown.map((r) => {
-                                const a = catalogo.traveller(r.authorId);
-                                return (
-                                    <Card key={r.id} style={{ padding: 14, gap: 8 }}>
-                                        <View style={styles.who}>
-                                            <Avatar name={a?.name ?? "·"} colors={a?.avatar} size={34} />
-                                            <View style={{ flex: 1 }}>
-                                                <Text style={styles.whoName}>{a?.name}</Text>
-                                                <Text style={styles.whoWhen}>
-                                                    {r.monthsAgo === 0 ? t("lugar.esteMes") : t("lugar.mesesAtras", { n: r.monthsAgo })}
-                                                </Text>
-                                            </View>
-                                            <Stars value={r.stars} size={13} />
+                            {shown.map((r) => (
+                                <Card key={r.id} style={{ padding: 14, gap: 8 }}>
+                                    <View style={styles.who}>
+                                        <Avatar name={r.nome} size={34} />
+                                        <View style={{ flex: 1 }}>
+                                            <Text style={styles.whoName}>{r.nome}</Text>
+                                            <Text style={styles.whoWhen}>{r.monthsAgo === 0 ? t("lugar.esteMes") : t("lugar.mesesAtras", { n: r.monthsAgo })}</Text>
                                         </View>
-                                        <Text style={styles.quote}>“{tx(r.text)}”</Text>
-                                    </Card>
-                                );
-                            })}
+                                        <Stars value={r.nota} size={13} />
+                                    </View>
+                                    <Text style={styles.quote}>“{tx(r.texto)}”</Text>
+                                    <View style={styles.qrLinha}>
+                                        <Ionicons name="qr-code-outline" size={12} color="#8A5A12" />
+                                        <Text style={styles.qrLinhaText}>{t("pagina.visitaPeloQr")}</Text>
+                                    </View>
+                                </Card>
+                            ))}
                             {celebrations.length > 3 && !allReviews ? (
-                                <Button
-                                    compact
-                                    variant="contorno"
-                                    label={t("lugar.verTodas", { n: celebrations.length })}
-                                    onPress={() => setAllReviews(true)}
-                                    style={{ alignSelf: "center", paddingHorizontal: 20 }}
-                                />
+                                <Button compact variant="contorno" label={t("lugar.verTodas", { n: celebrations.length })} onPress={() => setAllReviews(true)} style={{ alignSelf: "center", paddingHorizontal: 20 }} />
                             ) : null}
                         </View>
                     ) : (
                         <FirstHere icon="sparkles-outline" title={t("vazio.celebracaoTitulo")} text={t("vazio.celebracaoTexto")} />
                     )}
 
-                    {advice.length ? (
-                        <Card
-                            style={{
-                                padding: 14,
-                                gap: 6,
-                                marginTop: 10,
-                                backgroundColor: c.primaryMist,
-                            }}
-                        >
-                            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                                <Ionicons name="chatbubble-ellipses" size={16} color={c.primary} />
-                                <Text style={[styles.whoName, { color: c.primaryDark, flex: 1 }]}>
-                                    {t("lugar.conselhos", { n: answered, total: advice.length })}
-                                </Text>
-                            </View>
-                            {ownerReply ? (
-                                <Text style={styles.quote}>
-                                    “{tx(ownerReply)}” · {t("lugar.dono")}
-                                </Text>
-                            ) : null}
-                        </Card>
-                    ) : null}
+                    {/* Espaço das críticas: hoje a nota baixa vai só ao dono, como conselho (decisão do Erling pendente). */}
+                    <Card style={{ padding: 14, gap: 6, marginTop: 10, backgroundColor: c.primaryMist }}>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                            <Ionicons name="chatbubble-ellipses" size={16} color={c.primary} />
+                            <Text style={[styles.whoName, { color: c.primaryDark, flex: 1 }]}>
+                                {advice.length ? t("lugar.conselhos", { n: answered, total: advice.length }) : t("pagina.criticas")}
+                            </Text>
+                        </View>
+                        {advice.length ? <Text style={styles.infoDica}>{t("pagina.criticas")}</Text> : null}
+                        {ownerReply ? (
+                            <Text style={styles.quote}>
+                                “{tx(ownerReply)}” · {t("lugar.dono")}
+                            </Text>
+                        ) : null}
+                    </Card>
 
                     <View style={styles.cta}>
                         <Sino size={24} color={c.primary} />
@@ -314,20 +379,23 @@ export default function Lugar() {
             </ScrollView>
             <View style={styles.footer}>
                 <View style={{ flex: 1 }}>
-                    <Text style={styles.footPrice}>{money(place.priceFrom, language)}</Text>
                     <Text style={styles.footLabel} numberOfLines={1}>
-                        {t(place.category === "hospedagem" ? "lugar.aPartirNoite" : "lugar.aPartir")}
+                        {t("lugar.aPartirCurto")}
+                    </Text>
+                    <Text style={styles.footPrice}>
+                        {money(place.priceFrom, language)}
+                        <Text style={styles.footUn}> {unidade}</Text>
                     </Text>
                 </View>
                 <Pressable
-                    onPress={askConcierge}
+                    onPress={() => setSheet(true)}
                     style={({ pressed }) => [styles.footRound, pressed && { backgroundColor: "#D6EAF0" }]}
                     accessibilityRole="button"
-                    accessibilityLabel={t("lugar.pedirConcierge")}
+                    accessibilityLabel={t("lugar.verHorarios")}
                 >
-                    <Sino size={20} color={c.primary} />
+                    <Ionicons name="calendar-outline" size={20} color={c.primary} />
                 </Pressable>
-                <Button compact label={t("reservar.botao")} onPress={() => setSheet(true)} style={{ paddingHorizontal: 22 }} />
+                <Button compact label={t("pagina.pedirConcierge")} onPress={askConcierge} style={{ paddingHorizontal: 18 }} />
             </View>
             <BookingSheet place={place} open={sheet} onClose={() => setSheet(false)} />
         </SafeAreaView>
@@ -444,7 +512,19 @@ const styles = StyleSheet.create({
         borderTopWidth: 1,
         borderTopColor: c.border,
     },
-    footPrice: { fontFamily: theme.font.title, fontSize: 17, color: c.text.primary },
+    footPrice: { fontFamily: theme.font.title, fontSize: 19, color: c.text.primary },
+    footUn: { fontSize: 12, color: c.text.secondary },
+    selos: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
+    selo: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+    seloText: { fontSize: 12.5, fontWeight: "700" },
+    menuDe: { fontSize: 11, color: c.text.secondary },
+    infos: { marginTop: 22, backgroundColor: c.surface, borderRadius: theme.borderRadius.lg, borderWidth: 1, borderColor: c.border, padding: 14, gap: 14 },
+    info: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
+    infoTitulo: { fontSize: 13, fontWeight: "700", color: c.text.secondary },
+    infoTexto: { fontSize: 14.5, color: c.text.primary, lineHeight: 20 },
+    infoDica: { fontSize: 12.5, color: c.text.secondary, lineHeight: 18 },
+    qrLinha: { flexDirection: "row", alignItems: "center", gap: 4 },
+    qrLinhaText: { fontSize: 12, fontWeight: "600", color: "#7A4F0E" },
     footLabel: { fontSize: 12, color: c.text.secondary },
     footRound: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.primarySoft, alignItems: "center", justifyContent: "center" },
     ctaLink: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6 },

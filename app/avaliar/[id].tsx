@@ -47,6 +47,7 @@ export default function Avaliar() {
     const { t, tList } = useI18n();
     const booking = useBookingsStore((s) => s.bookings.find((b) => b.id === id));
     const rate = useBookingsStore((s) => s.rate);
+    const jaAvaliada = useBookingsStore((s) => !!s.rated[id ?? ""]);
     const place = catalogo.place(booking?.placeId ?? "");
     const [stars, setStars] = useState(0);
     const [picked, setPicked] = useState<string[]>([]);
@@ -57,16 +58,25 @@ export default function Avaliar() {
     const toggle = (s: string) => setPicked((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
     const mood = stars >= 4 ? "alta" : stars === 3 ? "meio" : stars > 0 ? "baixa" : null;
 
-    if (!place) {
+    // Só comenta quem teve o QR Code lido na chegada (reserva "feita"). Não há outro caminho para comentar no app.
+    if (!place || !booking || booking.status !== "feita") {
         return (
             <Screen>
-                <FirstHere icon="ticket-outline" title={t("vazio.avaliarTitulo")} text={t("vazio.avaliarTexto")} action={t("avaliar.voltarReservas")} onAction={() => router.replace("/reservas")} />
+                <FirstHere icon="qr-code-outline" title={t("avaliar.soComQrTitulo")} text={t("avaliar.soComQrTexto")} action={t("avaliar.voltarReservas")} onAction={() => router.replace("/reservas")} />
+            </Screen>
+        );
+    }
+    if (jaAvaliada && !sent) {
+        return (
+            <Screen>
+                <FirstHere icon="ticket-outline" title={t("vazio.avaliarTitulo")} text={t("vazio.avaliarTexto")} action={t("comentarios.titulo")} onAction={() => router.replace("/meus-comentarios")} />
             </Screen>
         );
     }
 
     const submit = () => {
-        if (booking) rate(booking.id, stars);
+        const texto = text.trim() || picked.join(", ");
+        rate(booking.id, stars, { texto, conselhoAoDono: mood === "baixa" && adviceOpen });
         setSent(true);
     };
 
@@ -80,7 +90,8 @@ export default function Avaliar() {
                     <Text style={styles.resultTitle}>{t(`avaliar.${msg}.titulo`)}</Text>
                     <Text style={styles.resultText}>{t(`avaliar.${msg}.texto`, { lugar: place.name })}</Text>
                 </View>
-                <Button label={t("avaliar.voltarReservas")} onPress={() => router.replace("/reservas")} style={{ marginVertical: 16 }} />
+                <Button label={t("comentarios.titulo")} icon="chatbubbles-outline" onPress={() => router.replace("/meus-comentarios")} style={{ marginTop: 16 }} />
+                <Button label={t("avaliar.voltarReservas")} variant="contorno" onPress={() => router.replace("/reservas")} style={{ marginVertical: 10 }} />
                 <NextIdea after={place} />
             </Screen>
         );

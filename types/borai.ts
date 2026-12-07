@@ -86,7 +86,8 @@ export type Booking = {
     people: number;
     detail: Txt;
     code: string;
-    status: "confirmada" | "feita";
+    /** aguardando: o pedido foi ao lugar e ele ainda não respondeu; confirmada: o lugar aceitou (QR Code liberado); feita: QR Code lido na chegada */
+    status: "aguardando" | "confirmada" | "feita";
     /** nota já dada (feitas) */
     stars?: number;
 };

@@ -66,6 +66,10 @@ export type ConciergeMessage = {
     quickReplies?: string[];
     /** Quem respondeu: o motor do BotAí (concierge de verdade) ou o simulado. */
     source?: "motor" | "simulado";
+    /** Panorama: o que a pessoa escolheu em cada etapa (etapa → placeId). Escolher não manda mensagem. */
+    escolhidas?: Record<string, string>;
+    /** Panorama já reservado: as reservas (ids) que saíram dos escolhidos. Depois disso, não muda mais. */
+    reservas?: string[];
     /** fala local do sino que pede o tratamento (a resposta não vai para a IA) */
     pedeTratamento?: boolean;
 };
