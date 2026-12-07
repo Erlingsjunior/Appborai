@@ -54,17 +54,16 @@ export function VerboQueTroca({ antes, depois, verbos, style }: { antes: string;
             let atual = 0;
             const trocar = () => {
                 const prox = proximoVerbo(atual, verbos.length);
+                // A caixa já começa a ir para o tamanho da palavra nova enquanto a antiga sai:
+                // o "hoje?" desliza junto e nunca fica um vão parado.
+                Animated.timing(largura, { toValue: medidas.current[verbos[prox]] ?? 0, duration: TROCA, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start();
                 Animated.timing(anim, { toValue: 0, duration: TROCA / 2, easing: Easing.in(Easing.quad), useNativeDriver: false }).start(() => {
                     atual = prox;
                     setI(prox);
                     anim.setValue(2);
-                    Animated.parallel([
-                        // o espaço vai até o tamanho da palavra nova, e o "hoje?" vem junto
-                        Animated.timing(largura, { toValue: medidas.current[verbos[prox]] ?? 0, duration: TROCA, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
-                        Animated.timing(anim, { toValue: 1, duration: TROCA, easing: Easing.out(Easing.quad), useNativeDriver: false }),
-                    ]).start();
+                    Animated.timing(anim, { toValue: 1, duration: TROCA / 2, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
                 });
-                timer = setTimeout(trocar, TROCA / 2 + TROCA + PARADA);
+                timer = setTimeout(trocar, TROCA + PARADA);
             };
             timer = setTimeout(trocar, PRIMEIRA);
             return () => {

@@ -1,6 +1,6 @@
 /** 2 · Início — "Já decidiu o que vai conhecer hoje?" + parceiros perto. */
 import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Sino } from "@/components/Brand/Sino";
@@ -24,6 +24,8 @@ import { tocarSino } from "@/services/sinoSom";
 import { usePrefsStore } from "@/stores/prefsStore";
 
 const c = theme.colors;
+/** recuo da pergunta, uns dois tabs, como continuação do "Bom dia, Fulano," */
+const RECUO = 36;
 
 /**
  * Atalhos: cada um abre uma conversa nova com o FOCO no topo ("Foco: Negócios ✕").
@@ -54,6 +56,13 @@ export default function Inicio() {
     const focar = useConciergeStore((s) => s.focar);
     const rascunhar = useConciergeStore((s) => s.rascunhar);
     const [text, setText] = useState("");
+    const { width } = useWindowDimensions();
+    const pergunta = dividirPergunta(t("inicio.pergunta"));
+    const verbos = tList("inicio.verbos");
+    // A 1ª linha da pergunta ("Já decidiu o que vai") cabe inteira depois do recuo, em qualquer língua:
+    // em tela estreita a letra diminui um pouco (até 20), em vez de sobrar uma palavra sozinha embaixo.
+    const tamTitulo = Math.max(20, Math.min(theme.size.screenTitle, Math.floor((width - 32 - RECUO - 4) / (pergunta.antes.length * 0.54))));
+    const estiloTitulo = [styles.title, { fontSize: tamTitulo, lineHeight: Math.round(tamTitulo * 1.3) }];
     const [regioes, setRegioes] = useState(false);
     const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null);
     const first = me.name.split(" ")[0];
@@ -130,8 +139,12 @@ export default function Inicio() {
             ) : null}
 
             <View style={styles.titleBox}>
-                <Text style={[styles.title, styles.hello]}>{(first ? t("inicio.bomDia", { nome: first }) : t("inicio.bomDiaSemNome")).replace(/[!.]?$/, ".")}</Text>
-                <VerboQueTroca {...dividirPergunta(t("inicio.pergunta"))} verbos={tList("inicio.verbos")} style={styles.title} />
+                {/* Tom de carta: "Bom dia, Teste," e a pergunta logo abaixo, recuada, como continuação. */}
+                <Text style={[styles.title, styles.hello]}>{(first ? t("inicio.bomDia", { nome: first }) : t("inicio.bomDiaSemNome")).replace(/^¡/, "").replace(/[!.,]?$/, ",")}</Text>
+                <View style={styles.recuo}>
+                    {/* key: mudou o tamanho da letra ou a língua, o verbo mede as palavras de novo */}
+                    <VerboQueTroca key={`${tamTitulo}|${verbos.join("|")}`} {...pergunta} verbos={verbos} style={StyleSheet.flatten(estiloTitulo)} />
+                </View>
             </View>
 
             <View style={styles.askBox}>
@@ -240,6 +253,8 @@ const styles = StyleSheet.create({
     hello: { fontFamily: theme.font.medium, fontSize: 16, lineHeight: 26, color: c.text.secondary, letterSpacing: 0 },
     title: { fontFamily: theme.font.title, fontSize: theme.size.screenTitle, lineHeight: 34, color: c.text.primary, letterSpacing: -0.3 },
     titleBox: { marginBottom: 16 },
+    /** uns dois tabs: a pergunta continua a saudação */
+    recuo: { paddingLeft: RECUO },
     askBox: {
         flexDirection: "row",
         alignItems: "center",
