@@ -483,5 +483,86 @@
     "nosDois": "The same in both apps",
     "nosDoisDica": "To change the photo in both, change it on Tagged: Boraí follows on its own.",
     "email": "Email (single account)"
+  },
+  "apresentacao": {
+    "pular": "Skip",
+    "proximo": "Next",
+    "comecar": "Get started",
+    "voltarPerfil": "Back to profile",
+    "outroLado": "And on the other side…",
+    "passo": "{n} of {total}",
+    "verDeNovo": "How Boraí works",
+    "telas": [
+      {
+        "selo": "Ubatuba, as a family",
+        "titulo": "Ask for the whole trip in one sentence",
+        "texto": "Pick the region, the spending ruler and the Family shortcut. Then just say what you want.",
+        "lado": "Places on the coast are ready to take the request."
+      },
+      {
+        "selo": "In seconds",
+        "titulo": "The concierge plans it all, 3 options per step",
+        "texto": "Inn, lunch, dinner for two, babysitter, yoga and spa: in the order they happen, with photo, price and why each was picked.",
+        "lado": "Only places with real availability that day show up."
+      },
+      {
+        "selo": "No waiting",
+        "titulo": "It talks to the places for you and confirms right away",
+        "texto": "Places with the “replies instantly” badge confirm in seconds. You just tap “yes”.",
+        "lado": "The inn already got the request and set up the crib in the room."
+      },
+      {
+        "selo": "On arrival",
+        "titulo": "Your QR Code is your booking",
+        "texto": "Show the QR at the front desk, the table or the class. Each booking has its own, in the Bookings tab.",
+        "lado": "The front desk scans the QR and the visit is verified."
+      },
+      {
+        "selo": "Real ratings",
+        "titulo": "Only people who went can rate. Low scores become advice",
+        "texto": "Every verified visit can be rated. What wasn't good reaches the place as advice, not a public fight.",
+        "lado": "The teacher gets the advice privately and improves the next class."
+      },
+      {
+        "selo": "Already have a place?",
+        "titulo": "Staying at an Airbnb? The concierge handles the rest",
+        "texto": "Boat trip, a bakery that opens early, dinner with a view: the rest of the trip in one tap.",
+        "lado": "The host gets a helper, and the stay remains there."
+      }
+    ],
+    "mock": {
+      "litoral": "Coast",
+      "serra": "Mountains",
+      "interior": "Countryside",
+      "ate": "up to R$ 2,000",
+      "familia": "Family",
+      "pedido": "We're 4, two little ones, Friday to Sunday. Beachfront inn, a family lunch, dinner for two, someone with the kids, yoga and spa.",
+      "etapas": [
+        "Beachfront inn",
+        "Family lunch",
+        "Dinner for two",
+        "Trusted babysitter",
+        "Beach yoga",
+        "Saturday spa"
+      ],
+      "opcoes": "3 options",
+      "respondeNaHora": "replies instantly",
+      "confirmado": "Confirmed: veranda table, 8:30 pm",
+      "quarto": "Family room booked, Friday and Saturday. Want a crib?",
+      "sim": "Yes",
+      "reserva": "Friday, 2 pm · 4 people · family room",
+      "comprovada": "Verified visit",
+      "avaliacao": "The playground is the best! The kids loved it.",
+      "conselho": "Advice",
+      "conselhoTexto": "At 7 am the sand was cold: worth telling people to bring an extra towel.",
+      "soQuemFoi": "Only those who went",
+      "casa": "Beach house",
+      "hospedagem": "Stay sorted",
+      "resto": [
+        "Boat trip for kids",
+        "Bakery that opens at 6 am",
+        "Dinner with a sea view"
+      ]
+    }
   }
 }

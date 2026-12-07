@@ -170,6 +170,14 @@ export default function Perfil() {
                     <Wordmark size={22} />
                     <Text style={styles.footerText}>{t("marca.frase")}</Text>
                     <Button
+                        label={t("apresentacao.verDeNovo")}
+                        icon="play-circle-outline"
+                        variant="suave"
+                        compact
+                        onPress={() => router.push({ pathname: "/apresentacao", params: { de: "perfil" } })}
+                        style={{ marginTop: 10, alignSelf: "stretch" }}
+                    />
+                    <Button
                         label={t("perfil.sair")}
                         variant="contorno"
                         compact

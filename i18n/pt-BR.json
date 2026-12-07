@@ -483,5 +483,86 @@
     "nosDois": "A mesma nos dois apps",
     "nosDoisDica": "Para mudar a foto nos dois, troque na Tagged: o Boraí acompanha sozinho.",
     "email": "E-mail (da conta única)"
+  },
+  "apresentacao": {
+    "pular": "Pular",
+    "proximo": "Próximo",
+    "comecar": "Começar",
+    "voltarPerfil": "Voltar ao perfil",
+    "outroLado": "E do outro lado…",
+    "passo": "{n} de {total}",
+    "verDeNovo": "Como o Boraí funciona",
+    "telas": [
+      {
+        "selo": "Ubatuba, em família",
+        "titulo": "Peça a viagem inteira numa frase",
+        "texto": "Escolha a região, a régua de gastos e o atalho Família. Depois é só contar o que vocês querem.",
+        "lado": "Os lugares do litoral já estão prontos para receber o pedido."
+      },
+      {
+        "selo": "Em segundos",
+        "titulo": "O concierge monta tudo, com 3 opções por etapa",
+        "texto": "Pousada, almoço, jantar a dois, babá, yoga e spa: na ordem em que vão acontecer, com foto, preço e o motivo de cada escolha.",
+        "lado": "Só aparece quem tem vaga de verdade naquele dia."
+      },
+      {
+        "selo": "Sem esperar",
+        "titulo": "Ele fala com os lugares por você e confirma na hora",
+        "texto": "Quem tem o selo “responde na hora” confirma em segundos. Você só toca em “sim”.",
+        "lado": "A pousada já recebeu o pedido e preparou o berço no quarto."
+      },
+      {
+        "selo": "Na chegada",
+        "titulo": "Seu QR Code é a sua reserva",
+        "texto": "Mostre o QR na recepção, na mesa ou na aula. Cada reserva tem o seu, na aba Reservas.",
+        "lado": "A recepção lê o QR e a visita fica comprovada."
+      },
+      {
+        "selo": "Notas de verdade",
+        "titulo": "Só avalia quem foi. Nota baixa vira conselho",
+        "texto": "Cada visita comprovada pode ser avaliada. O que não foi bom chega ao lugar como conselho, sem briga em público.",
+        "lado": "A professora recebe o conselho em particular e melhora a próxima aula."
+      },
+      {
+        "selo": "Já tem onde ficar?",
+        "titulo": "Hospedado num Airbnb? O concierge cuida do resto",
+        "texto": "Passeio de barco, padaria que abre cedo, jantar com vista: o resto da viagem num toque.",
+        "lado": "O anfitrião ganha um ajudante, e a hospedagem continua lá."
+      }
+    ],
+    "mock": {
+      "litoral": "Litoral",
+      "serra": "Serra",
+      "interior": "Interior",
+      "ate": "até R$ 2.000",
+      "familia": "Família",
+      "pedido": "Somos 4, dois pequenos, de sexta a domingo. Pousada pé na areia, almoço em família, jantar a dois, alguém com as crianças, yoga e spa.",
+      "etapas": [
+        "Pousada pé na areia",
+        "Almoço em família",
+        "Jantar a dois",
+        "Babá de confiança",
+        "Yoga na praia",
+        "Spa no sábado"
+      ],
+      "opcoes": "3 opções",
+      "respondeNaHora": "responde na hora",
+      "confirmado": "Confirmado: mesa na varanda, 20h30",
+      "quarto": "Quarto família reservado, sexta e sábado. Querem berço?",
+      "sim": "Sim",
+      "reserva": "Sexta, 14h · 4 pessoas · quarto família",
+      "comprovada": "Visita comprovada",
+      "avaliacao": "O parquinho é o máximo! As crianças amaram.",
+      "conselho": "Conselho",
+      "conselhoTexto": "Às 7h a areia estava fria: vale avisar para levar canga extra.",
+      "soQuemFoi": "Só quem foi",
+      "casa": "Casa na praia",
+      "hospedagem": "Hospedagem resolvida",
+      "resto": [
+        "Passeio de barco para crianças",
+        "Padaria que abre às 6h",
+        "Jantar com vista para o mar"
+      ]
+    }
   }
 }
