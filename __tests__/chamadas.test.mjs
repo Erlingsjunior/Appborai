@@ -55,3 +55,32 @@ test("todas as chamadas têm texto em pt, en e es", () => {
         for (const k of ["editar", "verTagged", "visitante", "semLogin"]) assert.ok(j.perfil[k], `${lang} sem perfil.${k}`);
     }
 });
+
+test("Início: cada faixa de tema tem várias opções, de tipos variados, e o Ver todos abre o mesmo tema", async () => {
+    const { catalogo } = await import("../services/catalogo.ts");
+    const { TEMAS_INICIO, lugaresDoTema, chamada, chamadasComLugares, MIN_FAIXA } = await import("../services/chamadas.ts");
+    const places = catalogo.places();
+    for (const key of TEMAS_INICIO) {
+        const faixa = lugaresDoTema(places, key);
+        assert.ok(faixa.length >= MIN_FAIXA + 2, `${key}: ${faixa.length}`);
+        assert.ok(new Set(faixa.map((p) => p.subtype)).size >= 3, `${key} sem variedade`);
+        // tudo o que a faixa mostra aparece no Explorar filtrado pelo tema
+        assert.ok(faixa.every(chamada(key).filtro));
+    }
+    // temas não enchem a fileira de chamadas do Explorar
+    assert.ok(chamadasComLugares(places).every((x) => !x.chamada.tema));
+    // nada de hospedagem nem trabalho em "Essa noite" e "Para agora"
+    assert.ok(lugaresDoTema(places, "temaNoite").every((p) => p.category === "comer" || p.category === "beber"));
+    assert.ok(lugaresDoTema(places, "temaAgora").every((p) => !["hospedagem", "trabalho", "transporte"].includes(p.category)));
+});
+
+test("Início: faixas de tema têm título e frase em pt, en e es", async () => {
+    const { TEMAS_INICIO } = await import("../services/chamadas.ts");
+    for (const l of ["pt-BR", "en", "es"]) {
+        const j = (await import(`../i18n/${l}.json`, { with: { type: "json" } })).default;
+        for (const k of TEMAS_INICIO) {
+            assert.ok(j.inicio.temas[k]?.titulo && j.inicio.temas[k]?.dica, `${l} ${k}`);
+            assert.ok(j.chamadas[k], `${l} chamadas.${k}`);
+        }
+    }
+});

@@ -75,7 +75,33 @@
       "reservar"
     ],
     "negocios": "Negocios",
-    "negociosPedido": "Viaje de trabajo: un hotel tranquilo con desayuno temprano y un buen restaurante para un almuerzo de negocios."
+    "negociosPedido": "Viaje de trabajo: un hotel tranquilo con desayuno temprano y un buen restaurante para un almuerzo de negocios.",
+    "temas": {
+      "temaAgora": {
+        "titulo": "Para ahora",
+        "dica": "Hay lugar ya: solo llega"
+      },
+      "temaNoite": {
+        "titulo": "Esta noche",
+        "dica": "Cena, trago y música para cerrar el día"
+      },
+      "temaEsqueleto": {
+        "titulo": "Para mover el esqueleto",
+        "dica": "Sendero, olas, escalada y pista de baile"
+      },
+      "temaRico": {
+        "titulo": "Para sentirte rico",
+        "dica": "Spa, vino, goleta y posada con encanto"
+      },
+      "temaCultura": {
+        "titulo": "Para respirar cultura",
+        "dica": "Museo, taller, cocina local e historia"
+      },
+      "temaCedo": {
+        "titulo": "Para mañana temprano",
+        "dica": "Para quien despierta con el sol"
+      }
+    }
   },
   "concierge": {
     "titulo": "Tu conserje",
@@ -408,7 +434,13 @@
     "jantarHoje": "Restaurantes con mesa para esta noche",
     "culturaAberta": "Cultura: talleres y museos abiertos",
     "passeioCedo": "Paseos que salen mañana temprano",
-    "bemEstarLivre": "Bienestar con horario libre"
+    "bemEstarLivre": "Bienestar con horario libre",
+    "temaAgora": "Para ahora: con lugar ya",
+    "temaNoite": "Esta noche: cena, bar y música",
+    "temaEsqueleto": "Para mover el esqueleto",
+    "temaRico": "Para sentirte rico",
+    "temaCultura": "Para respirar cultura",
+    "temaCedo": "Para mañana temprano"
   },
   "conversas": {
     "titulo": "Conversaciones",

@@ -75,7 +75,33 @@
       "book"
     ],
     "negocios": "Business",
-    "negociosPedido": "Work trip: a quiet hotel with early breakfast and a good restaurant for a business lunch."
+    "negociosPedido": "Work trip: a quiet hotel with early breakfast and a good restaurant for a business lunch.",
+    "temas": {
+      "temaAgora": {
+        "titulo": "Right now",
+        "dica": "Open spots: just show up"
+      },
+      "temaNoite": {
+        "titulo": "Tonight",
+        "dica": "Dinner, drinks and music to end the day"
+      },
+      "temaEsqueleto": {
+        "titulo": "Get moving",
+        "dica": "Trails, waves, climbing walls and dance floors"
+      },
+      "temaRico": {
+        "titulo": "Feel like a million bucks",
+        "dica": "Spa, wine, schooner and charming inns"
+      },
+      "temaCultura": {
+        "titulo": "Breathe in culture",
+        "dica": "Museums, studios, local food and history"
+      },
+      "temaCedo": {
+        "titulo": "For early tomorrow",
+        "dica": "For those who wake up with the sun"
+      }
+    }
   },
   "concierge": {
     "titulo": "Your concierge",
@@ -408,7 +434,13 @@
     "jantarHoje": "Restaurants with a table tonight",
     "culturaAberta": "Culture: studios and museums open",
     "passeioCedo": "Tours leaving early tomorrow",
-    "bemEstarLivre": "Wellness with free slots"
+    "bemEstarLivre": "Wellness with free slots",
+    "temaAgora": "Right now: open spots",
+    "temaNoite": "Tonight: dinner, bars and music",
+    "temaEsqueleto": "Get moving",
+    "temaRico": "Feel like a million bucks",
+    "temaCultura": "Breathe in culture",
+    "temaCedo": "For early tomorrow"
   },
   "conversas": {
     "titulo": "Conversations",

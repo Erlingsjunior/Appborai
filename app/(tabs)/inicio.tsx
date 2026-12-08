@@ -18,7 +18,8 @@ import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { useAuthStore } from "@/stores/authStore";
-import { CHAMADAS } from "@/services/chamadas";
+import { CHAMADAS, lugaresDoTema, MIN_FAIXA, TEMAS_INICIO, type TemaKey } from "@/services/chamadas";
+import type { Place } from "@/types/borai";
 import { VerboQueTroca } from "@/components/VerboQueTroca";
 import { dividirPergunta } from "@/services/verbos";
 import { tocarSino } from "@/services/sinoSom";
@@ -76,9 +77,14 @@ export default function Inicio() {
     // parceiros de verdade chegando do motor: a tela se refaz com eles
     useMotorStore((s) => s.lugares);
     const places = catalogo.places();
-    const near = useMemo(() => [...places].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6), [places]);
-    const early = useMemo(
-        () => places.filter((p) => p.category === "experiencias" || p.category === "passeios").sort((a, b) => b.rating - a.rating)[0],
+    // Perto de você: só o que tem distância de verdade (a cidade grande e o parceiro do motor ainda não têm)
+    const near = useMemo(
+        () => places.filter((p) => p.region !== "cidade" && p.origem !== "motor" && p.distanceKm > 0).sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6),
+        [places],
+    );
+    // Faixas de tema: só as que têm várias opções (nunca uma sozinha)
+    const faixas = useMemo(
+        () => TEMAS_INICIO.map((key) => ({ key, lugares: lugaresDoTema(places, key) })).filter((f) => f.lugares.length >= MIN_FAIXA),
         [places],
     );
     const ready = catalogo.conversations();
@@ -224,19 +230,18 @@ export default function Inicio() {
 
             {places.length ? (
                 <>
+                    {faixas.slice(0, 1).map((f) => (
+                        <Faixa key={f.key} tema={f.key} lugares={f.lugares} />
+                    ))}
                     <SectionTitle title={t("inicio.perto")} action={t("inicio.verTodos")} onAction={() => router.push("/explorar")} />
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
                         {near.map((p) => (
                             <PlaceCard key={p.id} place={p} />
                         ))}
                     </ScrollView>
-                    {early ? (
-                        <>
-                            <View style={{ height: 24 }} />
-                            <SectionTitle title={t("inicio.amanhecer")} />
-                            <PlaceCard place={early} wide />
-                        </>
-                    ) : null}
+                    {faixas.slice(1).map((f) => (
+                        <Faixa key={f.key} tema={f.key} lugares={f.lugares} topo />
+                    ))}
                 </>
             ) : (
                 <FirstHere
@@ -251,7 +256,37 @@ export default function Inicio() {
     );
 }
 
+/** Uma faixa de tema: título divertido, uma frase curta e "Ver todos" que abre o Explorar com o tema. */
+function Faixa({ tema, lugares, topo }: { tema: TemaKey; lugares: Place[]; topo?: boolean }) {
+    const { t } = useI18n();
+    const router = useRouter();
+    const ver = () => router.push({ pathname: "/explorar", params: { chamada: tema } });
+    return (
+        <View style={[styles.faixa, topo && { marginTop: 24 }]}>
+            <View style={styles.faixaTopo}>
+                <View style={{ flex: 1 }}>
+                    <Text style={styles.faixaTitulo}>{t(`inicio.temas.${tema}.titulo`)}</Text>
+                    <Text style={styles.faixaDica}>{t(`inicio.temas.${tema}.dica`)}</Text>
+                </View>
+                <Pressable onPress={ver} hitSlop={8} accessibilityRole="link" accessibilityLabel={`${t("inicio.verTodos")}: ${t(`inicio.temas.${tema}.titulo`)}`}>
+                    <Text style={styles.faixaVer}>{t("inicio.verTodos")}</Text>
+                </Pressable>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
+                {lugares.map((p) => (
+                    <PlaceCard key={p.id} place={p} />
+                ))}
+            </ScrollView>
+        </View>
+    );
+}
+
 const styles = StyleSheet.create({
+    faixa: { marginBottom: 24 },
+    faixaTopo: { flexDirection: "row", alignItems: "flex-end", gap: 12, marginBottom: 12 },
+    faixaTitulo: { fontFamily: theme.font.title, fontSize: 18, color: c.text.primary, letterSpacing: -0.3 },
+    faixaDica: { fontSize: 13, lineHeight: 18, color: c.text.secondary, marginTop: 2 },
+    faixaVer: { color: c.primary, fontWeight: "600", fontSize: 14, paddingBottom: 2 },
     top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     chatBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
     subTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2, marginBottom: 14 },

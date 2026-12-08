@@ -64,7 +64,12 @@ export default function Explorar() {
     // parceiros de verdade chegando do motor: a tela se refaz com eles
     useMotorStore((s) => s.lugares);
     const places = catalogo.places();
-    const chamadas = useMemo(() => chamadasComLugares(places), [places]);
+    // tema do Início ("Essa noite"...) aparece na fileira só quando a pessoa veio por ele
+    const chamadas = useMemo(() => {
+        const base = chamadasComLugares(places);
+        const tema = acharChamada(chamadaKey);
+        return tema?.tema ? [{ chamada: tema, n: places.filter(tema.filtro).length }, ...base] : base;
+    }, [places, chamadaKey]);
     const ativa = acharChamada(chamadaKey);
     const list = useMemo(() => {
         const words = norm(q).split(/\s+/).filter(Boolean);
