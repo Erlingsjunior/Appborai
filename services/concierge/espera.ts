@@ -7,7 +7,7 @@ export type TemaEspera = "cidade" | "praia" | "serra" | "interior" | "negocios";
 export const TEMAS_ESPERA: TemaEspera[] = ["cidade", "praia", "serra", "interior", "negocios"];
 
 const PALAVRAS: Record<Exclude<TemaEspera, "cidade">, string[]> = {
-    praia: ["praia", "mar", "litoral", "ilha", "surf", "beach", "sea", "island", "playa", "costa", "caicara", "quiosque", "barco", "boat"],
+    praia: ["praia", "mar", "litoral", "ilha", "surf", "beach", "sea", "island", "playa", "costa", "caicara", "quiosque", "barco", "boat", "ilhabela", "ubatuba", "guaruja", "bertioga", "maresias", "caraguatatuba", "cananeia", "paraty", "buzios", "florianopolis", "jericoacoara", "porto de galinhas", "praias"],
     serra: ["serra", "montanha", "frio", "lareira", "fondue", "chale", "mountain", "fireplace", "sierra", "montana", "campos do jordao", "cunha", "pinheiro"],
     negocios: ["reuniao", "negocio", "empresa", "corporativ", "coworking", "cliente", "palestra", "congresso", "convencao", "business", "meeting", "conference", "office", "reunion", "negocios"],
     interior: ["interior", "cachoeira", "fazenda", "campo", "rafting", "trilha", "waterfall", "farm", "countryside", "cascada", "termas", "brotas", "socorro", "holambra"],

@@ -16,6 +16,7 @@ test("espera: o cenário vem do pedido; sem pista, da régua; sem nada, cidade",
     assert.equal(temaDaEspera("marcar um jantar"), "cidade", "'mar' só no começo da palavra");
     assert.equal(temaDaEspera("reunião com cliente e jantar de negócios"), "negocios");
     assert.equal(temaDaEspera("business meeting downtown"), "negocios");
+    assert.equal(temaDaEspera("Fim de semana romântico em Ilhabela"), "praia", "praias conhecidas pelo nome");
 });
 
 test("espera: ícones em ciclo começando no sino, e as frases de efeito nos 3 idiomas", () => {

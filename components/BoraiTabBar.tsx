@@ -37,6 +37,22 @@ export const TAB_BAR_HEIGHT = 64;
 const SINO_BOLA = 50;
 const SINO_BOLHA = 58;
 const BORDA_SINO = (TAB_BAR_HEIGHT - SINO_BOLHA) / 2;
+const SINO_TAB = SINO_BOLHA + 8;
+const RECUO = 6;
+
+/**
+ * Onde fica cada aba, pela largura da barra: 4 abas iguais e o sino (largura fixa) no meio.
+ * Conta pela barra inteira (e não pelo onLayout de cada aba) porque, na web, o sino muda de lugar
+ * sem mudar de tamanho quando a tela alarga, e aí o navegador não avisa; a bolha ficava para trás.
+ */
+export function caixaDaAba(nome: string, largura: number): { x: number; width: number } | undefined {
+    const i = ORDER.indexOf(nome);
+    if (i < 0 || largura <= 0) return undefined;
+    const comum = (largura - RECUO * 2 - SINO_TAB) / (ORDER.length - 1);
+    let x = RECUO;
+    for (let k = 0; k < i; k++) x += ORDER[k] === "concierge" ? SINO_TAB : comum;
+    return { x, width: nome === "concierge" ? SINO_TAB : comum };
+}
 
 export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const insets = useSafeAreaInsets();
@@ -47,7 +63,7 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
     const ajustes = usePerfilStore((s) => (user ? s.porConta[user.uid] : undefined));
     const visivel = perfilVisivel(user ? { uid: user.uid, name: user.name, handle: user.handle, photoURL: user.photoURL } : null, ajustes);
 
-    const [boxes, setBoxes] = useState<Record<string, LayoutRectangle>>({});
+    const [largura, setLargura] = useState(0);
     const x = useRef(new Animated.Value(0)).current;
     const w = useRef(new Animated.Value(0)).current;
     /** distância da bolha até o alto e o pé da barra: 6 nas abas comuns, 3 no sino (bolha redonda) */
@@ -58,7 +74,9 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
     const bottom = Math.max(insets.bottom, 12);
 
     const activeName = state.routes[state.index]?.name;
-    const box = boxes[activeName];
+    const box = caixaDaAba(activeName, largura);
+    const bx0 = box?.x ?? 0;
+    const bw0 = box?.width ?? 0;
 
     // Trocou de aba: o menu sempre volta.
     useEffect(() => setHidden(false), [state.index, setHidden]);
@@ -66,15 +84,15 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
     // No sino, a bolha vira um círculo perfeito em volta dele (mesma largura e altura, centrada).
     const noSino = activeName === "concierge";
     useEffect(() => {
-        if (!box) return;
-        const bx = noSino ? box.x + (box.width - SINO_BOLHA) / 2 : box.x;
-        const bw = noSino ? SINO_BOLHA : box.width;
+        if (!bw0) return;
+        const bx = noSino ? bx0 + (bw0 - SINO_BOLHA) / 2 : bx0;
+        const bw = noSino ? SINO_BOLHA : bw0;
         Animated.parallel([
             Animated.spring(x, { toValue: bx, useNativeDriver: false, friction: 9, tension: 80 }),
             Animated.spring(w, { toValue: bw, useNativeDriver: false, friction: 9, tension: 80 }),
             Animated.spring(borda, { toValue: noSino ? BORDA_SINO : 6, useNativeDriver: false, friction: 9, tension: 80 }),
         ]).start();
-    }, [box, x, w, borda, noSino]);
+    }, [bx0, bw0, x, w, borda, noSino]);
 
     useEffect(() => {
         Animated.timing(shift, { toValue: hidden ? TAB_BAR_HEIGHT + bottom + 24 : 0, duration: 220, useNativeDriver: true }).start();
@@ -89,10 +107,6 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
         const onPress = () => {
             const ev = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!focused && !ev.defaultPrevented) navigation.navigate(route.name, route.params);
-        };
-        const onLayout = (e: { nativeEvent: { layout: LayoutRectangle } }) => {
-            const l = e.nativeEvent.layout;
-            setBoxes((b) => (b[name]?.x === l.x && b[name]?.width === l.width ? b : { ...b, [name]: l }));
         };
 
         if (name === "concierge") {
@@ -114,7 +128,6 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
                 <Pressable
                     key={route.key}
                     onPress={tocar}
-                    onLayout={onLayout}
                     accessibilityRole="button"
                     accessibilityState={focused ? { selected: true } : {}}
                     accessibilityLabel={label}
@@ -148,7 +161,6 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
             <Pressable
                 key={route.key}
                 onPress={onPress}
-                onLayout={onLayout}
                 accessibilityRole="button"
                 accessibilityState={focused ? { selected: true } : {}}
                 accessibilityLabel={label}
@@ -165,7 +177,7 @@ export function BoraiTabBar({ state, descriptors, navigation }: BottomTabBarProp
     return (
         <Animated.View pointerEvents="box-none" style={[styles.wrap, { bottom, transform: [{ translateY: shift }] }]}>
             <View style={styles.shadow}>
-                <BlurView intensity={80} tint="light" experimentalBlurMethod="dimezisBlurView" style={styles.glass}>
+                <BlurView intensity={80} tint="light" experimentalBlurMethod="dimezisBlurView" style={styles.glass} onLayout={(e: { nativeEvent: { layout: LayoutRectangle } }) => setLargura(e.nativeEvent.layout.width)}>
                     {box ? <Animated.View style={[styles.active, { left: x, width: w, top: borda, bottom: borda, borderRadius: 30 }]} /> : null}
                     {ORDER.map(renderTab)}
                     {/* filete do vidro por cima: assim a borda não empurra a bolha (que fica centrada no sino) */}
@@ -190,7 +202,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         height: TAB_BAR_HEIGHT,
-        paddingHorizontal: 6,
+        paddingHorizontal: RECUO,
         borderRadius: theme.borderRadius.full,
         overflow: "hidden",
         // Vidro: fundo translúcido + desfoque forte + filete branco bem leve (o filete é a View "filete").
@@ -225,7 +237,7 @@ const styles = StyleSheet.create({
         marginHorizontal: 2,
     },
     pillText: { color: "#fff", fontFamily: theme.font.title, fontSize: 13 },
-    sinoTab: { width: SINO_BOLHA + 8, alignItems: "center", justifyContent: "center", height: "100%" },
+    sinoTab: { width: SINO_TAB, alignItems: "center", justifyContent: "center", height: "100%" },
     sinoBola: { width: SINO_BOLA, height: SINO_BOLA, borderRadius: SINO_BOLA / 2, alignItems: "center", justifyContent: "center" },
     ring: { borderWidth: 1.5, borderRadius: 15, padding: 1.5 },
 });

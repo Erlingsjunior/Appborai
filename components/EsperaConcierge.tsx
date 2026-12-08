@@ -240,9 +240,7 @@ export function EsperaConcierge({ ativo = true, onFim, calmoForcado, pedido, reg
                         ))}
                     </>
                 )}
-                {/* fundo da bolinha: a cor do ícone bem clarinha */}
-                <Animated.View style={[styles.bola, { backgroundColor: `${cor}1F`, borderColor: cor }, estBola]}>
-                    <View style={styles.bolaBranca} />
+                <Animated.View style={[styles.bola, { borderColor: cor }, estBola]}>
                     <DesenhoDoPlop i={atual} tamanho={44} />
                 </Animated.View>
             </View>
@@ -283,6 +281,7 @@ const styles = StyleSheet.create({
         height: BOLA,
         borderRadius: BOLA / 2,
         borderWidth: 2,
+        backgroundColor: "#FFFFFF",
         alignItems: "center",
         justifyContent: "center",
         shadowColor: "#08566E",
@@ -291,7 +290,6 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 4 },
         elevation: 5,
     },
-    bolaBranca: { ...StyleSheet.absoluteFillObject, borderRadius: BOLA / 2, backgroundColor: "rgba(255,255,255,0.75)" },
     onda: { position: "absolute", width: BOLA, height: BOLA, borderRadius: BOLA / 2, borderWidth: 2 },
     malha: { position: "absolute", left: -60, top: -60 },
     choque: { position: "absolute", width: BOLA, height: BOLA, borderRadius: BOLA / 2 },
