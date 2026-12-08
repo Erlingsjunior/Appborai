@@ -215,6 +215,8 @@
     "tirarFiltro": "Remove filter"
   },
   "lugar": {
+    "exemplo": "Example",
+    "exemploSemReserva": "Example place for the test phase: you can look, booking is not open yet.",
     "pedidoConcierge": "I'd like to book at {lugar}",
     "nota": "rating",
     "visitasComprovadas": "verified visits",

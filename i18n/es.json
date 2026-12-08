@@ -215,6 +215,8 @@
     "tirarFiltro": "Quitar filtro"
   },
   "lugar": {
+    "exemplo": "Ejemplo",
+    "exemploSemReserva": "Lugar de ejemplo de la fase de prueba: puedes verlo, aún no se puede reservar.",
     "pedidoConcierge": "Quiero reservar en {lugar}",
     "nota": "nota",
     "visitasComprovadas": "visitas comprobadas",

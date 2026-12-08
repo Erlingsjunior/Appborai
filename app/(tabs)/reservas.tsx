@@ -91,7 +91,7 @@ function TicketCard({ b, aberto, onToggle }: { b: Booking; aberto: boolean; onTo
             ) : b.status === "sugerida" || b.status === "recusada" || b.status === "faltou" ? (
                 <View style={styles.qrWrap}>
                     <Ionicons name={b.status === "sugerida" ? "time-outline" : b.status === "faltou" ? "alert-circle-outline" : "compass-outline"} size={28} color={c.sun} />
-                    <Text style={styles.qrHint}>{b.status === "sugerida" ? t("reservas.sugeriuOutro", { quando: quandoSugerido(b, t) }) : b.status === "faltou" ? t("reservas.faltouTexto") : b.motivo === "nota_baixa" ? t("reservas.recusadaNotaBaixa") : t("reservas.recusadaTexto")}</Text>
+                    <Text style={styles.qrHint}>{b.status === "sugerida" ? t("reservas.sugeriuOutro", { quando: quandoSugerido(b, t) }) : b.status === "faltou" ? t("reservas.faltouTexto") : b.motivo === "nota_baixa" ? t("reservas.recusadaNotaBaixa") : b.motivo === "exemplo" ? t("lugar.exemploSemReserva") : t("reservas.recusadaTexto")}</Text>
                     <Button compact variant="suave" label={t("reservas.pedirConcierge")} icon="chatbubble-ellipses-outline" onPress={() => router.push("/concierge")} />
                 </View>
             ) : b.status === "aguardando" ? (

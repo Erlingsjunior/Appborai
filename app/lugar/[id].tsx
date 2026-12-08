@@ -134,6 +134,8 @@ export default function Lugar() {
     const send = useConciergeStore((s) => s.send);
     const [sheet, setSheet] = useState(false);
     const [allReviews, setAllReviews] = useState(false);
+    // lugar de exemplo do motor: dá para ver, não dá para reservar
+    const reservavel = place?.reservavel !== false;
 
     const back = () => (router.canGoBack() ? router.back() : router.replace("/inicio"));
 
@@ -190,7 +192,7 @@ export default function Lugar() {
                 </Gallery>
 
                 <View style={styles.body}>
-                    {place.origem !== "motor" ? <DemoBadge style={{ marginBottom: 6 }} /> : null}
+                    {place.origem !== "motor" ? <DemoBadge style={{ marginBottom: 6 }} /> : place.exemplo ? <DemoBadge style={{ marginBottom: 6 }} texto={t("lugar.exemplo")} /> : null}
                     <Text style={styles.name}>{place.name}</Text>
                     <Text style={styles.kind}>
                         {t(`subtipos.${place.subtype}`)} · {place.city}
@@ -414,10 +416,14 @@ export default function Lugar() {
                         <Sino size={24} color={c.primary} />
                         <Text style={styles.ctaTitle}>{t("lugar.ctaTitulo")}</Text>
                         <Button compact label={t("lugar.ctaBotao")} onPress={askConcierge} style={{ paddingHorizontal: 20 }} />
-                        <Pressable onPress={() => setSheet(true)} accessibilityRole="button" style={styles.ctaLink} hitSlop={8}>
-                            <Ionicons name="time-outline" size={16} color={c.primary} />
-                            <Text style={styles.ctaLinkText}>{t("lugar.verHorarios")}</Text>
-                        </Pressable>
+                        {reservavel ? (
+                            <Pressable onPress={() => setSheet(true)} accessibilityRole="button" style={styles.ctaLink} hitSlop={8}>
+                                <Ionicons name="time-outline" size={16} color={c.primary} />
+                                <Text style={styles.ctaLinkText}>{t("lugar.verHorarios")}</Text>
+                            </Pressable>
+                        ) : (
+                            <Text style={[styles.infoDica, { textAlign: "center" }]}>{t("lugar.exemploSemReserva")}</Text>
+                        )}
                     </View>
 
                     <View style={{ marginTop: 26 }}>
@@ -435,17 +441,19 @@ export default function Lugar() {
                         <Text style={styles.footUn}> {unidade}</Text>
                     </Text>
                 </View>
-                <Pressable
-                    onPress={() => setSheet(true)}
-                    style={({ pressed }) => [styles.footRound, pressed && { backgroundColor: "#D6EAF0" }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("lugar.verHorarios")}
-                >
-                    <Ionicons name="calendar-outline" size={20} color={c.primary} />
-                </Pressable>
+                {reservavel ? (
+                    <Pressable
+                        onPress={() => setSheet(true)}
+                        style={({ pressed }) => [styles.footRound, pressed && { backgroundColor: "#D6EAF0" }]}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("lugar.verHorarios")}
+                    >
+                        <Ionicons name="calendar-outline" size={20} color={c.primary} />
+                    </Pressable>
+                ) : null}
                 <Button compact label={t("pagina.pedirConcierge")} onPress={askConcierge} style={{ paddingHorizontal: 18 }} />
             </View>
-            <BookingSheet place={place} open={sheet} onClose={() => setSheet(false)} />
+            {reservavel ? <BookingSheet place={place} open={sheet} onClose={() => setSheet(false)} /> : null}
         </SafeAreaView>
     );
 }

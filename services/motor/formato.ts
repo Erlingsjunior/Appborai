@@ -33,6 +33,14 @@ export type LugarMotor = {
     estrelas?: EstrelasMotor;
     /** 0,25 a 1: nota baixa desce na lista (a ordem já vem do motor). */
     visibilidade?: number;
+    /** lugar de exemplo (fase de teste): id "demo-<id do catálogo>" */
+    demo?: boolean;
+    /** false: não aceita pedido (POST /viajante/pedidos responde 409) */
+    reservavel?: boolean;
+    /** categoria do app (comer, beber, hospedagem…), mandada nos lugares de exemplo */
+    categoria?: string;
+    /** frase curta do momento ("Mesa livre às 19h30"), já no idioma pedido */
+    agora?: string | null;
 };
 
 export type EstrelasMotor = { media?: number | null; total?: number; novo?: boolean; baixa?: boolean };
@@ -41,6 +49,9 @@ export type PaginaMotor = LugarMotor & {
     descricao?: string;
     fotos?: { url: string; ordem?: number }[];
     horarios?: { dias?: string; abre?: string; fecha?: string }[];
+    /** lugares de exemplo mandam um horário só */
+    horario?: { abre?: string; fecha?: string };
+    tags?: string[];
     slots?: string[];
     acessibilidade?: boolean;
     pet?: boolean;
@@ -96,7 +107,10 @@ const CATEGORIA_DO_SUBTIPO: Record<string, Category> = {
     translado: "transporte", motorista: "transporte",
 };
 
-export function categoriaDe(tipo?: string, subtipo?: string): Category {
+const CATEGORIAS: Category[] = ["comer", "beber", "experiencias", "passeios", "bemestar", "cultura", "hospedagem", "trabalho", "transporte"];
+
+export function categoriaDe(tipo?: string, subtipo?: string, categoria?: string): Category {
+    if (categoria && CATEGORIAS.includes(categoria as Category)) return categoria as Category;
     if (subtipo && CATEGORIA_DO_SUBTIPO[subtipo]) return CATEGORIA_DO_SUBTIPO[subtipo];
     if (tipo === "anfitriao") return "hospedagem";
     if (tipo === "prestador") return "experiencias";
@@ -142,11 +156,13 @@ function agoraDoParceiro(min?: number | null): Txt {
 
 /** Lugar da vitrine do motor → Place do app (a página completa, se já veio, completa o resto). */
 export function lugarDoMotor(l: LugarMotor, p?: PaginaMotor | null): Place {
-    const category = categoriaDe(p?.tipo ?? l.tipo, p?.subtipo ?? l.subtipo);
+    const category = categoriaDe(p?.tipo ?? l.tipo, p?.subtipo ?? l.subtipo, p?.categoria ?? l.categoria);
+    const agoraTexto = (p?.agora ?? l.agora ?? "").trim();
+    const exemplo = !!(p?.demo ?? l.demo);
     const priceFrom = num(p?.precoAPartirDeBRL ?? l.precoAPartirDeBRL);
     const fotos = [...(p?.fotos ?? [])].sort((a, b) => num(a.ordem) - num(b.ordem)).map((f) => fotoValida(f.url)).filter((u): u is string => !!u);
     const capa = fotoValida(l.foto) ?? fotos[0];
-    const h = p?.horarios?.[0];
+    const h = p?.horarios?.[0] ?? p?.horario;
     return {
         id: l.id,
         name: (p?.nome ?? l.nome ?? "").trim(),
@@ -162,15 +178,17 @@ export function lugarDoMotor(l: LugarMotor, p?: PaginaMotor | null): Place {
         opens: h?.abre ?? "",
         closes: h?.fecha ?? "",
         description: txt(p?.descricao),
-        now: agoraDoParceiro(p?.tempoRespostaMin ?? l.tempoRespostaMin),
+        now: agoraTexto ? txt(agoraTexto) : agoraDoParceiro(p?.tempoRespostaMin ?? l.tempoRespostaMin),
         menu: [],
-        tags: [],
+        tags: (p?.tags ?? []).filter((s) => typeof s === "string" && s.trim()).map((s) => txt(s)),
         ...(capa ? { photoKey: capa } : {}),
         ...(fotos.length ? { gallery: fotos } : {}),
         colors: CORES[category],
         reviews: [],
         slots: (p?.slots ?? []).filter((s) => /^\d{2}:\d{2}$/.test(s)),
         origem: "motor",
+        ...(exemplo ? { exemplo: true } : {}),
+        ...((p?.reservavel ?? l.reservavel) === false || exemplo ? { reservavel: false } : {}),
         totalAvaliacoes: num((p?.estrelas ?? l.estrelas)?.total ?? p?.avaliacoes?.total ?? l.total),
         ...((p?.estrelas ?? l.estrelas)?.novo ? { notaNova: true } : {}),
         ...(typeof (p?.pontuacao?.pontos ?? l.pontos) === "number" ? { pontos: Math.max(0, Math.min(100, Math.round((p?.pontuacao?.pontos ?? l.pontos)!))) } : {}),

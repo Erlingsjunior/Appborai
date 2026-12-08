@@ -85,6 +85,12 @@ export const useBookingsStore = create<BookingsState>((set, get) => {
         ),
         comentarios: {},
         add: (b) => {
+            // lugar de exemplo do motor: não aceita pedido (o motor responderia 409); já fica recusado, sem enviar
+            if (catalogo.place(b.placeId)?.reservavel === false) {
+                const exemplo: Booking = { id: `bk-${Date.now()}-${seq++}`, code: "", ...b, status: "recusada", motivo: "exemplo", detail: b.detail ?? NO_DETAIL };
+                set((s) => ({ bookings: [exemplo, ...s.bookings] }));
+                return exemplo;
+            }
             const doMotor = motorLigado && catalogo.place(b.placeId)?.origem === "motor";
             // parceiro de verdade: o código curto vem do motor quando o dono aceita
             const booking: Booking = { id: `bk-${Date.now()}-${seq++}`, code: doMotor ? "" : code(), status: "aguardando", ...b, detail: b.detail ?? catalogo.place(b.placeId)?.bookingDetail ?? NO_DETAIL };

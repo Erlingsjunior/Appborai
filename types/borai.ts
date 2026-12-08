@@ -69,6 +69,10 @@ export type Place = {
     bookingDetail?: Txt;
     /** veio da vitrine do motor (parceiro de verdade); sem isso, é da demonstração */
     origem?: "motor";
+    /** lugar de EXEMPLO do motor (fase de teste): aparece, mas não aceita reserva */
+    exemplo?: boolean;
+    /** false: o botão de reservar some (o motor responde 409 a um pedido) */
+    reservavel?: boolean;
 };
 
 export type Traveller = {

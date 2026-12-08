@@ -312,13 +312,15 @@ export function Avatar({
 
 /* ───────────── Selo "Demonstração" (só com o modo demonstração ligado) ───────────── */
 
-export function DemoBadge({ style }: { style?: StyleProp<ViewStyle> }) {
+export function DemoBadge({ style, texto }: { style?: StyleProp<ViewStyle>; texto?: string }) {
     const { t } = useI18n();
-    if (!MODO_DEMO) return null;
+    // com texto próprio (ex.: "Exemplo" nos lugares de teste do motor), aparece mesmo fora da demonstração
+    if (!MODO_DEMO && !texto) return null;
+    const rotulo = texto ?? t("demo.selo");
     return (
-        <View style={[s.demo, style]} accessibilityRole="text" accessibilityLabel={t("demo.selo")}>
+        <View style={[s.demo, style]} accessibilityRole="text" accessibilityLabel={rotulo}>
             <Ionicons name="color-palette-outline" size={12} color="#8A5A12" />
-            <Text style={s.demoText}>{t("demo.selo")}</Text>
+            <Text style={s.demoText}>{rotulo}</Text>
         </View>
     );
 }

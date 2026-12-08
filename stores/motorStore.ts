@@ -16,6 +16,9 @@ type MotorState = {
     carregarLugar: (id: string) => Promise<void>;
 };
 
+/** Lugar de exemplo do motor ("demo-<id>") que a demonstração do aparelho já mostra, com fotos: não repete. */
+const jaNaDemonstracao = (l: LugarMotor) => !!l.demo && catalogo.demo && l.id.startsWith("demo-") && catalogo.place(l.id.slice(5)) !== undefined;
+
 export const useMotorStore = create<MotorState>((set, get) => ({
     lugares: [],
     paginas: {},
@@ -25,7 +28,7 @@ export const useMotorStore = create<MotorState>((set, get) => ({
             const { lugares } = await chamarMotor<{ lugares: LugarMotor[] }>("/lugares");
             if (!Array.isArray(lugares)) return;
             const paginas = get().paginas;
-            set({ lugares: lugares.filter((l) => l?.id && l?.nome).map((l) => lugarDoMotor(l, paginas[l.id])) });
+            set({ lugares: lugares.filter((l) => l?.id && l?.nome && !jaNaDemonstracao(l)).map((l) => lugarDoMotor(l, paginas[l.id])) });
         } catch {
             // sem motor agora: fica com o que já tinha
         }
