@@ -6,9 +6,22 @@
  */
 import React from "react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import Svg, { Circle, Ellipse, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
 import { Sino } from "@/components/Brand/Sino";
 import type { TemaEspera } from "@/services/concierge/espera";
+
+/** Prancha de surfe em ícone de linha (minimalista): bico apontado, rabeta em V, linha do meio e quilha. */
+export function Prancha({ tamanho = 44, cor = "#1F8FB0" }: { tamanho?: number; cor?: string }) {
+    return (
+        <Svg width={tamanho} height={tamanho} viewBox="0 0 48 48" fill="none" stroke={cor} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+            <G transform="rotate(-45 24 24)">
+                <Path d="M45 24 C36 14.5 15 15 4 19.5 L8 24 L4 28.5 C15 33 36 33.5 45 24 Z" />
+                <Path d="M22 24 L39 24" />
+                <Path d="M11 24 C12.5 21 15.5 20.5 17.5 22" />
+            </G>
+        </Svg>
+    );
+}
 
 /** Coco verde com canudo. */
 export function Coco({ tamanho = 24 }: { tamanho?: number }) {
@@ -66,7 +79,7 @@ export function Caranguejo({ tamanho = 22 }: { tamanho?: number }) {
     );
 }
 
-type Desenhada = "sino" | "coco" | "rede" | "urso" | "caranguejo";
+type Desenhada = "sino" | "prancha" | "coco" | "rede" | "urso" | "caranguejo";
 export type IconePlop = { icone?: keyof typeof MaterialCommunityIcons.glyphMap; desenho?: Desenhada; cor: string };
 
 /** O começo de todo ciclo: o sino do concierge, o aperto de mãos e o dinheiro. */
@@ -79,7 +92,7 @@ export const COMECO: IconePlop[] = [
 /** A turma de cada pedido, depois do começo; e volta ao sino. */
 export const TURMA_DO_PLOP: Record<TemaEspera, IconePlop[]> = {
     praia: [
-        { icone: "surfing", cor: "#1F8FB0" },
+        { desenho: "prancha", cor: "#1F8FB0" },
         { icone: "volleyball", cor: "#E9A23B" },
         { icone: "shark-fin", cor: "#3E5C6B" },
         { icone: "umbrella-beach", cor: "#D64550" },
@@ -158,6 +171,8 @@ export function DesenhoDoPlop({ i, tamanho }: { i: IconePlop; tamanho: number })
     switch (i.desenho) {
         case "sino":
             return <Sino size={tamanho} color={i.cor} strokeWidth={2.2} />;
+        case "prancha":
+            return <Prancha tamanho={tamanho * 1.1} cor={i.cor} />;
         case "coco":
             return <Coco tamanho={tamanho * 0.9} />;
         case "rede":
