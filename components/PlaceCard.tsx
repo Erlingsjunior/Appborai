@@ -12,6 +12,7 @@ import { useI18n } from "@/hooks/useI18n";
 import { Photo } from "@/components/UI";
 import { Coracao } from "@/components/Coracao";
 import { cidadeEDistancia } from "@/services/perto";
+import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 
 const c = theme.colors;
 
@@ -24,6 +25,8 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
     const router = useRouter();
     const { t, language } = useI18n();
     const tx = useTx();
+    // com a localização ligada, a distância de exemplo da demonstração (medida de São Paulo) não aparece
+    const comGps = usePertoStore((s) => pertoAtivo(s) === "gps");
     const perto = typeof place.pertoKm === "number" ? cidadeEDistancia(place.city, place.pertoKm, language) : "";
     return (
         <Pressable
@@ -54,7 +57,7 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
                         <Ionicons name="qr-code-outline" size={12} color={c.text.secondary} />
                         <Text style={styles.distText}>{t("comum.visitas", { n: place.visits })}</Text>
                     </View>
-                    {place.origem !== "motor" && !perto ? (
+                    {place.origem !== "motor" && !perto && !comGps ? (
                         <View style={styles.dist}>
                             <Ionicons name="navigate" size={12} color={c.text.secondary} />
                             <Text style={styles.distText}>{distanceLabel(place.distanceKm, language)}</Text>

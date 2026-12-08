@@ -74,7 +74,9 @@ export default function Explorar() {
     const pertoHoje = usePertoStore((s) => s.hoje);
     const rotuloPerto = useRotuloPerto();
     // Perto de mim com posição: os lugares até 40 km, do mais perto ao mais longe (vindos do motor)
-    const usarPerto = perto === "gps" && pertoHoje.length > 0;
+    // tema vindo do Início sem nada no raio de hoje: mostra todos (a tela nunca fica vazia)
+    const temaPerto = acharChamada(chamadaKey);
+    const usarPerto = perto === "gps" && pertoHoje.some((p) => !temaPerto || temaPerto.filtro(p));
     const places = usarPerto ? pertoHoje : catalogo.places();
     // tema do Início ("Essa noite"...) aparece na fileira só quando a pessoa veio por ele
     const chamadas = useMemo(() => {

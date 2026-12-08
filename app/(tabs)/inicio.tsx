@@ -31,6 +31,7 @@ import { primeiroNome } from "@/services/auth/contaTagged";
 import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 import { soDoFimDeSemana } from "@/services/perto";
 import { PedirLocalizacao } from "@/components/PedirLocalizacao";
+import { useRotuloPerto } from "@/components/ChipPerto";
 
 const c = theme.colors;
 /** recuo da pergunta, uns dois tabs, como continuação do "Bom dia, Fulano," */
@@ -87,6 +88,7 @@ export default function Inicio() {
     const pertoHoje = usePertoStore((s) => s.hoje);
     const pertoFds = usePertoStore((s) => s.fds);
     const usarPerto = perto === "gps" && pertoHoje.length > 0;
+    const rotuloPerto = useRotuloPerto();
     // Perto de você: só o que tem distância de verdade (a cidade grande e o parceiro do motor ainda não têm)
     const near = useMemo(
         () =>
@@ -150,7 +152,7 @@ export default function Inicio() {
                     accessibilityState={{ expanded: regioes }}
                 >
                     <Ionicons name="location" size={14} color={c.primary} />
-                    <Text style={styles.cityText}>{t("inicio.regiao")}</Text>
+                    <Text style={styles.cityText}>{perto ? rotuloPerto : t("inicio.regiao")}</Text>
                     <Ionicons name={regioes ? "chevron-up" : "chevron-down"} size={14} color={c.primary} />
                 </Pressable>
                 <DemoBadge />
