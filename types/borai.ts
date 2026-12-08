@@ -41,6 +41,8 @@ export type Place = {
     visits: number; // visitas comprovadas pelo QR Code
     /** Quantas avaliações a nota tem (motor). Sem o número, vale `visits`. */
     totalAvaliacoes?: number;
+    /** O motor disse "Novo" (menos de 3 avaliações) */
+    notaNova?: boolean;
     /** Pontuação Boraí (0 a 100) que vem do motor; na demonstração não existe. */
     pontos?: number;
     distanceKm: number;
@@ -103,6 +105,8 @@ export type Booking = {
     qr?: string;
     /** outro dia ou horário que o lugar sugeriu */
     sugestao?: { dia?: string; horario?: string };
+    /** por que o lugar recusou ("nota_baixa" = pela nota do viajante) */
+    motivo?: string;
     /** o pedido não chegou ao motor (sem internet): dá para tentar de novo */
     naoEnviado?: boolean;
     /** nota já dada (feitas) */

@@ -20,3 +20,9 @@ export function estrelasDe(nota: number | null | undefined, total: number | null
 export function notaTexto(nota: number, idioma: string): string {
     return nota.toLocaleString(idioma, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
+
+/** Estrelas de um lugar: o "Novo" do motor vale; sem o total, conta as visitas (demonstração). */
+export function estrelasDoLugar(p: { rating: number; visits: number; totalAvaliacoes?: number; notaNova?: boolean }): Estrelas {
+    const total = p.totalAvaliacoes ?? p.visits;
+    return p.notaNova ? { novo: true, total } : estrelasDe(p.rating, total);
+}

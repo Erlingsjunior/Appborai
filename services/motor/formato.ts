@@ -29,7 +29,13 @@ export type LugarMotor = {
     temDesconto?: boolean;
     /** Pontuação Boraí do parceiro (0 a 100), calculada no motor. */
     pontos?: number;
+    /** Nota em estrelas, pronta no motor: média com uma casa, null com menos de 3 avaliações. */
+    estrelas?: EstrelasMotor;
+    /** 0,25 a 1: nota baixa desce na lista (a ordem já vem do motor). */
+    visibilidade?: number;
 };
+
+export type EstrelasMotor = { media?: number | null; total?: number; novo?: boolean; baixa?: boolean };
 
 export type PaginaMotor = LugarMotor & {
     descricao?: string;
@@ -63,6 +69,7 @@ export type PedidoMotor = {
     obs?: string;
     estado: EstadoPedido;
     sugestao?: { dia?: string; horario?: string };
+    /** "nota_baixa" quando o lugar recusou pela nota do viajante */
     motivo?: string;
     qr?: { codigo: string; curto?: string };
     avaliado?: boolean;
@@ -144,7 +151,7 @@ export function lugarDoMotor(l: LugarMotor, p?: PaginaMotor | null): Place {
         subtype: p?.subtipo ?? l.subtipo ?? "",
         city: (p?.localAproximado?.cidade || l.cidade || "").trim(),
         region: regiaoDe(p?.localAproximado?.regiao || l.regiao),
-        rating: num(p?.avaliacoes?.media ?? l.media),
+        rating: num((p?.estrelas ?? l.estrelas)?.media ?? p?.avaliacoes?.media ?? l.media),
         visits: num(p?.visitas ?? l.visitas),
         distanceKm: 0,
         price: nivelDoPreco(priceFrom),
@@ -161,7 +168,8 @@ export function lugarDoMotor(l: LugarMotor, p?: PaginaMotor | null): Place {
         reviews: [],
         slots: (p?.slots ?? []).filter((s) => /^\d{2}:\d{2}$/.test(s)),
         origem: "motor",
-        totalAvaliacoes: num(p?.avaliacoes?.total ?? l.total),
+        totalAvaliacoes: num((p?.estrelas ?? l.estrelas)?.total ?? p?.avaliacoes?.total ?? l.total),
+        ...((p?.estrelas ?? l.estrelas)?.novo ? { notaNova: true } : {}),
         ...(typeof (p?.pontuacao?.pontos ?? l.pontos) === "number" ? { pontos: Math.max(0, Math.min(100, Math.round((p?.pontuacao?.pontos ?? l.pontos)!))) } : {}),
     };
 }
@@ -275,6 +283,7 @@ export function reservaDoPedido(p: PedidoMotor, agora: Date, base?: Booking): Bo
         pedidoId: p.id,
         ...(p.qr?.codigo ? { qr: p.qr.codigo } : { qr: undefined }),
         ...(p.estado === "sugerido" && p.sugestao ? { sugestao: { ...p.sugestao } } : { sugestao: undefined }),
+        motivo: p.estado === "recusado" && p.motivo ? p.motivo : undefined,
     };
 }
 

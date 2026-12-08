@@ -196,7 +196,7 @@ export default function Lugar() {
                         {t(`subtipos.${place.subtype}`)} · {place.city}
                         {place.origem !== "motor" ? ` · ${distanceLabel(place.distanceKm, language)}` : ""}
                     </Text>
-                    <NotaDoLugar nota={place.rating} total={place.totalAvaliacoes ?? place.visits} />
+                    <NotaDoLugar lugar={place} />
 
                     {pagina.verificado || pagina.respondeRapido ? (
                         <View style={styles.selos}>

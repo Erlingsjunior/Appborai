@@ -26,6 +26,12 @@ export type PontuacaoViajante = {
     totalAvaliacoes: number;
     detalhes: DetalhesPontuacao;
     avaliacoesRecebidas: AvaliacaoRecebida[];
+    /** o motor disse "Novo" (menos de 3 avaliações) */
+    novo?: boolean;
+    /** o motor disse que a nota está baixa (abaixo de 4) */
+    baixa?: boolean;
+    /** texto pronto do motor sobre nota baixa e como melhorar */
+    avisoNotaBaixa?: string;
 };
 
 /** O que GET /viajante/pontuacao manda. */
@@ -35,6 +41,8 @@ export type PontuacaoMotor = {
     notaMedia?: number | null;
     totalAvaliacoes?: number;
     detalhes?: Partial<DetalhesPontuacao>;
+    estrelas?: { media?: number | null; total?: number; novo?: boolean; baixa?: boolean };
+    avisos?: { tipo?: string; texto?: string }[];
     avaliacoesRecebidas?: { id?: string; pedidoId?: string; lugarId?: string; lugarNome?: string; nota?: number; texto?: string; em?: string }[];
 };
 
@@ -48,8 +56,14 @@ export function pontuacaoDoMotor(m: PontuacaoMotor): PontuacaoViajante {
     return {
         pontos,
         nivel: ehNivel(m.nivel) ? m.nivel : "novo",
-        notaMedia: typeof m.notaMedia === "number" ? m.notaMedia : null,
-        totalAvaliacoes: n(m.totalAvaliacoes),
+        notaMedia: typeof m.estrelas?.media === "number" ? m.estrelas.media : typeof m.notaMedia === "number" ? m.notaMedia : null,
+        totalAvaliacoes: n(m.estrelas?.total ?? m.totalAvaliacoes),
+        ...(m.estrelas?.novo ? { novo: true } : {}),
+        ...(m.estrelas?.baixa ? { baixa: true } : {}),
+        ...(() => {
+            const a = (m.avisos ?? []).find((x) => x?.tipo === "nota_baixa" && (x.texto ?? "").trim());
+            return a ? { avisoNotaBaixa: a.texto!.trim() } : {};
+        })(),
         detalhes: { reservasCumpridas: n(d.reservasCumpridas), avaliacoesEscritas: n(d.avaliacoesEscritas), avaliacoesComFoto: n(d.avaliacoesComFoto), faltas: n(d.faltas) },
         avaliacoesRecebidas: (m.avaliacoesRecebidas ?? [])
             .filter((a) => a && a.lugarNome && typeof a.nota === "number")

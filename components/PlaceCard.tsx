@@ -35,7 +35,7 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
                     <Text style={styles.badgeText}>{t(`categorias.${place.category}`)}</Text>
                 </View>
                 <Coracao lugarId={place.id} nome={place.name} size={17} style={styles.coracao} />
-                <SeloEstrelas nota={place.rating} total={place.totalAvaliacoes ?? place.visits} />
+                <SeloEstrelas lugar={place} />
             </Photo>
             <View style={styles.body}>
                 <Text style={styles.name}>{place.name}</Text>

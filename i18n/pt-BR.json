@@ -245,7 +245,8 @@
     "tocarParaQr": "Toque para ver o QR",
     "fecharQr": "Fechar",
     "faltou": "Você não foi",
-    "faltouTexto": "O lugar marcou que você não apareceu. Se não puder ir, cancele antes pelo concierge."
+    "faltouTexto": "O lugar marcou que você não apareceu. Se não puder ir, cancele antes pelo concierge.",
+    "recusadaNotaBaixa": "O lugar não aceitou porque sua nota está abaixo de 4. No Perfil tem dicas para subir. Enquanto isso, o concierge acha outro lugar para você."
   },
   "avaliar": {
     "visitaComprovada": "Visita comprovada",

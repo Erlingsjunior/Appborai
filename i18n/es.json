@@ -245,7 +245,8 @@
     "tocarParaQr": "Toca para ver el QR",
     "fecharQr": "Cerrar",
     "faltou": "No fuiste",
-    "faltouTexto": "El lugar marcó que no llegaste. Si no puedes ir, cancela antes con el conserje."
+    "faltouTexto": "El lugar marcó que no llegaste. Si no puedes ir, cancela antes con el conserje.",
+    "recusadaNotaBaixa": "El lugar no aceptó porque tu nota está por debajo de 4. En tu Perfil hay consejos para subirla. Mientras tanto, el conserje te busca otro lugar."
   },
   "avaliar": {
     "visitaComprovada": "Visita comprobada",

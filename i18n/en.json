@@ -245,7 +245,8 @@
     "tocarParaQr": "Tap to see the QR",
     "fecharQr": "Close",
     "faltou": "You didn't show up",
-    "faltouTexto": "The place marked that you didn't come. If you can't make it, cancel early through the concierge."
+    "faltouTexto": "The place marked that you didn't come. If you can't make it, cancel early through the concierge.",
+    "recusadaNotaBaixa": "The place declined because your rating is below 4. Your Profile has tips to bring it up. Meanwhile, the concierge will find you another place."
   },
   "avaliar": {
     "visitaComprovada": "Verified visit",

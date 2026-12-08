@@ -7,7 +7,9 @@ import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
-import { estrelasDe, notaTexto, type Estrelas } from "@/services/estrelas";
+import { estrelasDe, estrelasDoLugar, notaTexto, type Estrelas } from "@/services/estrelas";
+
+type LugarComNota = Parameters<typeof estrelasDoLugar>[0];
 import { useI18n } from "@/hooks/useI18n";
 
 const c = theme.colors;
@@ -27,9 +29,9 @@ export function LinhaEstrelas({ nota, size = 16 }: { nota: number; size?: number
 }
 
 /** Selo branco para cima da foto dos cards: "★ 4,7" ou "Novo". */
-export function SeloEstrelas({ nota, total, style }: { nota: number | null | undefined; total: number | null | undefined; style?: StyleProp<ViewStyle> }) {
+export function SeloEstrelas({ lugar, style }: { lugar: LugarComNota; style?: StyleProp<ViewStyle> }) {
     const { t, language } = useI18n();
-    const e = estrelasDe(nota, total);
+    const e = estrelasDoLugar(lugar);
     const rotulo = e.novo ? t("estrelas.novo") : notaTexto(e.nota, language);
     return (
         <View style={[styles.selo, style]} accessibilityLabel={e.novo ? t("estrelas.novo") : t("estrelas.deCinco", { nota: rotulo })}>
@@ -40,9 +42,9 @@ export function SeloEstrelas({ nota, total, style }: { nota: number | null | und
 }
 
 /** Linha grande da página do lugar: estrelas + "4,7 de 5" + "· 23 avaliações". */
-export function NotaDoLugar({ nota, total }: { nota: number | null | undefined; total: number | null | undefined }) {
+export function NotaDoLugar({ lugar }: { lugar: LugarComNota }) {
     const { t, language } = useI18n();
-    const e = estrelasDe(nota, total);
+    const e = estrelasDoLugar(lugar);
     if (e.novo) {
         return (
             <View style={styles.notaLinha}>
@@ -63,9 +65,26 @@ export function NotaDoLugar({ nota, total }: { nota: number | null | undefined; 
 }
 
 /** Cartão do Perfil: "Você é 4,8 de 5 estrelas", com aviso abaixo de 4. */
-export function CartaoEstrelas({ nota, total, carregando }: { nota: number | null | undefined; total: number | null | undefined; carregando?: boolean }) {
+export function CartaoEstrelas({
+    nota,
+    total,
+    carregando,
+    novo,
+    baixa,
+    aviso,
+}: {
+    nota: number | null | undefined;
+    total: number | null | undefined;
+    carregando?: boolean;
+    /** o motor disse "Novo" / "baixa": vale o que ele diz */
+    novo?: boolean;
+    baixa?: boolean;
+    /** texto pronto do motor sobre como melhorar */
+    aviso?: string;
+}) {
     const { t, language } = useI18n();
-    const e: Estrelas = estrelasDe(nota, total);
+    const base = estrelasDe(nota, total);
+    const e: Estrelas = novo ? { novo: true, total: base.total } : base.novo ? base : { ...base, alerta: base.alerta || !!baixa };
     return (
         <View style={{ gap: 10 }}>
             <View style={styles.cartao}>
@@ -95,8 +114,8 @@ export function CartaoEstrelas({ nota, total, carregando }: { nota: number | nul
                         <Ionicons name="alert-circle" size={20} color={VERMELHO} />
                         <Text style={styles.alertaTitulo}>{t("estrelas.alertaTitulo")}</Text>
                     </View>
-                    <Text style={styles.alertaTexto}>{t("estrelas.alertaTexto")}</Text>
-                    {(["horario", "qr", "cancelar", "gentileza"] as const).map((k) => (
+                    <Text style={styles.alertaTexto}>{aviso || t("estrelas.alertaTexto")}</Text>
+                    {(aviso ? [] : (["horario", "qr", "cancelar", "gentileza"] as const)).map((k) => (
                         <View key={k} style={styles.dicaLinha}>
                             <Ionicons name="checkmark-circle-outline" size={16} color={VERMELHO} />
                             <Text style={styles.alertaTexto}>{t(`estrelas.dicas.${k}`)}</Text>

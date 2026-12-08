@@ -32,3 +32,32 @@ test("capa: padrão maré, cores prontas ou foto do celular", () => {
     assert.deepEqual(perfilVisivel(null, foto).capaFoto, { uri: "file:///capa.jpg", largura: 1200, altura: 400 });
     assert.equal(trocarCapa(foto, { tipo: "cores", cores: CAPAS[0] }).capa, undefined);
 });
+
+test("motor: estrelas prontas no lugar; \"Novo\" do motor vale", async () => {
+    const { lugarDoMotor } = await import("../services/motor/formato.ts");
+    const { estrelasDoLugar } = await import("../services/estrelas.ts");
+    const a = lugarDoMotor({ id: "l1", nome: "A", estrelas: { media: 4.6, total: 9, novo: false }, visibilidade: 1 });
+    assert.equal(a.rating, 4.6);
+    assert.deepEqual(estrelasDoLugar(a), { novo: false, nota: 4.6, total: 9, alerta: false });
+    const b = lugarDoMotor({ id: "l2", nome: "B", estrelas: { media: null, total: 2, novo: true } });
+    assert.deepEqual(estrelasDoLugar(b), { novo: true, total: 2 });
+    const c = lugarDoMotor({ id: "l3", nome: "C" }, { id: "l3", nome: "C", estrelas: { media: 3.7, total: 5, novo: false } });
+    assert.equal(estrelasDoLugar(c).novo === false && estrelasDoLugar(c).alerta, true);
+});
+
+test("motor: estrelas e aviso de nota baixa do viajante", async () => {
+    const { pontuacaoDoMotor } = await import("../services/pontuacao.ts");
+    const p = pontuacaoDoMotor({ pontos: 10, nivel: "novo", estrelas: { media: 3.6, total: 5, novo: false, baixa: true }, avisos: [{ tipo: "outro", texto: "x" }, { tipo: "nota_baixa", texto: " Chegue no horário. " }] });
+    assert.equal(p.notaMedia, 3.6);
+    assert.equal(p.totalAvaliacoes, 5);
+    assert.equal(p.baixa, true);
+    assert.equal(p.avisoNotaBaixa, "Chegue no horário.");
+    assert.equal(pontuacaoDoMotor({ estrelas: { media: null, total: 1, novo: true } }).novo, true);
+});
+
+test("motor: pedido recusado por nota baixa guarda o motivo", async () => {
+    const { reservaDoPedido } = await import("../services/motor/formato.ts");
+    const r = reservaDoPedido({ id: "p1", lugarId: "l1", estado: "recusado", motivo: "nota_baixa" }, new Date(2026, 11, 7));
+    assert.equal(r.status, "recusada");
+    assert.equal(r.motivo, "nota_baixa");
+});

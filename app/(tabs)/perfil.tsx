@@ -128,7 +128,14 @@ export default function Perfil() {
                 </View>
 
                 <View style={{ height: 16 }} />
-                <CartaoEstrelas nota={pontuacao.dados?.notaMedia} total={pontuacao.dados?.totalAvaliacoes} carregando={!pontuacao.dados && !pontuacao.erro} />
+                <CartaoEstrelas
+                    nota={pontuacao.dados?.notaMedia}
+                    total={pontuacao.dados?.totalAvaliacoes}
+                    novo={pontuacao.dados?.novo}
+                    baixa={pontuacao.dados?.baixa}
+                    aviso={pontuacao.dados?.avisoNotaBaixa}
+                    carregando={!pontuacao.dados && !pontuacao.erro}
+                />
                 <View style={{ height: 16 }} />
 
                 <SegmentedTabs
