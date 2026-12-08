@@ -1,5 +1,47 @@
 {
-  "pt": ["Parceiros de verdade: os lugares cadastrados no Boraí Parceiro aparecem junto com os outros", "Reserva com o dono: ele aceita, sugere outro horário ou recusa, e o QR chega no seu celular", "Desconto com QR: guarde na página do lugar e mostre no caixa (Perfil › Meus descontos)", "Início com faixas: Para agora, Essa noite, Para mexer o esqueleto, Para se sentir rico, Para respirar cultura e Para amanhã cedo", "Boraí espalhar!: mande o app do viajante ou o do parceiro pelo WhatsApp", "Cidade e Negócios: escolha a cidade, conte sua agenda e o concierge monta hotel, jantar e transporte perto do compromisso", "O login continua depois de fechar o app"],
-  "en": ["Real partners: places registered on Boraí Partner show up with the others", "Booking with the owner: they accept, suggest another time or decline, and the QR reaches your phone", "Discount with QR: save it on the place page and show it at checkout (Profile › My discounts)", "Home with themed rows: Right now, Tonight, Get moving, Feel like a million bucks, Breathe in culture and For early tomorrow", "Spread Boraí!: send the traveler or partner app over WhatsApp", "City and Business: pick the city, share your schedule and the concierge plans hotel, dinner and transport near your meeting", "You stay signed in after closing the app"],
-  "es": ["Socios de verdad: los lugares registrados en Boraí Socio aparecen junto con los demás", "Reserva con el dueño: acepta, sugiere otro horario o rechaza, y el QR llega a tu celular", "Descuento con QR: guárdalo en la página del lugar y muéstralo en la caja (Perfil › Mis descuentos)", "Inicio con temas: Para ahora, Esta noche, Para mover el esqueleto, Para sentirte rico, Para respirar cultura y Para mañana temprano", "¡Boraí a difundir!: envía la app del viajero o la del socio por WhatsApp", "Ciudad y Negocios: elige la ciudad, cuenta tu agenda y el conserje arma hotel, cena y transporte cerca de tu compromiso", "Tu sesión sigue abierta después de cerrar la app"]
+  "pt": [
+    "Parceiros de verdade: os lugares cadastrados no Boraí Parceiro aparecem junto com os outros",
+    "Reserva com o dono: ele aceita, sugere outro horário ou recusa, e o QR chega no seu celular",
+    "Desconto com QR: guarde na página do lugar e mostre no caixa (Perfil › Meus descontos)",
+    "Favoritos: toque no coração e ache tudo pelo botão no topo",
+    "Fotos em tela cheia; marque com estrela e elas aparecem primeiro no Perfil",
+    "Pontuação: seus pontos, seu nível e o que os parceiros disseram de você",
+    "Reservas em cartões: toque para abrir o QR",
+    "O campo de pergunta fica fixo enquanto você rola o Início",
+    "O concierge pode te chamar pelo título e pelo nome juntos",
+    "Início com faixas: Para agora, Essa noite, Para mexer o esqueleto, Para se sentir rico, Para respirar cultura e Para amanhã cedo",
+    "Boraí espalhar!: mande o app do viajante ou o do parceiro pelo WhatsApp",
+    "Cidade e Negócios: escolha a cidade, conte sua agenda e o concierge monta hotel, jantar e transporte perto do compromisso",
+    "O login continua depois de fechar o app"
+  ],
+  "en": [
+    "Real partners: places registered on Boraí Partner show up with the others",
+    "Booking with the owner: they accept, suggest another time or decline, and the QR reaches your phone",
+    "Discount with QR: save it on the place page and show it at checkout (Profile › My discounts)",
+    "Favorites: tap the heart and find everything from the button at the top",
+    "Full-screen photos; star them and they show first on your Profile",
+    "Score: your points, your level and what partners said about you",
+    "Bookings as cards: tap to open the QR",
+    "The question box stays put while you scroll Home",
+    "The concierge can call you by title and name together",
+    "Home with themed rows: Right now, Tonight, Get moving, Feel like a million bucks, Breathe in culture and For early tomorrow",
+    "Spread Boraí!: send the traveler or partner app over WhatsApp",
+    "City and Business: pick the city, share your schedule and the concierge plans hotel, dinner and transport near your meeting",
+    "You stay signed in after closing the app"
+  ],
+  "es": [
+    "Socios de verdad: los lugares registrados en Boraí Socio aparecen junto con los demás",
+    "Reserva con el dueño: acepta, sugiere otro horario o rechaza, y el QR llega a tu celular",
+    "Descuento con QR: guárdalo en la página del lugar y muéstralo en la caja (Perfil › Mis descuentos)",
+    "Favoritos: toca el corazón y encuentra todo en el botón de arriba",
+    "Fotos en pantalla completa; márcalas con estrella y salen primero en tu Perfil",
+    "Puntuación: tus puntos, tu nivel y lo que los socios dijeron de ti",
+    "Reservas en tarjetas: toca para abrir el QR",
+    "El campo de pregunta queda fijo mientras desplazas el Inicio",
+    "El conserje puede llamarte por título y nombre juntos",
+    "Inicio con temas: Para ahora, Esta noche, Para mover el esqueleto, Para sentirte rico, Para respirar cultura y Para mañana temprano",
+    "¡Boraí a difundir!: envía la app del viajero o la del socio por WhatsApp",
+    "Ciudad y Negocios: elige la ciudad, cuenta tu agenda y el conserje arma hotel, cena y transporte cerca de tu compromiso",
+    "Tu sesión sigue abierta después de cerrar la app"
+  ]
 }
