@@ -40,6 +40,7 @@ export default function Explorar() {
     const lang = language === "en" ? "en" : language === "es" ? "es" : "pt";
     const tx = useTx();
     const cidade = usePrefsStore((s) => s.cidade);
+    const limparCidade = usePrefsStore((s) => s.limparCidade);
     const rascunhar = useConciergeStore((s) => s.rascunhar);
     const [escolhendo, setEscolhendo] = useState(false);
     const router = useRouter();
@@ -55,10 +56,10 @@ export default function Explorar() {
             setQ("");
         }
     }, [params.chamada]);
-    const [region, setRegion] = useState<Region | "todas">(() => (usePrefsStore.getState().regiao === "cidade" && usePrefsStore.getState().cidade ? "cidade" : "todas"));
+    const [region, setRegion] = useState<Region | "todas">(() => (usePrefsStore.getState().regiao === "cidade" ? "cidade" : "todas"));
     const [q, setQ] = useState("");
     useEffect(() => {
-        if (params.regiao && REGIONS.includes(params.regiao)) setRegion(params.regiao);
+        if (params.regiao && (params.regiao === "cidade" || REGIONS.includes(params.regiao))) setRegion(params.regiao);
     }, [params.regiao]);
     useEffect(() => {
         if (params.categoria) setCat(params.categoria);
@@ -166,12 +167,19 @@ export default function Explorar() {
                         key={k}
                         icon={k === "todas" ? "map-outline" : k === "cidade" ? "business-outline" : "location-outline"}
                         tone="mare"
-                        label={k === "todas" ? t("regioes.todas") : k === "cidade" ? `${nomeCidade || t("regua.cidade")} ▾` : t(`regioes.${k}`)}
+                        label={k === "todas" ? t("regioes.todas") : k === "cidade" ? t("regua.cidade") : t(`regioes.${k}`)}
                         selected={k === region}
-                        onPress={() => (k === "cidade" && (region === "cidade" || !cidade) ? setEscolhendo(true) : setRegion(k))}
+                        onPress={() => setRegion(k)}
                     />
                 ))}
             </ScrollView>
+            {/* Cidade: qualquer cidade grande (centro, bairros, vida urbana) ou uma cidade escolhida */}
+            {region === "cidade" ? (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, { paddingTop: 0 }]}>
+                    <Chip icon="navigate-outline" label={t("regua.qualquerCidade")} selected={!cidade} onPress={limparCidade} />
+                    <Chip icon="business-outline" label={`${nomeCidade || t("regua.escolherCidade")} ▾`} selected={!!cidade} onPress={() => setEscolhendo(true)} />
+                </ScrollView>
+            ) : null}
 
             <EscolherCidade aberta={escolhendo} onFechar={() => setEscolhendo(false)} onEscolher={() => setRegion("cidade")} />
 

@@ -141,11 +141,11 @@ export default function Inicio() {
             </View>
             {regioes ? (
                 <View style={styles.regionRow}>
-                    {(["litoral", "serra", "interior"] as Region[]).map((r) => (
+                    {(["cidade", "litoral", "serra", "interior"] as Region[]).map((r) => (
                         <Chip
                             key={r}
                             label={t(`regioes.${r}`)}
-                            icon="location-outline"
+                            icon={r === "cidade" ? "business-outline" : "location-outline"}
                             tone="mare"
                             onPress={() => {
                                 setRegioes(false);

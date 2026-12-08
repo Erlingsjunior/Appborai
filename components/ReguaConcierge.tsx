@@ -1,6 +1,7 @@
 /**
  * 📏 Régua do chat, logo abaixo de "Seu concierge":
- *   Região:  [Todas] [Litoral] [Serra] [Interior]
+ *   Região:  [Todas] [Cidade] [Litoral] [Serra] [Interior]
+ *   Com Cidade: 📍 [Qualquer cidade grande ▾] ou 📍 [São Paulo ▾] [✕]  (centro, bairros, vida urbana)
  *   Gasto por item:  ━━━━━●──────  até R$ 1.500   (contínua, de R$ 200 a R$ 50 mil)
  * Tudo o que o concierge oferece fica dentro dela (o pedido leva region e budgetMax).
  * Com o teclado aberto, vira uma linha só ("Litoral · até R$ 200"), que abre ao tocar.
@@ -90,12 +91,15 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
     const setRegiao = usePrefsStore((s) => s.setRegiao);
     const setGastoMax = usePrefsStore((s) => s.setGastoMax);
     const cidade = usePrefsStore((s) => s.cidade);
+    const limparCidade = usePrefsStore((s) => s.limparCidade);
     const [aberta, setAberta] = useState(false);
     const [escolhendo, setEscolhendo] = useState(false);
     const lang = language === "en" ? "en" : language === "es" ? "es" : "pt";
-    const nomeRegiao = (r: RegiaoRegua) => (r === "cidade" ? (cidade ? nomeDaCidade(cidade, lang) : t("regua.cidade")) : r ? t(`regioes.${r}`) : t("regua.todas"));
-    // Cidade: tocar abre a escolha da cidade (também para trocar a que já está escolhida).
-    const tocar = (r: RegiaoRegua) => (r === "cidade" && (regiao === "cidade" || !cidade) ? setEscolhendo(true) : setRegiao(r));
+    const nomeRegiao = (r: RegiaoRegua) => (r === "cidade" ? t("regua.cidade") : r ? t(`regioes.${r}`) : t("regua.todas"));
+    /** No resumo: a cidade escolhida, ou "Cidade" (qualquer cidade grande). */
+    const resumoRegiao = (r: RegiaoRegua) => (r === "cidade" && cidade ? nomeDaCidade(cidade, lang) : nomeRegiao(r));
+    // Cidade: liga a região urbana; a linha de baixo escolhe uma cidade (ou deixa qualquer cidade grande).
+    const tocar = (r: RegiaoRegua) => setRegiao(r);
     const escolha = <EscolherCidade aberta={escolhendo} onFechar={() => setEscolhendo(false)} />;
     const gasto = rotuloGasto(gastoMax, t, language);
 
@@ -104,7 +108,7 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
             <Pressable onPress={() => setAberta(true)} style={styles.resumo} accessibilityRole="button" accessibilityLabel={t("regua.ajustar")}>
                 <Ionicons name="options-outline" size={15} color={c.primaryDark} />
                 <Text style={styles.resumoText} numberOfLines={1}>
-                    {nomeRegiao(regiao)} · {gasto}
+                    {resumoRegiao(regiao)} · {gasto}
                 </Text>
                 <Ionicons name="chevron-down" size={14} color={c.primaryDark} />
                 {escolha}
@@ -122,7 +126,7 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
                         <Pressable
                             key={r || "todas"}
                             onPress={() => tocar(r)}
-                            style={[styles.seg, r === "cidade" && { flex: 1.5 }, on && styles.segOn]}
+                            style={[styles.seg, r === "cidade" && { flex: 1.2 }, on && styles.segOn]}
                             accessibilityRole="button"
                             accessibilityState={{ selected: on }}
                             accessibilityLabel={`${t("regua.regiao")}: ${nomeRegiao(r)}`}
@@ -131,11 +135,31 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
                             <Text style={[styles.segText, on && styles.segTextOn, r === "cidade" && { flexShrink: 1 }]} numberOfLines={1}>
                                 {nomeRegiao(r)}
                             </Text>
-                            {r === "cidade" ? <Ionicons name="caret-down" size={10} color={on ? "#fff" : c.primaryDark} /> : null}
                         </Pressable>
                     );
                 })}
             </View>
+            {regiao === "cidade" ? (
+                <View style={styles.linha}>
+                    <Ionicons name="navigate-outline" size={15} color={c.primaryDark} />
+                    <Pressable
+                        onPress={() => setEscolhendo(true)}
+                        style={[styles.seg, styles.cidadeEscolha]}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("regua.escolherCidade")}
+                    >
+                        <Text style={styles.segText} numberOfLines={1}>
+                            {cidade ? nomeDaCidade(cidade, lang) : t("regua.qualquerCidade")}
+                        </Text>
+                        <Ionicons name="caret-down" size={10} color={c.primaryDark} />
+                    </Pressable>
+                    {cidade ? (
+                        <Pressable onPress={limparCidade} style={styles.limpar} accessibilityRole="button" accessibilityLabel={t("regua.qualquerCidade")} hitSlop={8}>
+                            <Ionicons name="close" size={14} color={c.primaryDark} />
+                        </Pressable>
+                    ) : null}
+                </View>
+            ) : null}
             <View style={styles.linha}>
                 <Ionicons name="wallet-outline" size={15} color={c.primaryDark} />
                 <Text style={styles.gastoRotulo}>{t("regua.gasto")}</Text>
@@ -154,6 +178,8 @@ const styles = StyleSheet.create({
     linha: { flexDirection: "row", alignItems: "center", gap: 6 },
     seg: { flex: 1, height: 30, borderRadius: 15, flexDirection: "row", gap: 3, alignItems: "center", justifyContent: "center", backgroundColor: c.background, borderWidth: 1, borderColor: c.border, paddingHorizontal: 4 },
     segOn: { backgroundColor: c.primary, borderColor: c.primary },
+    cidadeEscolha: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", paddingHorizontal: 12, gap: 6, maxWidth: 260 },
+    limpar: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: c.background, borderWidth: 1, borderColor: c.border },
     segText: { fontSize: 12.5, fontWeight: "600", color: c.text.primary },
     segTextOn: { color: "#fff" },
     gastoRotulo: { fontSize: 12.5, fontWeight: "600", color: c.text.primary },

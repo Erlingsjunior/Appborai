@@ -24,6 +24,8 @@ type PrefsState = Prefs & {
     setGastoMax: (v: number) => void;
     /** escolhe a cidade grande e liga a região "Cidade" */
     setCidade: (d: Destino) => void;
+    /** "Qualquer cidade grande": tira a cidade escolhida e deixa a região Cidade ligada */
+    limparCidade: () => void;
     /** true = já viu (não mostra mais); false = mostra de novo na próxima abertura (chave do Perfil). */
     setViuApresentacao: (v?: boolean) => void;
     hydrate: () => Promise<void>;
@@ -67,6 +69,10 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
         const cidadesUsadas = [cidade.cidade, ...get().cidadesUsadas.filter((x) => x !== cidade.cidade)].slice(0, 5);
         set({ cidade, regiao: "cidade", cidadesUsadas });
         salvar({ ...prefs(), cidade, regiao: "cidade", cidadesUsadas });
+    },
+    limparCidade: () => {
+        set({ cidade: null, regiao: "cidade" });
+        salvar({ ...prefs(), cidade: null, regiao: "cidade" });
     },
     setViuApresentacao: (viuApresentacao = true) => {
         set({ viuApresentacao });

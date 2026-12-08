@@ -255,7 +255,8 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
                     conversationId: conversa ?? "conversa",
                     travellerId: useAuthStore.getState().user?.uid ?? "visitante",
                     language: getLanguage(),
-                    city: destino?.cidade ?? "Estado de São Paulo",
+                    // Cidade sem cidade escolhida = qualquer cidade grande: sem nome, para o motor não filtrar por "Estado de São Paulo"
+                    city: destino?.cidade ?? (prefs.regiao === "cidade" ? "" : "Estado de São Paulo"),
                     text: clean,
                     history,
                     treatment: usePrefsStore.getState().tratamento ?? "",
