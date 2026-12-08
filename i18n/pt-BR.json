@@ -939,5 +939,19 @@
       "cancelar": "Se não puder ir, cancele com antecedência pelo concierge",
       "gentileza": "Trate a equipe com gentileza e cuide do espaço"
     }
+  },
+  "perto": {
+    "chip": "Perto de mim",
+    "deCasa": "Perto de casa · {cidade}",
+    "outraCidade": "Outra cidade",
+    "motivo": "Usa sua localização aproximada para achar o que tem perto de você hoje",
+    "pedirTitulo": "Ver o que tem perto de você hoje?",
+    "pedirTexto": "Com a sua localização aproximada, o Boraí acha o que tem para fazer hoje e no fim de semana perto de você. Não guardamos por onde você passa, e nenhum parceiro vê onde você está.",
+    "permitir": "Usar minha localização",
+    "digoCidade": "Prefiro dizer minha cidade",
+    "agoraNao": "Agora não",
+    "casaTitulo": "Onde você mora?",
+    "fdsTitulo": "Fim de semana perto de você",
+    "fdsDica": "Até umas duas horas de estrada"
   }
 }

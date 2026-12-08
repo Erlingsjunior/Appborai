@@ -41,6 +41,8 @@ export type LugarMotor = {
     categoria?: string;
     /** frase curta do momento ("Mesa livre às 19h30"), já no idioma pedido */
     agora?: string | null;
+    /** POST /lugares/perto: distância até a pessoa, em km (1 casa) */
+    distanciaKm?: number;
 };
 
 export type EstrelasMotor = { media?: number | null; total?: number; novo?: boolean; baixa?: boolean };
@@ -205,6 +207,7 @@ export function lugarDoMotor(l: LugarMotor, p?: PaginaMotor | null): Place {
         reviews: [],
         slots: (p?.slots ?? []).filter((s) => /^\d{2}:\d{2}$/.test(s)),
         origem: "motor",
+        ...(typeof l.distanciaKm === "number" && Number.isFinite(l.distanciaKm) ? { pertoKm: l.distanciaKm } : {}),
         ...(exemplo ? { exemplo: true } : {}),
         ...((p?.reservavel ?? l.reservavel) === false || exemplo ? { reservavel: false } : {}),
         totalAvaliacoes: num((p?.estrelas ?? l.estrelas)?.total ?? p?.avaliacoes?.total ?? l.total),

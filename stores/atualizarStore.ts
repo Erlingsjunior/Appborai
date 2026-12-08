@@ -8,6 +8,7 @@ import { create } from "zustand";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { useDescontosStore } from "@/stores/descontosStore";
 import { useMotorStore } from "@/stores/motorStore";
+import { usePertoStore } from "@/stores/pertoStore";
 
 type AtualizarState = {
     /** Sobe a cada atualização; quem busca algo por conta própria (ex.: pontuação) escuta. */
@@ -27,6 +28,7 @@ export const useAtualizarStore = create<AtualizarState>((set) => ({
             ...abertas.map((id) => motor.carregarLugar(id)),
             useBookingsStore.getState().sincronizar(),
             useDescontosStore.getState().sincronizar(),
+            usePertoStore.getState().atualizar(),
             espera(600), // a rodinha aparece mesmo quando tudo volta na hora
         ]).catch(() => {});
         set((s) => ({ versao: s.versao + 1 }));

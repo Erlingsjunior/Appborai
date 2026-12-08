@@ -21,6 +21,7 @@ import type { ConciergeMessage, ConciergeOption } from "@/services/concierge";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { CartaoDesconto } from "@/components/CartaoDesconto";
+import { cidadeEDistancia, textoDistancia } from "@/services/perto";
 import { textoTrajeto } from "@/components/textoTrajeto";
 
 const c = theme.colors;
@@ -55,7 +56,7 @@ const UNIDADE = { noite: "porNoite", pessoa: "porPessoa", trecho: "porTrecho", h
  * sem "Escolher" e sem QR. A reserva é por conta da pessoa.
  */
 function OpcaoDica({ o }: { o: ConciergeOption }) {
-    const { t } = useI18n();
+    const { t, language } = useI18n();
     const icone = CATEGORY_ICON[o.category as keyof typeof CATEGORY_ICON] ?? "location-outline";
     return (
         <View style={[styles.opcao, styles.dica]} accessible accessibilityLabel={[o.name, o.bairro ?? o.city, t("naoParceiro.selo")].filter(Boolean).join(", ")}>
@@ -68,7 +69,7 @@ function OpcaoDica({ o }: { o: ConciergeOption }) {
                         {o.name}
                     </Text>
                     <Text style={styles.cidade} numberOfLines={1}>
-                        {[nomeDoTipo(o.subtype, t), o.bairro, o.city].filter(Boolean).join(" · ")}
+                        {[nomeDoTipo(o.subtype, t), o.bairro, o.city, typeof o.distanciaKm === "number" ? textoDistancia(o.distanciaKm, language) : ""].filter(Boolean).join(" · ")}
                         {o.trajeto ? ` · ${textoTrajeto(o.trajeto, t)}` : ""}
                     </Text>
                 </View>
@@ -130,7 +131,7 @@ function Opcao({ o, aberta, escolhida, travada, onAbrir, onEscolher }: { o: Conc
                                 </View>
                             ) : (
                                 <Text style={styles.cidade} numberOfLines={1}>
-                                    {place.city}
+                                    {typeof o.distanciaKm === "number" ? cidadeEDistancia(place.city, o.distanciaKm, language) : place.city}
                                 </Text>
                             )}
                             {o.trajeto ? (

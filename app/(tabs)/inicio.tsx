@@ -28,6 +28,9 @@ import { usePrefsStore } from "@/stores/prefsStore";
 import { usePerfilStore } from "@/stores/perfilStore";
 import { perfilVisivel } from "@/services/perfilBorai";
 import { primeiroNome } from "@/services/auth/contaTagged";
+import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
+import { soDoFimDeSemana } from "@/services/perto";
+import { PedirLocalizacao } from "@/components/PedirLocalizacao";
 
 const c = theme.colors;
 /** recuo da pergunta, uns dois tabs, como continuação do "Bom dia, Fulano," */
@@ -79,16 +82,29 @@ export default function Inicio() {
     // parceiros de verdade chegando do motor: a tela se refaz com eles
     useMotorStore((s) => s.lugares);
     const places = catalogo.places();
+    // Perto de mim (com a localização): os lugares até 40 km e, no fim de semana, até 120 km, vindos do motor
+    const perto = usePertoStore(pertoAtivo);
+    const pertoHoje = usePertoStore((s) => s.hoje);
+    const pertoFds = usePertoStore((s) => s.fds);
+    const usarPerto = perto === "gps" && pertoHoje.length > 0;
     // Perto de você: só o que tem distância de verdade (a cidade grande e o parceiro do motor ainda não têm)
     const near = useMemo(
-        () => places.filter((p) => p.region !== "cidade" && p.origem !== "motor" && p.distanceKm > 0).sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6),
-        [places],
+        () =>
+            usarPerto
+                ? pertoHoje.slice(0, 8)
+                : places.filter((p) => p.region !== "cidade" && p.origem !== "motor" && p.distanceKm > 0).sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6),
+        [places, usarPerto, pertoHoje],
     );
-    // Faixas de tema: só as que têm várias opções (nunca uma sozinha)
+    // Faixas de tema: só as que têm várias opções (nunca uma sozinha). Com o Perto de mim, primeiro o que tem perto.
     const faixas = useMemo(
-        () => TEMAS_INICIO.map((key) => ({ key, lugares: lugaresDoTema(places, key) })).filter((f) => f.lugares.length >= MIN_FAIXA),
-        [places],
+        () =>
+            TEMAS_INICIO.map((key) => {
+                const pertinho = usarPerto ? lugaresDoTema(pertoHoje, key) : [];
+                return { key, lugares: pertinho.length >= MIN_FAIXA ? pertinho : lugaresDoTema(places, key) };
+            }).filter((f) => f.lugares.length >= MIN_FAIXA),
+        [places, usarPerto, pertoHoje],
     );
+    const fimDeSemana = useMemo(() => (perto === "gps" ? soDoFimDeSemana(pertoFds, pertoHoje).slice(0, 8) : []), [perto, pertoFds, pertoHoje]);
     const ready = catalogo.conversations();
     const comVaga = useMemo(() => places.filter(CHAMADAS[0].filtro).length, [places]);
 
@@ -236,6 +252,8 @@ export default function Inicio() {
                 </View>
             )}
 
+            <PedirLocalizacao />
+
             {places.length ? (
                 <>
                     {faixas.slice(0, 1).map((f) => (
@@ -247,6 +265,21 @@ export default function Inicio() {
                             <PlaceCard key={p.id} place={p} />
                         ))}
                     </ScrollView>
+                    {fimDeSemana.length >= 2 ? (
+                        <View style={[styles.faixa, { marginTop: 24 }]}>
+                            <View style={styles.faixaTopo}>
+                                <View style={{ flex: 1 }}>
+                                    <Text style={styles.faixaTitulo}>{t("perto.fdsTitulo")}</Text>
+                                    <Text style={styles.faixaDica}>{t("perto.fdsDica")}</Text>
+                                </View>
+                            </View>
+                            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
+                                {fimDeSemana.map((p) => (
+                                    <PlaceCard key={p.id} place={p} />
+                                ))}
+                            </ScrollView>
+                        </View>
+                    ) : null}
                     {faixas.slice(1).map((f) => (
                         <Faixa key={f.key} tema={f.key} lugares={f.lugares} topo />
                     ))}

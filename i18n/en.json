@@ -939,5 +939,19 @@
       "cancelar": "If you can't make it, cancel early through the concierge",
       "gentileza": "Be kind to the staff and take care of the place"
     }
+  },
+  "perto": {
+    "chip": "Near me",
+    "deCasa": "Near home · {cidade}",
+    "outraCidade": "Another city",
+    "motivo": "Uses your approximate location to find what is near you today",
+    "pedirTitulo": "See what is near you today?",
+    "pedirTexto": "With your approximate location, Boraí finds things to do today and this weekend near you. We never keep where you have been, and no partner sees where you are.",
+    "permitir": "Use my location",
+    "digoCidade": "I would rather tell you my city",
+    "agoraNao": "Not now",
+    "casaTitulo": "Where do you live?",
+    "fdsTitulo": "Weekend near you",
+    "fdsDica": "Up to about two hours by road"
   }
 }

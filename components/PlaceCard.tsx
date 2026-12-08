@@ -11,6 +11,7 @@ import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import { useI18n } from "@/hooks/useI18n";
 import { Photo } from "@/components/UI";
 import { Coracao } from "@/components/Coracao";
+import { cidadeEDistancia } from "@/services/perto";
 
 const c = theme.colors;
 
@@ -23,6 +24,7 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
     const router = useRouter();
     const { t, language } = useI18n();
     const tx = useTx();
+    const perto = typeof place.pertoKm === "number" ? cidadeEDistancia(place.city, place.pertoKm, language) : "";
     return (
         <Pressable
             onPress={() => router.push(`/lugar/${place.id}`)}
@@ -39,13 +41,20 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
             </Photo>
             <View style={styles.body}>
                 <Text style={styles.name}>{place.name}</Text>
-                <Text style={styles.kind}>{t(`subtipos.${place.subtype}`)} · {place.city}</Text>
+                <Text style={styles.kind}>{perto ? t(`subtipos.${place.subtype}`) : `${t(`subtipos.${place.subtype}`)} · ${place.city}`}</Text>
+                {/* Perto de mim: a cidade e a distância ("Rio Claro · 30 km") */}
+                {perto ? (
+                    <View style={styles.dist}>
+                        <Ionicons name="locate" size={12} color={c.primaryDark} />
+                        <Text style={styles.pertoText}>{perto}</Text>
+                    </View>
+                ) : null}
                 <View style={styles.row}>
                     <View style={styles.visitas}>
                         <Ionicons name="qr-code-outline" size={12} color={c.text.secondary} />
                         <Text style={styles.distText}>{t("comum.visitas", { n: place.visits })}</Text>
                     </View>
-                    {place.origem !== "motor" ? (
+                    {place.origem !== "motor" && !perto ? (
                         <View style={styles.dist}>
                             <Ionicons name="navigate" size={12} color={c.text.secondary} />
                             <Text style={styles.distText}>{distanceLabel(place.distanceKm, language)}</Text>
@@ -86,6 +95,7 @@ const styles = StyleSheet.create({
     kind: { fontSize: theme.size.support, color: c.text.secondary, fontWeight: "400" },
     row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6, marginTop: 2 },
     dist: { flexDirection: "row", alignItems: "center", gap: 3 },
+    pertoText: { fontSize: theme.size.support, color: c.primaryDark, fontWeight: "700" },
     distText: { fontSize: theme.size.support, color: c.text.secondary, fontWeight: "400" },
     live: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
     liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: c.success },

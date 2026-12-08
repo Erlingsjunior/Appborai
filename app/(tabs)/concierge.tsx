@@ -8,6 +8,7 @@ import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import { SafeAreaView } from "react-native-safe-area-context";
 import { usePrefsStore } from "@/stores/prefsStore";
 import { useDicasStore } from "@/stores/dicasStore";
+import { usePertoStore } from "@/stores/pertoStore";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Sino } from "@/components/Brand/Sino";
@@ -132,6 +133,8 @@ export default function Concierge() {
         greet();
     }, [greet]);
 
+    const pertoLigado = usePertoStore((s) => s.ligado);
+    const pertoPos = usePertoStore((s) => s.pos);
     // Dicas novas do motor ao abrir, ao trocar de conversa e ao trocar cidade ou região (sem motor, ficam as prontas).
     useEffect(() => {
         let vivo = true;
@@ -144,7 +147,7 @@ export default function Concierge() {
         return () => {
             vivo = false;
         };
-    }, [atual, cidadeDaRegua, paisDaRegua, regiaoDaRegua]);
+    }, [atual, cidadeDaRegua, paisDaRegua, regiaoDaRegua, pertoLigado, pertoPos]);
 
     // Pedido pronto do Início: chega no campo, sem enviar.
     useEffect(() => {

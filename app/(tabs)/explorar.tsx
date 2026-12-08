@@ -23,6 +23,8 @@ import { dicasDaCidade, noDestino, baseTemParceiros, nomeDaCidade } from "@/serv
 import { usePrefsStore } from "@/stores/prefsStore";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { EscolherCidade } from "@/components/EscolherCidade";
+import { ChipPerto, useRotuloPerto } from "@/components/ChipPerto";
+import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 import { Button, Card } from "@/components/UI";
 
 const c = theme.colors;
@@ -67,7 +69,13 @@ export default function Explorar() {
 
     // parceiros de verdade chegando do motor: a tela se refaz com eles
     useMotorStore((s) => s.lugares);
-    const places = catalogo.places();
+    const perto = usePertoStore(pertoAtivo);
+    const casa = usePertoStore((s) => s.casa);
+    const pertoHoje = usePertoStore((s) => s.hoje);
+    const rotuloPerto = useRotuloPerto();
+    // Perto de mim com posição: os lugares até 40 km, do mais perto ao mais longe (vindos do motor)
+    const usarPerto = perto === "gps" && pertoHoje.length > 0;
+    const places = usarPerto ? pertoHoje : catalogo.places();
     // tema do Início ("Essa noite"...) aparece na fileira só quando a pessoa veio por ele
     const chamadas = useMemo(() => {
         const base = chamadasComLugares(places);
@@ -81,14 +89,14 @@ export default function Explorar() {
             .filter((p) => !ativa || ativa.filtro(p))
             .filter((p) => cat === "todos" || p.category === cat)
             // a cidade (ou o país) é a base; a região vale perto dela
-            .filter((p) => noDestino(p, cidade, region === "todas" ? "" : region))
+            .filter((p) => (usarPerto ? true : perto === "casa" && casa ? noDestino(p, { cidade: casa }, "") : noDestino(p, cidade, region === "todas" ? "" : region)))
             .filter((p) => {
                 if (!words.length) return true;
                 const hay = norm([p.name, p.city, t(`subtipos.${p.subtype}`), t(`categorias.${p.category}`), ...p.tags.map(tx), ...p.menu.map((m) => tx(m.name))].join(" "));
                 return words.every((w) => hay.includes(w));
             })
-            .sort((a, b) => b.rating - a.rating || b.visits - a.visits);
-    }, [places, ativa, cat, region, q, t, tx, cidade]);
+            .sort((a, b) => (usarPerto ? (a.pertoKm ?? 0) - (b.pertoKm ?? 0) : b.rating - a.rating || b.visits - a.visits));
+    }, [places, ativa, cat, region, q, t, tx, cidade, usarPerto, perto, casa]);
     const nomeCidade = cidade ? nomeDaCidade(cidade, lang) : "";
     // Cidade escolhida sem nenhum parceiro ainda: C6.
     const cidadeVazia = !!cidade && !baseTemParceiros(places, cidade);
@@ -109,7 +117,7 @@ export default function Explorar() {
                 <BotoesTopo />
             </View>
             <DemoBadge style={{ alignSelf: "flex-start", marginBottom: 4 }} />
-            <Text style={styles.sub}>{nomeCidade ? nomeCidade : places.length ? t("explorar.sub", { n: places.length }) : t("vazio.explorarSub")}</Text>
+            <Text style={styles.sub}>{perto ? rotuloPerto : nomeCidade ? nomeCidade : places.length ? t("explorar.sub", { n: places.length }) : t("vazio.explorarSub")}</Text>
 
             {chamadas.length ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.callRow}>
@@ -164,9 +172,12 @@ export default function Explorar() {
             </ScrollView>
             {/* Base da busca: uma cidade ou um país (Litoral, Serra e Interior valem perto dela); sem base, qualquer lugar */}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, { paddingTop: 0 }]}>
-                <Chip icon="navigate-outline" tone="mare" label={`${nomeCidade || (region === "cidade" ? t("regua.qualquerCidade") : t("regua.qualquerLugar"))} ▾`} selected={!!cidade} onPress={() => setEscolhendo(true)} />
+                <ChipPerto />
+                <Chip icon="navigate-outline" tone="mare" label={`${nomeCidade || (perto ? t("perto.outraCidade") : region === "cidade" ? t("regua.qualquerCidade") : t("regua.qualquerLugar"))} ▾`} selected={!!cidade} onPress={() => setEscolhendo(true)} />
                 {cidade ? <Chip icon="close" tone="mare" label={t("regua.qualquerLugar")} onPress={limparCidade} /> : null}
             </ScrollView>
+            {/* Perto de mim: a distância já é o filtro (até 40 km); as regiões voltam quando ele desliga */}
+            {usarPerto ? null : (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, { paddingTop: 0 }]}>
                 {(["todas", "cidade", ...REGIONS] as const).map((k) => (
                     <Chip
@@ -179,6 +190,7 @@ export default function Explorar() {
                     />
                 ))}
             </ScrollView>
+            )}
 
             <EscolherCidade aberta={escolhendo} onFechar={() => setEscolhendo(false)} />
 

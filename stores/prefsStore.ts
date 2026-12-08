@@ -9,6 +9,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Tratamento } from "@/services/concierge/tratamento";
 import { GASTO_MAX, REGIOES_REGUA, type RegiaoRegua } from "@/services/concierge/foco";
 import { chaveDoDestino, type Destino } from "@/services/cidades";
+import { usePertoStore } from "@/stores/pertoStore";
 
 const CHAVE = "borai.prefs.v1";
 
@@ -70,6 +71,8 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
         const nome = chaveDoDestino(cidade);
         const cidadesUsadas = [nome, ...get().cidadesUsadas.filter((x) => x !== nome)].slice(0, 5);
         set({ cidade, cidadesUsadas });
+        // escolher uma cidade de viagem desliga o Perto de mim (a base passa a ser a cidade)
+        if (usePertoStore.getState().ligado) usePertoStore.getState().setLigado(false);
         salvar({ ...prefs(), cidade, cidadesUsadas });
     },
     limparCidade: () => {

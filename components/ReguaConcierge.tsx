@@ -17,6 +17,8 @@ import { usePrefsStore } from "@/stores/prefsStore";
 import { REGIOES_REGUA, fracaoDoGasto, gastoDaFracao, type RegiaoRegua } from "@/services/concierge/foco";
 import { nomeDaCidade } from "@/services/cidades";
 import { EscolherCidade } from "@/components/EscolherCidade";
+import { ChipPerto, useRotuloPerto } from "@/components/ChipPerto";
+import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 
 const c = theme.colors;
 const BOLA = 28;
@@ -93,12 +95,14 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
     const setGastoMax = usePrefsStore((s) => s.setGastoMax);
     const cidade = usePrefsStore((s) => s.cidade);
     const limparCidade = usePrefsStore((s) => s.limparCidade);
+    const perto = usePertoStore(pertoAtivo);
+    const rotuloPerto = useRotuloPerto();
     const [aberta, setAberta] = useState(false);
     const [escolhendo, setEscolhendo] = useState(false);
     const lang = language === "en" ? "en" : language === "es" ? "es" : "pt";
     const nomeRegiao = (r: RegiaoRegua) => (r === "cidade" ? t("regua.cidade") : r ? t(`regioes.${r}`) : t("regua.todas"));
     /** No resumo: a base (cidade ou país) e a região ("São Paulo · Litoral"). */
-    const resumoRegiao = (r: RegiaoRegua) => (cidade ? `${nomeDaCidade(cidade, lang)} · ${nomeRegiao(r)}` : nomeRegiao(r));
+    const resumoRegiao = (r: RegiaoRegua) => (cidade ? `${nomeDaCidade(cidade, lang)} · ${nomeRegiao(r)}` : perto ? `${rotuloPerto} · ${nomeRegiao(r)}` : nomeRegiao(r));
     /** Sem base escolhida: Cidade = qualquer cidade grande; o resto = qualquer lugar. */
     const semBase = regiao === "cidade" ? t("regua.qualquerCidade") : t("regua.qualquerLugar");
     // A base da busca (cidade ou país) fica em cima; as regiões valem perto dela.
@@ -123,9 +127,10 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
         <View style={styles.regua}>
             <View style={styles.linha}>
                 <Ionicons name="navigate-outline" size={15} color={c.primaryDark} accessibilityLabel={t("regua.escolherCidade")} />
+                <ChipPerto compacto />
                 <Pressable onPress={() => setEscolhendo(true)} style={[styles.cidadeEscolha, !!cidade && styles.segOn]} accessibilityRole="button" accessibilityLabel={`${t("regua.escolherCidade")}: ${cidade ? nomeDaCidade(cidade, lang) : semBase}`}>
                     <Text style={[styles.segText, !!cidade && styles.segTextOn, { flexShrink: 1 }]} numberOfLines={1}>
-                        {cidade ? nomeDaCidade(cidade, lang) : semBase}
+                        {cidade ? nomeDaCidade(cidade, lang) : perto ? t("perto.outraCidade") : semBase}
                     </Text>
                     <Ionicons name="caret-down" size={10} color={cidade ? "#fff" : c.primaryDark} />
                 </Pressable>
@@ -175,7 +180,7 @@ const styles = StyleSheet.create({
     seg: { flex: 1, height: 30, borderRadius: 15, flexDirection: "row", gap: 3, alignItems: "center", justifyContent: "center", backgroundColor: c.background, borderWidth: 1, borderColor: c.border, paddingHorizontal: 4 },
     segOn: { backgroundColor: c.primary, borderColor: c.primary },
     // Sem "flex" do seg: no Android, flex 1 com base auto deixava o botão vazio (só a bolinha).
-    cidadeEscolha: { height: 30, borderRadius: 15, flexDirection: "row", alignItems: "center", alignSelf: "flex-start", backgroundColor: c.background, borderWidth: 1, borderColor: c.border, paddingHorizontal: 12, gap: 6, maxWidth: 260 },
+    cidadeEscolha: { height: 30, borderRadius: 15, flexDirection: "row", alignItems: "center", alignSelf: "flex-start", flexShrink: 1, backgroundColor: c.background, borderWidth: 1, borderColor: c.border, paddingHorizontal: 12, gap: 6, maxWidth: 260 },
     limpar: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: c.background, borderWidth: 1, borderColor: c.border },
     segText: { fontSize: 12.5, fontWeight: "600", color: c.text.primary },
     segTextOn: { color: "#fff" },

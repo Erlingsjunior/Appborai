@@ -20,7 +20,8 @@ export function cidadesComParceiros(): string[] {
     return [...new Set(catalogo.places().filter((p) => p.region === "cidade").map((p) => p.city))];
 }
 
-export function EscolherCidade({ aberta, onFechar, onEscolher }: { aberta: boolean; onFechar: () => void; onEscolher?: (d: Destino) => void }) {
+/** paraCasa: "Onde você mora?" — só devolve a cidade em onEscolher (não muda a base da régua). */
+export function EscolherCidade({ aberta, onFechar, onEscolher, paraCasa }: { aberta: boolean; onFechar: () => void; onEscolher?: (d: Destino) => void; paraCasa?: boolean }) {
     const { t, language } = useI18n();
     const lang = language === "en" ? "en" : language === "es" ? "es" : "pt";
     const setCidade = usePrefsStore((s) => s.setCidade);
@@ -32,7 +33,7 @@ export function EscolherCidade({ aberta, onFechar, onEscolher }: { aberta: boole
     const escolher = (nome: string) => {
         const d = destinoDe(nome);
         if (!d) return;
-        setCidade(d);
+        if (!paraCasa) setCidade(d);
         onEscolher?.(d);
         setQ("");
         onFechar();
@@ -55,7 +56,7 @@ export function EscolherCidade({ aberta, onFechar, onEscolher }: { aberta: boole
                 <Pressable style={styles.fundo} onPress={onFechar} accessibilityLabel={t("cidade.escolher.fechar")} />
                 <View style={styles.folha}>
                     <View style={styles.topo}>
-                        <Text style={styles.titulo}>{t("cidade.escolher.titulo")}</Text>
+                        <Text style={styles.titulo}>{t(paraCasa ? "perto.casaTitulo" : "cidade.escolher.titulo")}</Text>
                         <Pressable onPress={onFechar} style={styles.fechar} accessibilityRole="button" accessibilityLabel={t("cidade.escolher.fechar")} hitSlop={8}>
                             <Ionicons name="close" size={22} color={c.text.primary} />
                         </Pressable>

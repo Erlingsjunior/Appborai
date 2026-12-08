@@ -73,6 +73,8 @@ export type Place = {
     exemplo?: boolean;
     /** false: o botão de reservar some (o motor responde 409 a um pedido) */
     reservavel?: boolean;
+    /** distância de verdade até a pessoa (Perto de mim, vinda do motor), em km */
+    pertoKm?: number;
 };
 
 export type Traveller = {

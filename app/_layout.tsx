@@ -9,6 +9,7 @@ import { theme } from "@/constants/Theme";
 import { useI18nStore } from "@/stores/i18nStore";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { usePrefsStore } from "@/stores/prefsStore";
+import { usePertoStore } from "@/stores/pertoStore";
 import { usePerfilStore } from "@/stores/perfilStore";
 import { useDescontosStore } from "@/stores/descontosStore";
 import { useAuthStore } from "@/stores/authStore";
@@ -79,6 +80,7 @@ export default function RootLayout() {
         hydrate();
         useConciergeStore.getState().hydrate();
         usePrefsStore.getState().hydrate();
+        usePertoStore.getState().hydrate();
         usePerfilStore.getState().hydrate();
         useDescontosStore.getState().hydrate();
         useFavoritosStore.getState().hydrate();

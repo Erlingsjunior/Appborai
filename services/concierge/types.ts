@@ -67,6 +67,8 @@ export type ConciergeOption = {
     respondeNaHora?: boolean;
     /** distância até o compromisso (Negócios); estimado = o app escreve "cerca de" */
     trajeto?: Trajeto;
+    /** Perto de mim: distância até a pessoa, em km (a posição nunca volta) */
+    distanciaKm?: number;
 };
 
 export type Trajeto = { de: string; minutos: number; meio: "a pé" | "carro"; km?: number; estimado?: boolean };
@@ -123,6 +125,10 @@ export type ConciergeRequest = {
     negocios?: { compromisso?: { local?: string; dia: string; hora: string }; noiteLivre?: boolean };
     /** régua: gasto máximo por item, em R$; 0 = sem limite */
     budgetMax?: number;
+    /** Perto de mim: posição aproximada (3 casas) só neste pedido; nunca vai para o histórico salvo */
+    perto?: { lat: number; lng: number; raioKm?: number };
+    /** sem GPS: a cidade onde a pessoa mora vira a base */
+    casa?: string;
 };
 
 export type ConciergeReply = {

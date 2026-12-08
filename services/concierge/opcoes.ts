@@ -65,6 +65,8 @@ export function limparOpcoes(raw: unknown, lugarExiste: (id: string) => boolean)
             ...(!dica && o.respondeNaHora === true ? { respondeNaHora: true } : {}),
             ...(trajeto ? { trajeto } : {}),
             ...(desconto ? { desconto } : {}),
+            // Perto de mim: só a distância (a posição nunca volta do motor)
+            ...(typeof o.distanciaKm === "number" && Number.isFinite(o.distanciaKm) && o.distanciaKm >= 0 && o.distanciaKm <= 1000 ? { distanciaKm: Math.round(o.distanciaKm * 10) / 10 } : {}),
         });
     }
     return out;

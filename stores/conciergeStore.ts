@@ -19,6 +19,8 @@ import { escolhidosEmOrdem } from "@/services/concierge/panorama";
 import { planoDasEscolhas } from "@/services/concierge/mockConcierge";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { useDicasStore } from "@/stores/dicasStore";
+import { usePertoStore } from "@/stores/pertoStore";
+import { baseDoPedido } from "@/services/perto";
 import type { Place } from "@/types/borai";
 
 const CHAVE = "borai.conversas.v1";
@@ -267,6 +269,8 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
                     region: prefs.regiao,
                     budgetMax: prefs.gastoMax,
                     ...(destino ? { destino } : {}),
+                    // Perto de mim: a posição aproximada (ou a cidade de casa) só neste pedido; não entra no histórico salvo
+                    ...baseDoPedido({ ...usePertoStore.getState(), destino }),
                     ...(extra?.negocios ? { negocios: extra.negocios } : {}),
                 });
                 // Se a pessoa trocou de conversa enquanto esperava, a resposta vai para a conversa certa.
