@@ -174,29 +174,22 @@
     },
     "espera": {
       "calmo": "Preguntando a los lugares y armando tu panorama…",
-      "cidade": {
-        "sino": "Tocando la campana…",
-        "sai": "Saliendo a la calle…",
-        "procura": "Mirando restaurantes, bares y hoteles…",
-        "achou": "¡Encontré lugares con lugar!"
-      },
-      "praia": {
-        "sino": "Tocando la campana…",
-        "sai": "Yendo a la orilla del mar…",
-        "procura": "Mirando quioscos, paseos y posadas…",
-        "achou": "¡Encontré lugares con lugar!"
-      },
-      "serra": {
-        "sino": "Tocando la campana…",
-        "sai": "Subiendo la sierra…",
-        "procura": "Mirando cabañas, cafés y senderos…",
-        "achou": "¡Encontré lugares con lugar!"
-      },
-      "interior": {
-        "sino": "Tocando la campana…",
-        "sai": "Tomando la ruta…",
-        "procura": "Mirando cascadas, granjas y posadas…",
-        "achou": "¡Encontré lugares con lugar!"
+      "frases": {
+        "f1": "Yendo a buscar tu pedido…",
+        "f2": "Negociando con los alojamientos…",
+        "f3": "Dándole una propina al restaurante para conseguir tu mesa…",
+        "f4": "Pidiéndole al chef el mejor lugar…",
+        "f5": "Comprobando si la cama es tan blanda…",
+        "f6": "Invitando al guía a un café…",
+        "f7": "Preguntándole al mesero por el plato del día…",
+        "f8": "Regateando con el dueño de la posada…",
+        "f9": "Espiando la vista desde el balcón…",
+        "f10": "Probando el agua de la piscina con el dedo del pie…",
+        "f11": "Reservando la hamaca más fresquita…",
+        "f12": "Contando las estrellas del hotel, una por una…",
+        "f13": "Pidiéndole al barquero que espere un poquito…",
+        "f14": "Mullendo las almohadas…",
+        "f15": "Cerrando el trato con un apretón de manos…"
       }
     }
   },

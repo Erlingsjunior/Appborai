@@ -123,8 +123,8 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
         <View style={styles.regua}>
             <View style={styles.linha}>
                 <Ionicons name="navigate-outline" size={15} color={c.primaryDark} accessibilityLabel={t("regua.escolherCidade")} />
-                <Pressable onPress={() => setEscolhendo(true)} style={[styles.seg, styles.cidadeEscolha, !!cidade && styles.segOn]} accessibilityRole="button" accessibilityLabel={`${t("regua.escolherCidade")}: ${cidade ? nomeDaCidade(cidade, lang) : semBase}`}>
-                    <Text style={[styles.segText, !!cidade && styles.segTextOn]} numberOfLines={1}>
+                <Pressable onPress={() => setEscolhendo(true)} style={[styles.cidadeEscolha, !!cidade && styles.segOn]} accessibilityRole="button" accessibilityLabel={`${t("regua.escolherCidade")}: ${cidade ? nomeDaCidade(cidade, lang) : semBase}`}>
+                    <Text style={[styles.segText, !!cidade && styles.segTextOn, { flexShrink: 1 }]} numberOfLines={1}>
                         {cidade ? nomeDaCidade(cidade, lang) : semBase}
                     </Text>
                     <Ionicons name="caret-down" size={10} color={cidade ? "#fff" : c.primaryDark} />
@@ -174,7 +174,8 @@ const styles = StyleSheet.create({
     linha: { flexDirection: "row", alignItems: "center", gap: 6 },
     seg: { flex: 1, height: 30, borderRadius: 15, flexDirection: "row", gap: 3, alignItems: "center", justifyContent: "center", backgroundColor: c.background, borderWidth: 1, borderColor: c.border, paddingHorizontal: 4 },
     segOn: { backgroundColor: c.primary, borderColor: c.primary },
-    cidadeEscolha: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", paddingHorizontal: 12, gap: 6, maxWidth: 260 },
+    // Sem "flex" do seg: no Android, flex 1 com base auto deixava o botão vazio (só a bolinha).
+    cidadeEscolha: { height: 30, borderRadius: 15, flexDirection: "row", alignItems: "center", alignSelf: "flex-start", backgroundColor: c.background, borderWidth: 1, borderColor: c.border, paddingHorizontal: 12, gap: 6, maxWidth: 260 },
     limpar: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: c.background, borderWidth: 1, borderColor: c.border },
     segText: { fontSize: 12.5, fontWeight: "600", color: c.text.primary },
     segTextOn: { color: "#fff" },

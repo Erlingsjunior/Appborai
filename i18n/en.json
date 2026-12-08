@@ -174,29 +174,22 @@
     },
     "espera": {
       "calmo": "Asking the places and putting your overview together…",
-      "cidade": {
-        "sino": "Ringing the bell…",
-        "sai": "Heading out…",
-        "procura": "Checking restaurants, bars and hotels…",
-        "achou": "Found places with openings!"
-      },
-      "praia": {
-        "sino": "Ringing the bell…",
-        "sai": "Heading to the seaside…",
-        "procura": "Checking kiosks, tours and inns…",
-        "achou": "Found places with openings!"
-      },
-      "serra": {
-        "sino": "Ringing the bell…",
-        "sai": "Driving up the mountains…",
-        "procura": "Checking cabins, cafés and trails…",
-        "achou": "Found places with openings!"
-      },
-      "interior": {
-        "sino": "Ringing the bell…",
-        "sai": "Hitting the road…",
-        "procura": "Checking waterfalls, farms and inns…",
-        "achou": "Found places with openings!"
+      "frases": {
+        "f1": "Going to fetch your request…",
+        "f2": "Haggling with the hotels…",
+        "f3": "Slipping the restaurant a tip to get your table…",
+        "f4": "Asking the chef for the best seat…",
+        "f5": "Checking the bed is really that soft…",
+        "f6": "Inviting the guide for a coffee…",
+        "f7": "Asking the waiter about today's special…",
+        "f8": "Bargaining with the inn owner…",
+        "f9": "Peeking at the view from the balcony…",
+        "f10": "Testing the pool water with a toe…",
+        "f11": "Saving you the comfiest hammock…",
+        "f12": "Counting the hotel's stars, one by one…",
+        "f13": "Asking the boatman to wait just a little…",
+        "f14": "Fluffing up the pillows…",
+        "f15": "Sealing the deal with a handshake…"
       }
     }
   },

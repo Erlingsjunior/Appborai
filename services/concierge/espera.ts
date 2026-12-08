@@ -35,18 +35,12 @@ export function temaDaEspera(pedido: string | undefined, regiao?: string): TemaE
     return "cidade";
 }
 
-/** As 4 cenas da espera, em ordem, e quanto do ciclo cada uma ocupa (somam 1). */
-export const CENAS_ESPERA = [
-    { chave: "sino", ate: 0.2 },
-    { chave: "sai", ate: 0.3 },
-    { chave: "procura", ate: 0.7 },
-    { chave: "achou", ate: 1 },
-] as const;
-/** Curto o bastante para a cena dos achados aparecer mesmo quando a resposta vem rápido. */
-export const CICLO_ESPERA_MS = 4400;
-
-/** Qual cena está na tela num momento do ciclo (0 a 1). */
-export function cenaNoCiclo(fracao: number): number {
-    const f = ((fracao % 1) + 1) % 1;
-    return CENAS_ESPERA.findIndex((c) => f < c.ate);
-}
+/** Ícones da espera, em ciclo: o sino, e no meio chave, aperto de mãos, prato e mala; por fim o dinheiro. */
+export const ICONES_ESPERA = ["sino", "chave", "acordo", "prato", "mala", "dinheiro"] as const;
+export type IconeEspera = (typeof ICONES_ESPERA)[number];
+/** Quanto dura cada ícone (entra girando, pulsa, estoura). */
+export const CICLO_ICONE_MS = 1700;
+/** Quantas frases de efeito há (concierge.espera.frases.f1 … fN, nos 3 idiomas). */
+export const FRASES_ESPERA = 15;
+/** De quanto em quanto tempo troca a frase. */
+export const TROCA_FRASE_MS = 2600;

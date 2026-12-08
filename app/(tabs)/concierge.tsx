@@ -113,6 +113,12 @@ export default function Concierge() {
     const mostrarAgenda = foco === "negocios" && !typing && !messages.some((m) => m.role === "viajante") && escreverEm !== atual;
     const router = useRouter();
     const [text, setText] = useState("");
+    // A espera fica na tela até a barra completar e sumir suave (onFim), mesmo depois da resposta chegar.
+    const [espera, setEspera] = useState(false);
+    useEffect(() => {
+        if (typing) setEspera(true);
+    }, [typing]);
+    const fimDaEspera = useCallback(() => setEspera(false), []);
     const scroll = useRef<ScrollView>(null);
     /** onde começa cada mensagem na lista (para rolar até os cartões quando chegam) */
     const ys = useRef<Record<string, number>>({});
@@ -175,6 +181,8 @@ export default function Concierge() {
         if (!v.trim()) return;
         send(v);
         setText("");
+        // fecha o teclado para a espera aparecer inteira
+        Keyboard.dismiss();
     };
 
     return (
@@ -224,7 +232,11 @@ export default function Concierge() {
                         </View>
                     ))}
                     {mostrarAgenda ? <AgendaNegocios onEscrever={() => setEscreverEm(atual)} /> : null}
-                    {typing ? <EsperaConcierge pedido={[...messages].reverse().find((m) => m.role === "viajante")?.text} regiao={regiaoDaRegua} /> : null}
+                    {espera || typing ? (
+                        <View onLayout={() => typing && scroll.current?.scrollToEnd({ animated: true })}>
+                            <EsperaConcierge ativo={typing} onFim={fimDaEspera} />
+                        </View>
+                    ) : null}
                     {quick?.length ? (
                         <View style={styles.quick}>
                             {quick.map((q) => (
