@@ -276,6 +276,83 @@ function respostaNegocios(req: ConciergeRequest, text: string, pool: Place[], gu
     return [say(perto ? t("negocios.mock.pronto", { local: perto }) : t("negocios.mock.prontoSemLocal"), { options, ...(guia ? { guia } : {}) })];
 }
 
+/* ───────────── Etapas do pedido: um pedaço da frase = uma etapa ───────────── */
+
+/** Refeição dita no pedaço: muda o horário e o nome da etapa. */
+const REFEICOES: { chave: "cafe" | "almoco" | "jantar"; hora: string; palavras: string[] }[] = [
+    { chave: "cafe", hora: "08:30", palavras: ["cafe da manha", "breakfast", "desayuno"] },
+    { chave: "almoco", hora: "12:30", palavras: ["almoco", "almocar", "lunch", "almuerzo", "almorzar"] },
+    { chave: "jantar", hora: "20:00", palavras: ["jantar", "janta", "dinner", "cena", "cenar"] },
+];
+
+/** Desejos que não são um tipo de lugar: procuro nas categorias certas quem fala disso. */
+const DESEJOS: { chave: string; cats: Place["category"][]; termos: string[]; palavras: string[]; hora?: string }[] = [
+    { chave: "piscina", cats: ["hospedagem", "bemestar"], termos: ["piscina", "pool", "day use"], palavras: ["piscina", "nadar", "pool", "swim", "natacion"], hora: "14:00" },
+    { chave: "churrasco", cats: ["comer"], termos: ["churrasc", "picanha", "carne", "parrilla", "steak", "brasa"], palavras: ["picanha", "churrasc", "rodizio", "carne", "steak", "parrilla", "asado", "costela"] },
+    { chave: "pub", cats: ["beber"], termos: ["pub", "cerveja", "chopp", "beer", "drinque"], palavras: ["pub", "boteco", "happy hour", "chopp", "chope"], hora: "21:00" },
+];
+
+type EtapaPedido = { key: string; group: string; time?: string; cats?: Place["category"][]; termos?: string[] };
+
+/** Divide o pedido em pedaços ("picanha no almoço, piscina e jantar num pub") e acha a etapa de cada um. */
+export function etapasDoPedido(text: string, places: Place[]): EtapaPedido[] {
+    const pedacos = text.split(SEPARA).map((x) => x.trim()).filter(Boolean);
+    const out: EtapaPedido[] = [];
+    for (const p of pedacos) {
+        const ref = REFEICOES.find((r) => firstIndex(p, r.palavras) >= 0);
+        const desejo = DESEJOS.find((d) => firstIndex(p, d.palavras) >= 0);
+        const tipo = Object.entries(PALAVRAS).find(([, w]) => firstIndex(p, w) >= 0)?.[0];
+        const geral = Object.entries(GERAIS).find(([, w]) => firstIndex(p, w) >= 0)?.[0];
+        const nomeRef = ref ? t(`concierge.etapas.${ref.chave}`) : "";
+        let e: EtapaPedido | null = null;
+        if (desejo) {
+            const nomeDesejo = t(`concierge.etapas.${desejo.chave}`);
+            const comer = desejo.cats.includes("comer");
+            e = { key: `desejo:${desejo.chave}`, cats: desejo.cats, termos: desejo.termos, group: ref ? (comer ? `${nomeRef} · ${nomeDesejo}` : `${nomeRef} · ${nomeDesejo}`) : nomeDesejo, time: ref?.hora ?? desejo.hora };
+        } else if (tipo) {
+            e = { key: tipo, group: ref ? `${nomeRef} · ${t(`subtipos.${tipo}`)}` : t(`subtipos.${tipo}`), time: ref?.hora };
+        } else if (ref) {
+            e = { key: "cat:comer", group: nomeRef, time: ref.hora };
+        } else if (geral) {
+            e = { key: `cat:${geral}`, group: t(`concierge.etapas.${ETAPA[geral] ?? "oQueFazer"}`) };
+        }
+        if (e && !out.some((x) => x.group === e!.group)) out.push(e);
+    }
+    // Ninguém fica de fora por falta de lugar parecido: a etapa só entra se há onde ir.
+    return out.filter((e) => places.some((p) => (e.cats ? e.cats.includes(p.category) : e.key.startsWith("cat:") ? p.category === e.key.slice(4) : p.subtype === e.key))).slice(0, 4);
+}
+
+/** Lugares de uma etapa: quem combina com o desejo primeiro, depois a nota. */
+function opcoesDaEtapa(e: EtapaPedido, places: Place[], region?: Region, city?: string, skip: string[] = []): Place[] {
+    const doTipo = places.filter((p) => !skip.includes(p.id) && (e.cats ? e.cats.includes(p.category) : e.key.startsWith("cat:") ? p.category === e.key.slice(4) : p.subtype === e.key));
+    // Bar de noite não é balada da madrugada.
+    const ordenado = e.key === "desejo:pub" ? doTipo.filter((p) => p.subtype !== "balada").concat(doTipo.filter((p) => p.subtype === "balada")) : doTipo;
+    // Almoço só com quem abre no almoço; jantar, com quem abre à noite (se houver algum assim).
+    const naHora = e.time ? ordenado.filter((p) => p.slots.some((x) => Math.abs(minutos(x) - minutos(e.time!)) <= 90)) : ordenado;
+    let pool = naHora.length ? naHora : ordenado;
+    // 1º o desejo (piscina é piscina, mesmo que seja em outra cidade); 2º a cidade; 3º a região.
+    const texto = (p: Place) => norm(JSON.stringify([p.name, p.description, p.tags, p.menu]));
+    const combina = pool.filter((p) => (e.termos ?? []).some((w) => texto(p).includes(w)));
+    if (combina.length) pool = combina;
+    const naCidade = city ? pool.filter((p) => p.city === city) : [];
+    const naRegiao = region ? pool.filter((p) => p.region === region) : [];
+    if (naCidade.length) pool = naCidade;
+    else if (naRegiao.length) pool = naRegiao;
+    const bar = (p: Place) => (e.key === "desejo:pub" && p.subtype !== "balada" ? 1 : 0);
+    return [...pool].sort((a, b) => bar(b) - bar(a) || b.rating - a.rating || b.visits - a.visits).slice(0, 3);
+}
+
+const minutos = (h: string) => {
+    const [a, b] = h.split(":").map(Number);
+    return (a || 0) * 60 + (b || 0);
+};
+
+/** O horário do lugar mais perto do que a pessoa quer (o lugar só aceita os horários dele). */
+export function horarioPerto(slots: string[], quer: string): string | undefined {
+    if (!slots.length) return undefined;
+    return [...slots].sort((a, b) => Math.abs(minutos(a) - minutos(quer)) - Math.abs(minutos(b) - minutos(quer)))[0];
+}
+
 function reply(req: ConciergeRequest): ConciergeMessage[] {
     // A régua (região e gasto por item) vale para tudo o que o concierge oferece.
     const todos = catalogo.places();
@@ -284,7 +361,14 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
         ? todos.filter((p) => mesmaCidade(p.city, destino.cidade) && dentroDaRegua(p, "", req.budgetMax))
         : todos.filter((p) => dentroDaRegua(p, (req.region ?? "") as RegiaoRegua, req.budgetMax));
     const raw = req.text;
-    const text = norm(raw);
+    let text = norm(raw);
+    // Respondeu "Em que cidade?": junto a resposta ao pedido de antes.
+    const ultimaDoConcierge = [...req.history].reverse().find((m) => m.role === "concierge");
+    const respondeuCidade = ultimaDoConcierge?.text === t("concierge.mock.qualCidade");
+    if (respondeuCidade) {
+        const antes = [...req.history].reverse().find((m) => m.role === "viajante")?.text ?? "";
+        text = norm(antes) + (norm(raw) === norm(t("concierge.mock.tantoFaz")) ? "" : ` em ${norm(raw)}`);
+    }
     const guia = destino ? guiaDemo(destino, lang(req)) : undefined;
 
     // Cidade grande sem nenhum parceiro: o concierge fala só da cidade, sem citar estabelecimento.
@@ -323,9 +407,9 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
             const etapas = agruparOpcoes(opts);
             const falta = etapas.find((e) => !feitas[e.group]);
             if (falta) return [say(t("concierge.mock.escolhaAnotada", { lugar: escolhida.name, etapa: falta.group }))];
-            const pedido = norm([...req.history.slice(0, iOpc)].reverse().find((m) => m.role === "viajante")?.text ?? "");
+            const pedido = pedidoAntes(req.history, iOpc);
             const lista = etapas.map((e) => catalogo.place(feitas[e.group])).filter((x): x is Place => !!x);
-            return [say(t("concierge.mock.planoDasEscolhas"), { plan: plan(lista, peopleIn(pedido), whenIn(pedido, req.language)) })];
+            return [say(t("concierge.mock.planoDasEscolhas"), { plan: plan(lista, peopleIn(pedido), whenIn(pedido, req.language), [], horariosDasOpcoes(opts)) })];
         }
     }
 
@@ -367,27 +451,40 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
         return [say(t("concierge.mock.padrao"), { quickReplies: catalogo.conversations().slice(0, 3).map((c) => c.ask[lang(req)]) })];
     }
 
-    // Opções: até 3 por etapa (onde ficar primeiro, quando é viagem), para a pessoa escolher.
-    const etapas = [...keys];
-    const temHosp = keys.some((k) => k === "cat:hospedagem" || places.find((p) => p.subtype === k)?.category === "hospedagem");
-    if (!temHosp && firstIndex(text, VIAGEM) >= 0) etapas.unshift("cat:hospedagem");
+    // Opções: até 3 por etapa, uma etapa por pedaço do pedido (almoço, piscina, jantar…),
+    // com onde ficar primeiro quando é viagem. A pessoa escolhe uma por etapa.
+    let etapas: EtapaPedido[] = etapasDoPedido(text, places);
+    if (!etapas.length) etapas = keys.map((k) => ({ key: k, group: k.startsWith("cat:") ? t(`concierge.etapas.${ETAPA[k.slice(4)] ?? "oQueFazer"}`) : t(`subtipos.${k}`) }));
+    const temHosp = etapas.some((e) => e.key === "cat:hospedagem" || places.find((p) => p.subtype === e.key)?.category === "hospedagem");
+    if (!temHosp && firstIndex(text, VIAGEM) >= 0) etapas.unshift({ key: "cat:hospedagem", group: t("concierge.etapas.ondeFicar") });
+
+    // Um dia com várias etapas e nenhuma cidade: pergunto antes de montar (a cidade dele ou outra?).
+    const semLugar = !city && !region && !destino && !req.region;
+    if (etapas.length >= 2 && semLugar && !respondeuCidade) {
+        const cidades = [...new Set(places.map((p) => p.city))]
+            .map((c) => ({ c, n: places.filter((p) => p.city === c).length }))
+            .sort((a, b) => b.n - a.n)
+            .slice(0, 4)
+            .map((x) => x.c);
+        return [say(t("concierge.mock.qualCidade"), { quickReplies: [...cidades, t("concierge.mock.tantoFaz")] })];
+    }
+
     const l = lang(req);
     const options: ConciergeOption[] = [];
     let ref: Place | undefined;
-    for (const k of etapas.slice(0, 3)) {
-        const tres: Place[] = [];
-        for (let i = 0; i < 3; i++) {
-            const p = pick(k, places, region ?? ref?.region, city ?? ref?.city, tres.map((x) => x.id));
-            if (p) tres.push(p);
-        }
+    const faltou: string[] = [];
+    const longe: string[] = [];
+    for (const e of etapas.slice(0, 4)) {
+        const tres = opcoesDaEtapa(e, places, region ?? ref?.region, city ?? ref?.city, options.map((o) => o.placeId));
         if (!tres.length) continue;
         ref = ref ?? tres[0];
-        const cat = k.startsWith("cat:") ? k.slice(4) : tres[0].category;
-        const group = k.startsWith("cat:") ? t(`concierge.etapas.${ETAPA[cat] ?? "oQueFazer"}`) : t(`subtipos.${k}`);
+        if (city && !tres.some((p) => p.city === city)) longe.push(e.group);
+        if (e.termos && !tres.some((p) => (e.termos ?? []).some((w) => norm(JSON.stringify([p.name, p.description, p.tags, p.menu])).includes(w)))) faltou.push(e.group);
         for (const p of tres) {
             const desconto = melhorDesconto(catalogo.descontos(p), new Date());
+            const hora = e.time ? horarioPerto(p.slots, e.time) : undefined;
             options.push({
-                group,
+                group: e.group,
                 placeId: p.id,
                 name: p.name,
                 category: p.category,
@@ -399,11 +496,18 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
                 description: p.description[l],
                 reason: [p.now[l], ...p.tags.slice(0, 2).map((x) => x[l])].join(" · "),
                 inside: p.description[l],
+                ...(hora ? { time: hora } : {}),
                 ...(desconto ? { desconto: { id: desconto.id, titulo: desconto.titulo } } : {}),
             });
         }
     }
-    if (options.length) return [say(t("concierge.mock.opcoesIntro"), { options })];
+    if (options.length) {
+        const intro =
+            t("concierge.mock.opcoesIntro") +
+            (longe.length && city ? ` ${t("concierge.mock.foraDaCidade", { etapas: longe.join(", "), cidade: city })}` : "") +
+            (faltou.length ? ` ${t("concierge.mock.semIgual", { etapas: faltou.join(", ") })}` : "");
+        return [say(intro, { options })];
+    }
 
     const chosen: Place[] = [];
     const chosenWhens: (When | undefined)[] = [];
@@ -432,13 +536,34 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
 
 const ORDEM_DIA: Record<PlanItem["dayKey"], number> = { hoje: 0, amanha: 1, data: 2 };
 
+/** O pedido que veio antes das opções; se foi a resposta de "Em que cidade?", junta as duas. */
+function pedidoAntes(history: ConciergeMessage[], indice: number): string {
+    const antes = history.slice(0, indice);
+    const ultimo = [...antes].reverse().find((m) => m.role === "viajante");
+    const i = ultimo ? antes.lastIndexOf(ultimo) : -1;
+    const pergunta = i > 0 && antes[i - 1]?.role === "concierge" && antes[i - 1].text === t("concierge.mock.qualCidade");
+    const primeiro = pergunta ? [...antes.slice(0, i - 1)].reverse().find((m) => m.role === "viajante") : undefined;
+    return norm([primeiro?.text, ultimo?.text].filter(Boolean).join(" em "));
+}
+
+/** Horário que cada cartão sugeriu (almoço perto de 12:30…), por lugar. */
+function horariosDasOpcoes(options?: ConciergeOption[]): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const o of options ?? []) if (o.time) out[o.placeId] = o.time;
+    return out;
+}
+
 /** `whens`: o dia dito junto de cada lugar, quando a frase traz um dia para cada um. */
-function plan(list: Place[], people: number, when?: When, whens: (When | undefined)[] = []): ConciergePlan {
+function plan(list: Place[], people: number, when?: When, whens: (When | undefined)[] = [], horarios: Record<string, string> = {}): ConciergePlan {
     // Se a frase tem um dia por pedido, o dia "geral" não vale para o primeiro.
     const geral = whens.some(Boolean) ? undefined : when;
     // Em ordem de tempo: o que é hoje vem antes do que é amanhã.
     const items = list
-        .reduce<PlanItem[]>((acc, p, i) => [...acc, item(p, acc[acc.length - 1], geral, whens[i])], [])
+        .reduce<PlanItem[]>((acc, p, i) => {
+            const it = item(p, acc[acc.length - 1], geral, whens[i]);
+            // O horário da etapa (almoço 12:30, jantar 20:00) vale quando a pessoa não disse outro.
+            return [...acc, horarios[p.id] && !(whens[i]?.time || geral?.time) ? { ...it, time: horarios[p.id] } : it];
+        }, [])
         .map((it, i) => ({ it, i }))
         .sort((a, b) => ORDEM_DIA[a.it.dayKey] - ORDEM_DIA[b.it.dayKey] || a.i - b.i)
         .map(({ it }) => it);
@@ -460,8 +585,8 @@ function plan(list: Place[], people: number, when?: When, whens: (When | undefin
  */
 export function planoDasEscolhas(history: ConciergeMessage[], indice: number, lugares: Place[], language: string): ConciergePlan | null {
     if (!lugares.length) return null;
-    const pedido = norm([...history.slice(0, indice)].reverse().find((m) => m.role === "viajante")?.text ?? "");
-    return plan(lugares, peopleIn(pedido, lugares[0].category === "bemestar" ? 1 : 2), whenIn(pedido, language));
+    const pedido = pedidoAntes(history, indice);
+    return plan(lugares, peopleIn(pedido, lugares[0].category === "bemestar" ? 1 : 2), whenIn(pedido, language), [], horariosDasOpcoes(history[indice]?.options));
 }
 
 /** Nos testes (Node), sem espera; no app, tempo para a viagem do concierge aparecer. */

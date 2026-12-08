@@ -134,7 +134,11 @@
       "opcoesIntro": "Listo. Pregunté a los lugares y separé los que tienen cupo. Elige uno por etapa y reservo solo los elegidos.",
       "escolhaAnotada": "Anotado: {lugar}. Ahora elige {etapa}.",
       "planoDasEscolhas": "Listo, armé el plan con lo que elegiste. Revisa los horarios y reserva.",
-      "foraDaRegua": "Con esta región y este gasto no tengo opciones ahora. ¿Qué tal abrir la regla de arriba (otra región o un gasto mayor)?"
+      "foraDaRegua": "Con esta región y este gasto no tengo opciones ahora. ¿Qué tal abrir la regla de arriba (otra región o un gasto mayor)?",
+      "qualCidade": "¡Bien! Antes de armarlo: ¿dónde será? ¿En tu ciudad o en otra?",
+      "tantoFaz": "Me da igual, sorpréndeme",
+      "semIgual": "Para {etapas} todavía no tengo un socio exactamente así, así que separé los más parecidos.",
+      "foraDaCidade": "Para {etapas} todavía no tengo socio en {cidade}; separé los más cercanos."
     },
     "boasVindasSemParceiros": "¡Hola! Los primeros socios de Boraí están llegando. Cuéntame qué quieres vivir: guardo tu pedido y te aviso apenas haya un lugar ideal para ti.",
     "opcoes": {
@@ -159,7 +163,13 @@
       "oQueFazer": "Qué hacer",
       "passeio": "Paseo",
       "bemEstar": "Bienestar",
-      "cultura": "Cultura"
+      "cultura": "Cultura",
+      "cafe": "Desayuno",
+      "almoco": "Almuerzo",
+      "jantar": "Cena",
+      "piscina": "Piscina",
+      "churrasco": "Parrilla",
+      "pub": "Pub"
     },
     "espera": {
       "q0": "Tocando la campanilla…",

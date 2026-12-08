@@ -134,7 +134,11 @@
       "opcoesIntro": "Pronto. Perguntei aos lugares e separei os que têm vaga. Escolha um por etapa e eu reservo só os escolhidos.",
       "escolhaAnotada": "Anotado: {lugar}. Agora escolha {etapa}.",
       "planoDasEscolhas": "Pronto, montei o plano com o que você escolheu. Confira os horários e é só reservar.",
-      "foraDaRegua": "Com essa região e esse gasto não tenho opções agora. Que tal abrir a régua lá em cima (outra região ou um gasto maior)?"
+      "foraDaRegua": "Com essa região e esse gasto não tenho opções agora. Que tal abrir a régua lá em cima (outra região ou um gasto maior)?",
+      "qualCidade": "Boa! Antes de montar: vai ser onde? Na sua cidade mesmo ou em outra?",
+      "tantoFaz": "Tanto faz, me surpreenda",
+      "semIgual": "Para {etapas} ainda não tenho parceiro exatamente assim, então separei os mais parecidos.",
+      "foraDaCidade": "Para {etapas} ainda não tenho parceiro em {cidade}; separei os mais perto."
     },
     "boasVindasSemParceiros": "Oi! Os primeiros parceiros do Boraí estão chegando. Me conte o que você quer viver: eu guardo o pedido e aviso assim que tiver lugar certo para você.",
     "opcoes": {
@@ -159,7 +163,13 @@
       "oQueFazer": "O que fazer",
       "passeio": "Passeio",
       "bemEstar": "Bem-estar",
-      "cultura": "Cultura"
+      "cultura": "Cultura",
+      "cafe": "Café da manhã",
+      "almoco": "Almoço",
+      "jantar": "Jantar",
+      "piscina": "Piscina",
+      "churrasco": "Churrasco",
+      "pub": "Pub"
     },
     "espera": {
       "q0": "Tocando o sino…",

@@ -134,7 +134,11 @@
       "opcoesIntro": "Done. I asked the places and picked the ones with space. Choose one per step and I'll book only what you chose.",
       "escolhaAnotada": "Noted: {lugar}. Now choose {etapa}.",
       "planoDasEscolhas": "Done, here is the plan with your choices. Check the times and book.",
-      "foraDaRegua": "With this region and budget I have no options right now. How about opening the ruler at the top (another region or a higher budget)?"
+      "foraDaRegua": "With this region and budget I have no options right now. How about opening the ruler at the top (another region or a higher budget)?",
+      "qualCidade": "Great! Before I plan it: where will it be? In your city or somewhere else?",
+      "tantoFaz": "Anywhere, surprise me",
+      "semIgual": "For {etapas} I don't have a partner exactly like that yet, so I picked the closest ones.",
+      "foraDaCidade": "For {etapas} I don't have a partner in {cidade} yet; I picked the closest ones."
     },
     "boasVindasSemParceiros": "Hi! Boraí's first partners are arriving. Tell me what you'd like to do: I'll keep your request and let you know as soon as there's a great match.",
     "opcoes": {
@@ -159,7 +163,13 @@
       "oQueFazer": "What to do",
       "passeio": "Tour",
       "bemEstar": "Wellness",
-      "cultura": "Culture"
+      "cultura": "Culture",
+      "cafe": "Breakfast",
+      "almoco": "Lunch",
+      "jantar": "Dinner",
+      "piscina": "Pool",
+      "churrasco": "Barbecue",
+      "pub": "Pub"
     },
     "espera": {
       "q0": "Ringing the bell…",
