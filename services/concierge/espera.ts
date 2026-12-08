@@ -35,12 +35,12 @@ export function temaDaEspera(pedido: string | undefined, regiao?: string): TemaE
     return "cidade";
 }
 
-/** Ícones da espera, em ciclo: o sino, e no meio chave, aperto de mãos, prato e mala; por fim o dinheiro. */
-export const ICONES_ESPERA = ["sino", "chave", "acordo", "prato", "mala", "dinheiro"] as const;
+/** Ícones da espera, em ciclo: o sino, o aperto de mãos e o dinheiro; depois mais coisas da viagem, e volta ao sino. */
+export const ICONES_ESPERA = ["sino", "acordo", "dinheiro", "chave", "prato", "cama", "taca", "mala", "aviao", "barco", "cafe", "camera", "ingresso"] as const;
 export type IconeEspera = (typeof ICONES_ESPERA)[number];
 /** Quanto dura cada ícone (entra girando, pulsa, estoura). */
-export const CICLO_ICONE_MS = 1700;
+export const CICLO_ICONE_MS = 2800;
 /** Quantas frases de efeito há (concierge.espera.frases.f1 … fN, nos 3 idiomas). */
-export const FRASES_ESPERA = 15;
+export const FRASES_ESPERA = 16;
 /** De quanto em quanto tempo troca a frase. */
-export const TROCA_FRASE_MS = 2600;
+export const TROCA_FRASE_MS = 3000;

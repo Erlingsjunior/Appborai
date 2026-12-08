@@ -18,9 +18,9 @@ test("espera: o cenário vem do pedido; sem pista, da régua; sem nada, cidade",
 
 test("espera: ícones em ciclo começando no sino, e as frases de efeito nos 3 idiomas", () => {
     assert.equal(ICONES_ESPERA[0], "sino");
-    assert.ok(ICONES_ESPERA.includes("acordo") && ICONES_ESPERA.includes("dinheiro"));
+    assert.deepEqual(ICONES_ESPERA.slice(0, 3), ["sino", "acordo", "dinheiro"], "sino, aperto de mãos e dinheiro, nessa ordem");
     assert.ok(TROCA_FRASE_MS >= 2000 && TROCA_FRASE_MS <= 3000, "troca a cada 2 ou 3 segundos");
-    assert.ok(CICLO_ICONE_MS >= 1200 && CICLO_ICONE_MS <= 2500);
+    assert.ok(CICLO_ICONE_MS >= 1200 && CICLO_ICONE_MS <= 3200);
     assert.ok(FRASES_ESPERA >= 13);
     for (const l of ["pt-BR", "en", "es"]) {
         const j = JSON.parse(readFileSync(new URL(`../i18n/${l}.json`, import.meta.url), "utf8"));

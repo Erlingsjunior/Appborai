@@ -234,7 +234,7 @@ export default function Concierge() {
                     {mostrarAgenda ? <AgendaNegocios onEscrever={() => setEscreverEm(atual)} /> : null}
                     {espera || typing ? (
                         <View onLayout={() => typing && scroll.current?.scrollToEnd({ animated: true })}>
-                            <EsperaConcierge ativo={typing} onFim={fimDaEspera} />
+                            <EsperaConcierge ativo={typing} onFim={fimDaEspera} pedido={[...messages].reverse().find((m) => m.role === "viajante")?.text} regiao={regiaoDaRegua} />
                         </View>
                     ) : null}
                     {quick?.length ? (
