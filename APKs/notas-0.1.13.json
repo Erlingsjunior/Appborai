@@ -1,5 +1,5 @@
 {
-  "pt": ["Novo filtro Cidade no concierge e no Explorar: cidade grande e capital (centro, bairros, vida urbana)", "Dentro de Cidade, escolha uma cidade ou deixe em qualquer cidade grande"],
-  "en": ["New City filter in the concierge and in Explore: big cities and capitals (downtown, neighborhoods, urban life)", "Inside City, pick a city or keep any big city"],
-  "es": ["Nuevo filtro Ciudad en el conserje y en Explorar: grandes ciudades y capitales (centro, barrios, vida urbana)", "Dentro de Ciudad, elige una ciudad o deja cualquier gran ciudad"]
+  "pt": ["Novo filtro Cidade no concierge e no Explorar: cidade grande e capital (centro, bairros, vida urbana)", "Dentro de Cidade, escolha uma cidade ou deixe em qualquer cidade grande", "Transporte: traslado do aeroporto, van, motorista, aluguel de carro e travessia de barco", "O concierge monta a etapa Como chegar quando você pede transporte"],
+  "en": ["New City filter in the concierge and in Explore: big cities and capitals (downtown, neighborhoods, urban life)", "Inside City, pick a city or keep any big city", "Transport: airport transfer, van, driver, car rental and boat crossing", "The concierge adds a Getting there step when you ask for transport"],
+  "es": ["Nuevo filtro Ciudad en el conserje y en Explorar: grandes ciudades y capitales (centro, barrios, vida urbana)", "Dentro de Ciudad, elige una ciudad o deja cualquier gran ciudad", "Transporte: traslado al aeropuerto, van, chofer, alquiler de auto y travesía en barco", "El conserje arma la etapa Cómo llegar cuando pides transporte"]
 }
