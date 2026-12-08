@@ -371,6 +371,17 @@
     "titulo": "Que tal o próximo?"
   },
   "subtipos": {
+    "churrascaria": "Churrascaria",
+    "japones": "Restaurante japonês",
+    "italiano": "Cantina italiana",
+    "padaria": "Padaria",
+    "hamburgueria": "Hamburgueria",
+    "pub": "Pub",
+    "barJazz": "Bar de jazz",
+    "rooftop": "Bar no terraço",
+    "passeio": "Passeio a pé",
+    "feira": "Feira de rua",
+    "parque": "Parque",
     "caicara": "Cozinha caiçara",
     "bistro": "Bistrô",
     "caipira": "Comida caipira",

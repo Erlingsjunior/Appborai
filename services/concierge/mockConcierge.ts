@@ -39,6 +39,17 @@ const PALAVRAS: Record<string, string[]> = {
     bistro: ["bistro", "romantic", "jantar a dois", "dinner for two", "cena para dos", "degustacao", "tasting"],
     caipira: ["caipira", "fogao a lenha", "roca", "country food", "campesina"],
     pizzaria: ["pizza"],
+    churrascaria: ["churrasc", "picanha", "rodizio", "steakhouse", "parrilla", "asado"],
+    japones: ["japones", "sushi", "japanese", "ramen", "liberdade"],
+    italiano: ["italian", "massa", "pasta", "cantina", "bixiga"],
+    padaria: ["padaria", "bakery", "panaderia", "pao na chapa"],
+    hamburgueria: ["hamburg", "burger", "lanche"],
+    pub: ["pub", "boteco", "happy hour", "chopp", "chope"],
+    barJazz: ["jazz", "musica ao vivo", "live music", "musica en vivo"],
+    rooftop: ["rooftop", "terraco", "vista da cidade", "skyline", "azotea"],
+    passeio: ["paulista", "passeio a pe", "walking tour", "caminhada", "paseo"],
+    feira: ["feira", "street market", "mercadillo", "antiguidades"],
+    parque: ["parque", "park", "piquenique", "picnic"],
     cafe: ["cafe com", "coffee", "cafeteria", "cafe especial", "a cafe", "um cafe"],
     barDrinques: ["drinque", "drink", "cocktail", "trago", "bar com musica", "bar with", "bar con"],
     cervejaria: ["cerveja", "beer", "cerveza", "brewery", "cerveceria"],
@@ -338,7 +349,8 @@ function opcoesDaEtapa(e: EtapaPedido, places: Place[], region?: Region, city?: 
     const naRegiao = region ? pool.filter((p) => p.region === region) : [];
     if (naCidade.length) pool = naCidade;
     else if (naRegiao.length) pool = naRegiao;
-    const bar = (p: Place) => (e.key === "desejo:pub" && p.subtype !== "balada" ? 1 : 0);
+    // Pediu pub: pub de verdade na frente, depois outros bares, balada por último.
+    const bar = (p: Place) => (e.key !== "desejo:pub" ? 0 : p.subtype === "pub" ? 2 : p.subtype !== "balada" ? 1 : 0);
     return [...pool].sort((a, b) => bar(b) - bar(a) || b.rating - a.rating || b.visits - a.visits).slice(0, 3);
 }
 

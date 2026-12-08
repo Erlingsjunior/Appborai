@@ -5,11 +5,13 @@
  * transporte e coworking aparecem com o desenho em cor e o ícone.
  */
 import type { Category, Place, Review, Traveller, Txt } from "@/types/borai";
+import { LAZER_SP } from "./capitalLazer";
 
 const T = (pt: string, en: string, es: string): Txt => ({ pt, en, es });
 const CIDADE = "São Paulo";
 
 type Def = {
+    bairro?: string;
     id: string;
     name: string;
     category: Category;
@@ -309,7 +311,7 @@ const LUGARES: Def[] = [
 
 /** Os parceiros da capital, com comentários de viajantes da própria demonstração (só notas 4 e 5). */
 export function capitalDemo(viajantes: Traveller[]): Place[] {
-    return LUGARES.map((d, i) => {
+    return [...LUGARES, ...(LAZER_SP as Def[])].map((d, i) => {
         const reviews: Review[] = d.elogios.map((text, k) => ({
             id: `${d.id}-r${k}`,
             authorId: viajantes[(i * 3 + k * 7) % viajantes.length]?.id ?? "",
@@ -335,7 +337,7 @@ export function capitalDemo(viajantes: Traveller[]): Place[] {
             description: d.description,
             now: d.now,
             menu: d.menu,
-            tags: d.tags,
+            tags: d.bairro ? [T(d.bairro, d.bairro, d.bairro), ...d.tags] : d.tags,
             ...(d.photo ? { photoKey: d.photo, gallery: [d.photo] } : {}),
             colors: d.colors,
             reviews,

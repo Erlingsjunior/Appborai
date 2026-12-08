@@ -83,6 +83,9 @@ export type ComentarioMotor = { id: string; pedidoId: string; lugarId: string; n
 /** Mesmas chaves de `subtipos.*` do app (e do app Boraí Parceiro). */
 const CATEGORIA_DO_SUBTIPO: Record<string, Category> = {
     caicara: "comer", bistro: "comer", caipira: "comer", pizzaria: "comer", cafe: "comer", restauranteNegocios: "comer",
+    churrascaria: "comer", japones: "comer", italiano: "comer", padaria: "comer", hamburgueria: "comer",
+    pub: "beber", barJazz: "beber", rooftop: "beber",
+    passeio: "passeios", parque: "passeios", feira: "cultura",
     barDrinques: "beber", cervejaria: "beber", barPraia: "beber", vinhos: "beber", balada: "beber", barDj: "beber",
     surf: "experiencias", ioga: "experiencias", escalada: "experiencias", sup: "experiencias", culinaria: "experiencias",
     barco: "passeios", cachoeira: "passeios", trilha: "passeios", rafting: "passeios",

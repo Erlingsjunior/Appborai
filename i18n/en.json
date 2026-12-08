@@ -371,6 +371,17 @@
     "titulo": "How about the next one?"
   },
   "subtipos": {
+    "churrascaria": "Steakhouse",
+    "japones": "Japanese restaurant",
+    "italiano": "Italian cantina",
+    "padaria": "Bakery",
+    "hamburgueria": "Burger joint",
+    "pub": "Pub",
+    "barJazz": "Jazz bar",
+    "rooftop": "Rooftop bar",
+    "passeio": "Walking tour",
+    "feira": "Street market",
+    "parque": "Park",
     "caicara": "Coastal seafood",
     "bistro": "Bistro",
     "caipira": "Country cooking",
