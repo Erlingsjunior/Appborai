@@ -29,12 +29,18 @@ export type RespostaQr = {
     situacao: SituacaoQr;
     lugar?: { id: string; nome?: string };
     desconto?: { id?: string; titulo: string };
+    /** virgem: página para quem tem um negócio (vem do motor; só endereço do appborai.com) */
+    convite?: string;
 };
+
+/** Convite para virar parceiro, quando o motor não mandar. */
+export const CONVITE_PADRAO = "https://appborai.com/parceiro";
 
 /** Lê a resposta de GET /q/:codigo com cuidado: o que não fizer sentido vira "desconhecido". */
 export function lerRespostaQr(r: unknown): RespostaQr {
-    const o = (r ?? {}) as { situacao?: unknown; lugar?: { id?: unknown; nome?: unknown }; desconto?: { id?: unknown; titulo?: unknown } };
+    const o = (r ?? {}) as { convite?: unknown; situacao?: unknown; lugar?: { id?: unknown; nome?: unknown }; desconto?: { id?: unknown; titulo?: unknown } };
     const situacao = (["ativo", "virgem", "pausado", "desconhecido"] as const).find((s) => s === o.situacao) ?? "desconhecido";
+    if (situacao === "virgem") return { situacao, convite: typeof o.convite === "string" && /^https:\/\/(www\.)?appborai\.com\//.test(o.convite) ? o.convite : CONVITE_PADRAO };
     if (situacao !== "ativo") return { situacao };
     const id = typeof o.lugar?.id === "string" && o.lugar.id.trim() ? o.lugar.id.trim() : "";
     if (!id) return { situacao: "desconhecido" };

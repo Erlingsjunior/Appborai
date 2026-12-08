@@ -19,7 +19,8 @@ test("qr: a resposta do motor vira uma das 4 situações", () => {
     assert.deepEqual(lerRespostaQr({ situacao: "ativo", lugar: { id: "l1", nome: "Café" }, desconto: { id: "d1", titulo: "10% no café" } }), { situacao: "ativo", lugar: { id: "l1", nome: "Café" }, desconto: { titulo: "10% no café", id: "d1" } });
     assert.deepEqual(lerRespostaQr({ situacao: "ativo", lugar: { id: "l1" } }), { situacao: "ativo", lugar: { id: "l1" } }, "sem desconto, só a página");
     assert.deepEqual(lerRespostaQr({ situacao: "ativo" }), { situacao: "desconhecido" }, "ativo sem lugar não abre nada");
-    assert.deepEqual(lerRespostaQr({ situacao: "virgem" }), { situacao: "virgem" });
+    assert.deepEqual(lerRespostaQr({ situacao: "virgem", convite: "https://appborai.com/parceiro" }), { situacao: "virgem", convite: "https://appborai.com/parceiro" });
+    assert.deepEqual(lerRespostaQr({ situacao: "virgem", convite: "https://golpe.com" }), { situacao: "virgem", convite: "https://appborai.com/parceiro" }, "convite só do site do Boraí");
     assert.deepEqual(lerRespostaQr({ situacao: "pausado", lugar: { id: "x" } }), { situacao: "pausado" });
     assert.deepEqual(lerRespostaQr({ situacao: "qualquer" }), { situacao: "desconhecido" });
     assert.deepEqual(lerRespostaQr(null), { situacao: "desconhecido" });

@@ -15,11 +15,9 @@ import { theme } from "@/constants/Theme";
 import { useI18n } from "@/hooks/useI18n";
 import { Button, FirstHere } from "@/components/UI";
 import { chamarMotor, motorLigado } from "@/services/motor/cliente";
-import { codigoDoQr, lerRespostaQr, type RespostaQr } from "@/services/qr";
+import { CONVITE_PADRAO, codigoDoQr, lerRespostaQr, type RespostaQr } from "@/services/qr";
 
 const c = theme.colors;
-/** Página do site para quem tem um negócio. */
-export const CONVITE_PARCEIRO = "https://appborai.com/";
 
 export default function AbrirQr() {
     const { codigo: bruto } = useLocalSearchParams<{ codigo: string }>();
@@ -80,7 +78,7 @@ export default function AbrirQr() {
             ) : resp.situacao === "virgem" ? (
                 <View style={{ gap: 14 }}>
                     <FirstHere icon="qr-code-outline" title={t("qr.virgemTitulo")} text={t("qr.virgemTexto")} />
-                    <Button label={t("qr.virarParceiro")} icon="storefront-outline" onPress={() => Linking.openURL(CONVITE_PARCEIRO).catch(() => {})} />
+                    <Button label={t("qr.virarParceiro")} icon="storefront-outline" onPress={() => Linking.openURL(resp.convite ?? CONVITE_PADRAO).catch(() => {})} />
                     <Button label={t("qr.explorar")} variant="suave" onPress={() => router.replace("/explorar")} />
                 </View>
             ) : resp.situacao === "pausado" ? (
