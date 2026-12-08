@@ -14,6 +14,19 @@ export type ContaUnica = { uid: string; name: string; handle: string; photoURL?:
 /** Foto do Boraí: a da Tagged (padrão), uma ilustração ou uma foto do celular (só no Boraí). */
 export type FotoBorai = { tipo: "conta" } | { tipo: "ilustracao"; cores: [string, string] } | { tipo: "arquivo"; uri: string };
 
+/** Capa (banner) do Perfil: uma das cores prontas ou uma foto do celular (só no Boraí). */
+export type CapaBorai = { tipo: "cores"; cores: [string, string, string] } | { tipo: "arquivo"; uri: string; largura: number; altura: number };
+
+/** Capas prontas (a primeira é a padrão, azul maré). */
+export const CAPAS: [string, string, string][] = [
+    ["#E6F2F6", "#7FB8C9", "#1F6F8B"],
+    ["#FDF0D5", "#F6C86B", "#DC8F22"],
+    ["#E3F4EA", "#8FD1AE", "#2E8B57"],
+    ["#FBE4EA", "#E9A2B6", "#B04A6A"],
+    ["#ECE8F8", "#B3A6E3", "#5B4B9A"],
+    ["#F1ECE4", "#C9B79A", "#7A5C3A"],
+];
+
 /** O que a pessoa mudou no Boraí. Campo ausente = usa o da conta. */
 export type AjustesBorai = {
     nome?: string;
@@ -21,6 +34,8 @@ export type AjustesBorai = {
     cidade?: string;
     /** ausente = a foto da Tagged */
     foto?: FotoBorai;
+    /** ausente = a primeira das CAPAS */
+    capa?: CapaBorai;
 };
 
 /** Ilustrações para escolher como foto (cores da marca). */
@@ -46,6 +61,10 @@ export function perfilVisivel(conta: ContaUnica | null, ajustes: AjustesBorai = 
         /** a foto mostrada é a da Tagged (a mesma nos dois apps) */
         fotoDaTagged: foto.tipo === "conta",
         cores: foto.tipo === "ilustracao" ? foto.cores : null,
+        /** cores da capa (sempre há, para o fundo enquanto a foto carrega) */
+        capaCores: ajustes.capa?.tipo === "cores" ? ajustes.capa.cores : CAPAS[0],
+        /** foto da capa, quando a pessoa escolheu uma do celular */
+        capaFoto: ajustes.capa?.tipo === "arquivo" ? { uri: ajustes.capa.uri, largura: ajustes.capa.largura, altura: ajustes.capa.altura } : null,
     };
 }
 
@@ -72,4 +91,11 @@ export function trocarFoto(antes: AjustesBorai, foto: FotoBorai): AjustesBorai {
     const { foto: _velha, ...resto } = antes as AjustesBorai & { fotoParaTagged?: boolean };
     delete (resto as { fotoParaTagged?: boolean }).fotoParaTagged;
     return foto.tipo === "conta" ? resto : { ...resto, foto };
+}
+
+/** Trocou a capa. A primeira das CAPAS é a padrão: escolher ela apaga o ajuste. */
+export function trocarCapa(antes: AjustesBorai, capa: CapaBorai): AjustesBorai {
+    const { capa: _velha, ...resto } = antes;
+    const padrao = capa.tipo === "cores" && capa.cores.join() === CAPAS[0].join();
+    return padrao ? resto : { ...resto, capa };
 }

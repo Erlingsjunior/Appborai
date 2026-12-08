@@ -339,7 +339,8 @@
     "verTagged": "Ver no Tagged",
     "visitante": "Visitante",
     "semLogin": "Entre com a conta da Tagged para ter seu perfil",
-    "abaPontuacao": "Pontuação"
+    "abaPontuacao": "Pontuação",
+    "abaAjustes": "Ajustes"
   },
   "proximo": {
     "titulo": "Que tal o próximo?"
@@ -545,7 +546,6 @@
     "trocarFoto": "Trocar foto",
     "fotoDaConta": "Foto da Tagged",
     "ilustracao": "Ilustração",
-    "galeriaEmBreve": "Foto da galeria e da câmera do celular: chegando na próxima versão.",
     "soBorai": "Só no Boraí",
     "nome": "Nome",
     "arroba": "@ (da conta única)",
@@ -561,7 +561,12 @@
     "fotoAgoraBorai": "Foto só do Boraí. Na Tagged continua a de lá.",
     "nosDois": "A mesma nos dois apps",
     "nosDoisDica": "Para mudar a foto nos dois, troque na Tagged: o Boraí acompanha sozinho.",
-    "email": "E-mail (da conta única)"
+    "email": "E-mail (da conta única)",
+    "daGaleria": "Escolher da galeria",
+    "galeriaDica": "A foto fica guardada no celular e vale só no Boraí. A Tagged não muda.",
+    "capa": "Capa do perfil",
+    "trocarCapa": "Trocar capa",
+    "capaCor": "Capa colorida"
   },
   "apresentacao": {
     "pular": "Pular",
@@ -875,5 +880,23 @@
     "regra": "Somam pontos as visitas com QR lido e as avaliações. Faltar sem avisar tira pontos.",
     "carregando": "Buscando seus pontos…",
     "semConexao": "Sem conexão agora. Tente de novo daqui a pouco."
+  },
+  "estrelas": {
+    "novo": "Novo",
+    "lugarNovo": "Ainda com poucas avaliações",
+    "deCinco": "{nota} de 5",
+    "avaliacoes": "{n} avaliações",
+    "voceE": "Você é {nota} de 5 estrelas",
+    "voceNovo": "Novo por aqui",
+    "novoDica": "Sua nota aparece depois de {n} avaliações. Cada visita com QR lido conta.",
+    "avaliacoesViajante": "{n} avaliações dos lugares que leram seu QR",
+    "alertaTitulo": "Sua nota está abaixo de 4",
+    "alertaTexto": "Com nota abaixo de 4, seu perfil aparece menos e os lugares podem recusar seus pedidos de reserva. Dá para subir rapidinho:",
+    "dicas": {
+      "horario": "Chegue no horário combinado",
+      "qr": "Mostre o QR na chegada",
+      "cancelar": "Se não puder ir, cancele com antecedência pelo concierge",
+      "gentileza": "Trate a equipe com gentileza e cuide do espaço"
+    }
   }
 }

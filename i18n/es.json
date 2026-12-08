@@ -339,7 +339,8 @@
     "verTagged": "Ver en Tagged",
     "visitante": "Visitante",
     "semLogin": "Entra con tu cuenta de Tagged para tener tu perfil",
-    "abaPontuacao": "Puntuación"
+    "abaPontuacao": "Puntuación",
+    "abaAjustes": "Ajustes"
   },
   "proximo": {
     "titulo": "¿Qué tal el próximo?"
@@ -545,7 +546,6 @@
     "trocarFoto": "Cambiar foto",
     "fotoDaConta": "Foto de Tagged",
     "ilustracao": "Ilustración",
-    "galeriaEmBreve": "Fotos de la galería y de la cámara: llegan en la próxima versión.",
     "soBorai": "Solo en Boraí",
     "nome": "Nombre",
     "arroba": "@ (cuenta única)",
@@ -561,7 +561,12 @@
     "fotoAgoraBorai": "Foto solo de Boraí. En Tagged sigue la de allí.",
     "nosDois": "La misma en las dos apps",
     "nosDoisDica": "Para cambiar la foto en las dos, cámbiela en Tagged: Boraí la sigue solo.",
-    "email": "Correo (cuenta única)"
+    "email": "Correo (cuenta única)",
+    "daGaleria": "Elegir de la galería",
+    "galeriaDica": "La foto queda en tu celular y vale solo en Boraí. Tagged no cambia.",
+    "capa": "Portada del perfil",
+    "trocarCapa": "Cambiar portada",
+    "capaCor": "Portada de color"
   },
   "apresentacao": {
     "pular": "Saltar",
@@ -875,5 +880,23 @@
     "regra": "Suman puntos las visitas con QR leído y las reseñas. Faltar sin avisar quita puntos.",
     "carregando": "Buscando tus puntos…",
     "semConexao": "Sin conexión ahora. Intenta de nuevo en un momento."
+  },
+  "estrelas": {
+    "novo": "Nuevo",
+    "lugarNovo": "Todavía con pocas reseñas",
+    "deCinco": "{nota} de 5",
+    "avaliacoes": "{n} reseñas",
+    "voceE": "Eres {nota} de 5 estrellas",
+    "voceNovo": "Nuevo por aquí",
+    "novoDica": "Tu nota aparece después de {n} reseñas. Cada visita con QR leído cuenta.",
+    "avaliacoesViajante": "{n} reseñas de lugares que leyeron tu QR",
+    "alertaTitulo": "Tu nota está por debajo de 4",
+    "alertaTexto": "Con nota por debajo de 4, tu perfil aparece menos y los lugares pueden rechazar tus pedidos de reserva. Puedes subirla rápido:",
+    "dicas": {
+      "horario": "Llega a la hora acordada",
+      "qr": "Muestra tu QR al llegar",
+      "cancelar": "Si no puedes ir, cancela con anticipación con el conserje",
+      "gentileza": "Trata bien al equipo y cuida el lugar"
+    }
   }
 }

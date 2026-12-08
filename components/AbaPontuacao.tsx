@@ -5,45 +5,20 @@
  * Os números vêm prontos de GET /viajante/pontuacao (a conta é só do motor).
  * Sem motor ou sem login, a demonstração mostra números fixos.
  */
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { Card, Chip, Stars } from "@/components/UI";
 import { catalogo } from "@/services/catalogo";
-import { chamarMotor, motorLigado } from "@/services/motor/cliente";
-import { barraDoNivel, type DetalhesPontuacao, PONTUACAO_DEMO, pontuacaoDoMotor, type PontuacaoMotor, type PontuacaoViajante } from "@/services/pontuacao";
+import { barraDoNivel, type DetalhesPontuacao } from "@/services/pontuacao";
 import { useI18n } from "@/hooks/useI18n";
-import { useAtualizarStore } from "@/stores/atualizarStore";
-import { useAuthStore } from "@/stores/authStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
+import { usePontuacao } from "@/stores/pontuacaoStore";
 
 const c = theme.colors;
 const MARROM = "#7A4F0E";
-
-/** Lê a pontuação no motor; sem motor ou sem login, fica com a da demonstração. */
-export function usePontuacao(): { dados: PontuacaoViajante | null; erro: boolean } {
-    const uid = useAuthStore((s) => s.user?.uid ?? null);
-    const versao = useAtualizarStore((s) => s.versao);
-    const doMotor = motorLigado && !!uid;
-    const [dados, setDados] = useState<PontuacaoViajante | null>(doMotor ? null : PONTUACAO_DEMO);
-    const [erro, setErro] = useState(false);
-    useEffect(() => {
-        if (!doMotor) {
-            setDados(PONTUACAO_DEMO);
-            return;
-        }
-        let vivo = true;
-        chamarMotor<PontuacaoMotor>("/viajante/pontuacao", { login: true })
-            .then((m) => vivo && (setDados(pontuacaoDoMotor(m)), setErro(false)))
-            .catch(() => vivo && setErro(true));
-        return () => {
-            vivo = false;
-        };
-    }, [doMotor, uid, versao]);
-    return { dados, erro };
-}
 
 export function AbaPontuacao({ cidades }: { cidades: string[] }) {
     const { t } = useI18n();

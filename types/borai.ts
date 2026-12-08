@@ -39,6 +39,8 @@ export type Place = {
     region: Region;
     rating: number; // média das visitas comprovadas
     visits: number; // visitas comprovadas pelo QR Code
+    /** Quantas avaliações a nota tem (motor). Sem o número, vale `visits`. */
+    totalAvaliacoes?: number;
     /** Pontuação Boraí (0 a 100) que vem do motor; na demonstração não existe. */
     pontos?: number;
     distanceKm: number;

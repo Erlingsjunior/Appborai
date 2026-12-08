@@ -7,6 +7,8 @@
  */
 import React, { useState } from "react";
 import { Linking, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { CartaoEstrelas } from "@/components/Estrelas";
+import { usePontuacao } from "@/stores/pontuacaoStore";
 import { useAtualizarStore } from "@/stores/atualizarStore";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -49,7 +51,7 @@ export default function Perfil() {
     const setViuApresentacao = usePrefsStore((s) => s.setViuApresentacao);
     const bookings = useBookingsStore((s) => s.bookings);
     const done = bookings.filter((b) => b.status === "feita");
-    const [tab, setTab] = useState<"fotos" | "visitas" | "pontuacao">("fotos");
+    const [tab, setTab] = useState<"fotos" | "visitas" | "pontuacao" | "ajustes">("fotos");
     const fotosFavoritas = useFavoritosStore((s) => s.fotos);
     const todasFotos = fotosDoViajante(bookings);
     const fotosVisiveis = fotosDoPerfil(todasFotos, fotosFavoritas);
@@ -60,6 +62,7 @@ export default function Perfil() {
     const visivel = perfilVisivel(user ? { uid: user.uid, name: user.name, handle: user.handle, photoURL: user.photoURL, bio: user.bio, city: user.city } : null, ajustes);
     const name = (user ? visivel.nome : "") || me.name || t("perfil.visitante");
     const acoes = acoesDoPerfil(user?.uid, me.id);
+    const pontuacao = usePontuacao();
     const verNoTagged = () => Linking.openURL(TAGGED_PERFIL_WEB + encodeURIComponent(me.id)).catch(() => {});
     const editar = () => router.push("/perfil-editar");
     const BOTAO: Record<AcaoPerfil, React.ComponentProps<typeof Button>> = {
@@ -78,10 +81,20 @@ export default function Perfil() {
 
     return (
         <Screen padded={false} onRefresh={atualizar}>
-            <Photo colors={["#E6F2F6", "#7FB8C9", c.primary]} height={120} radius={0}>
+            <Photo
+                colors={visivel.capaCores}
+                foto={visivel.capaFoto ? { source: { uri: visivel.capaFoto.uri }, width: visivel.capaFoto.largura, height: visivel.capaFoto.altura } : undefined}
+                height={120}
+                radius={0}
+            >
                 <View style={styles.topoBtns}>
                     <BotoesTopo />
                 </View>
+                {user ? (
+                    <Pressable onPress={editar} style={styles.capaBtn} accessibilityRole="button" accessibilityLabel={t("editarPerfil.trocarCapa")} hitSlop={6}>
+                        <Ionicons name="camera-outline" size={18} color={c.primaryDark} />
+                    </Pressable>
+                ) : null}
             </Photo>
             <View style={styles.body}>
                 <View style={styles.avatarRow}>
@@ -115,106 +128,111 @@ export default function Perfil() {
                 </View>
 
                 <View style={{ height: 16 }} />
-
-                <View style={styles.trat}>
-                    <Text style={styles.tratTitulo}>{t("sino.perfilTitulo")}</Text>
-                    <Text style={styles.tratDica}>{t("sino.perfilDica")}</Text>
-                    <View style={styles.cities}>
-                        {TRATAMENTOS.map((k) => (
-                            <Chip key={k} label={t(`sino.rotulos.${k}`)} tone="resposta" selected={tratamento === k} onPress={() => setTratamento(k)} />
-                        ))}
-                        <Chip label={t("sino.semTratamento")} tone="resposta" selected={tratamento === ""} onPress={() => setTratamento("")} />
-                    </View>
-                    {/* Título e nome juntos: "Milorde Erling" */}
-                    {tratamento && tratamento !== "nome" && primeiroNome(user?.name) ? (
-                        <View style={styles.somLinha}>
-                            <Ionicons name="person-outline" size={20} color={c.primary} />
-                            <View style={{ flex: 1 }}>
-                                <Text style={styles.somTitulo}>{t("sino.comNome")}</Text>
-                                <Text style={styles.tratDica}>{t("sino.comNomeExemplo", { trat: `${t(`sino.rotulos.${tratamento}`)} ${primeiroNome(user?.name)}` })}</Text>
-                            </View>
-                            <Switch value={comNome} onValueChange={setComNome} trackColor={{ false: "#8A949C", true: c.primary }} thumbColor="#fff" accessibilityLabel={t("sino.comNome")} />
-                        </View>
-                    ) : null}
-                    <View style={styles.somLinha}>
-                        <Ionicons name={somDoSino ? "volume-medium-outline" : "volume-mute-outline"} size={20} color={c.primary} />
-                        <View style={{ flex: 1 }}>
-                            <Text style={styles.somTitulo}>{t("sino.somTitulo")}</Text>
-                            <Text style={styles.tratDica}>{t("sino.somDica")}</Text>
-                        </View>
-                        <Switch
-                            value={somDoSino}
-                            onValueChange={setSomDoSino}
-                            trackColor={{ false: "#8A949C", true: c.primary }}
-                            thumbColor="#fff"
-                            accessibilityLabel={t("sino.somTitulo")}
-                        />
-                    </View>
-                    {/* Ligada: a apresentação "Como funciona o Boraí" aparece de novo na próxima abertura. */}
-                    <View style={styles.somLinha}>
-                        <Ionicons name="play-circle-outline" size={20} color={c.primary} />
-                        <View style={{ flex: 1 }}>
-                            <Text style={styles.somTitulo}>{t("apresentacao.verDeNovo")}</Text>
-                            <Text style={styles.tratDica}>{t("apresentacao.verDeNovoDica")}</Text>
-                            <Text
-                                style={styles.verAgora}
-                                accessibilityRole="button"
-                                onPress={() => router.push({ pathname: "/apresentacao", params: { de: "perfil" } })}
-                            >
-                                {t("apresentacao.verAgora")}
-                            </Text>
-                        </View>
-                        <Switch
-                            value={!viuApresentacao}
-                            onValueChange={(ligada) => setViuApresentacao(!ligada)}
-                            trackColor={{ false: "#8A949C", true: c.primary }}
-                            thumbColor="#fff"
-                            accessibilityLabel={t("apresentacao.verDeNovo")}
-                        />
-                    </View>
-                </View>
-
-                <BoraiEspalhar handle={user?.handle} />
-
-                <Pressable
-                    onPress={() => router.push("/meus-descontos")}
-                    style={({ pressed }) => [styles.comentarios, { marginBottom: 10 }, pressed && { backgroundColor: c.primarySoft }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("descontos.titulo")}
-                >
-                    <Ionicons name="pricetag-outline" size={20} color={c.primary} />
-                    <View style={{ flex: 1 }}>
-                        <Text style={styles.somTitulo}>{t("descontos.titulo")}</Text>
-                        <Text style={styles.comentariosDica}>{t("descontos.dica")}</Text>
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={c.text.secondary} />
-                </Pressable>
-
-                <Pressable
-                    onPress={() => router.push("/meus-comentarios")}
-                    style={({ pressed }) => [styles.comentarios, pressed && { backgroundColor: c.primarySoft }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("comentarios.titulo")}
-                >
-                    <Ionicons name="chatbubbles-outline" size={20} color={c.primary} />
-                    <View style={{ flex: 1 }}>
-                        <Text style={styles.somTitulo}>{t("comentarios.titulo")}</Text>
-                        <Text style={styles.comentariosDica}>{t("comentarios.dica")}</Text>
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={c.text.secondary} />
-                </Pressable>
+                <CartaoEstrelas nota={pontuacao.dados?.notaMedia} total={pontuacao.dados?.totalAvaliacoes} carregando={!pontuacao.dados && !pontuacao.erro} />
+                <View style={{ height: 16 }} />
 
                 <SegmentedTabs
                     tabs={[
                         { key: "fotos", label: t("perfil.abaFotos") },
                         { key: "visitas", label: t("perfil.abaVisitas") },
                         { key: "pontuacao", label: t("perfil.abaPontuacao") },
+                        { key: "ajustes", label: t("perfil.abaAjustes") },
                     ]}
                     value={tab}
                     onChange={setTab}
                 />
 
-                {tab === "pontuacao" ? (
+                {tab === "ajustes" ? (
+                    <View style={{ marginTop: 14 }}>
+                    <View style={styles.trat}>
+                        <Text style={styles.tratTitulo}>{t("sino.perfilTitulo")}</Text>
+                        <Text style={styles.tratDica}>{t("sino.perfilDica")}</Text>
+                        <View style={styles.cities}>
+                            {TRATAMENTOS.map((k) => (
+                                <Chip key={k} label={t(`sino.rotulos.${k}`)} tone="resposta" selected={tratamento === k} onPress={() => setTratamento(k)} />
+                            ))}
+                            <Chip label={t("sino.semTratamento")} tone="resposta" selected={tratamento === ""} onPress={() => setTratamento("")} />
+                        </View>
+                        {/* Título e nome juntos: "Milorde Erling" */}
+                        {tratamento && tratamento !== "nome" && primeiroNome(user?.name) ? (
+                            <View style={styles.somLinha}>
+                                <Ionicons name="person-outline" size={20} color={c.primary} />
+                                <View style={{ flex: 1 }}>
+                                    <Text style={styles.somTitulo}>{t("sino.comNome")}</Text>
+                                    <Text style={styles.tratDica}>{t("sino.comNomeExemplo", { trat: `${t(`sino.rotulos.${tratamento}`)} ${primeiroNome(user?.name)}` })}</Text>
+                                </View>
+                                <Switch value={comNome} onValueChange={setComNome} trackColor={{ false: "#8A949C", true: c.primary }} thumbColor="#fff" accessibilityLabel={t("sino.comNome")} />
+                            </View>
+                        ) : null}
+                        <View style={styles.somLinha}>
+                            <Ionicons name={somDoSino ? "volume-medium-outline" : "volume-mute-outline"} size={20} color={c.primary} />
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.somTitulo}>{t("sino.somTitulo")}</Text>
+                                <Text style={styles.tratDica}>{t("sino.somDica")}</Text>
+                            </View>
+                            <Switch
+                                value={somDoSino}
+                                onValueChange={setSomDoSino}
+                                trackColor={{ false: "#8A949C", true: c.primary }}
+                                thumbColor="#fff"
+                                accessibilityLabel={t("sino.somTitulo")}
+                            />
+                        </View>
+                        {/* Ligada: a apresentação "Como funciona o Boraí" aparece de novo na próxima abertura. */}
+                        <View style={styles.somLinha}>
+                            <Ionicons name="play-circle-outline" size={20} color={c.primary} />
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.somTitulo}>{t("apresentacao.verDeNovo")}</Text>
+                                <Text style={styles.tratDica}>{t("apresentacao.verDeNovoDica")}</Text>
+                                <Text
+                                    style={styles.verAgora}
+                                    accessibilityRole="button"
+                                    onPress={() => router.push({ pathname: "/apresentacao", params: { de: "perfil" } })}
+                                >
+                                    {t("apresentacao.verAgora")}
+                                </Text>
+                            </View>
+                            <Switch
+                                value={!viuApresentacao}
+                                onValueChange={(ligada) => setViuApresentacao(!ligada)}
+                                trackColor={{ false: "#8A949C", true: c.primary }}
+                                thumbColor="#fff"
+                                accessibilityLabel={t("apresentacao.verDeNovo")}
+                            />
+                        </View>
+                    </View>
+    
+                    <BoraiEspalhar handle={user?.handle} />
+    
+                    <Pressable
+                        onPress={() => router.push("/meus-descontos")}
+                        style={({ pressed }) => [styles.comentarios, { marginBottom: 10 }, pressed && { backgroundColor: c.primarySoft }]}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("descontos.titulo")}
+                    >
+                        <Ionicons name="pricetag-outline" size={20} color={c.primary} />
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.somTitulo}>{t("descontos.titulo")}</Text>
+                            <Text style={styles.comentariosDica}>{t("descontos.dica")}</Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={18} color={c.text.secondary} />
+                    </Pressable>
+    
+                    <Pressable
+                        onPress={() => router.push("/meus-comentarios")}
+                        style={({ pressed }) => [styles.comentarios, pressed && { backgroundColor: c.primarySoft }]}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("comentarios.titulo")}
+                    >
+                        <Ionicons name="chatbubbles-outline" size={20} color={c.primary} />
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.somTitulo}>{t("comentarios.titulo")}</Text>
+                            <Text style={styles.comentariosDica}>{t("comentarios.dica")}</Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={18} color={c.text.secondary} />
+                    </Pressable>
+                    </View>
+                ) : tab === "pontuacao" ? (
                     <AbaPontuacao cidades={me.cities} />
                 ) : !visited.length ? (
                     <View style={{ marginTop: 14 }}>
@@ -276,6 +294,7 @@ export default function Perfil() {
 }
 
 const styles = StyleSheet.create({
+    capaBtn: { position: "absolute", right: 12, bottom: 10, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.92)", alignItems: "center", justifyContent: "center" },
     body: { paddingHorizontal: 16 },
     avatarRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: -42 },
     name: { fontFamily: theme.font.title, fontSize: 24, color: c.text.primary, marginTop: 10, letterSpacing: -0.3 },

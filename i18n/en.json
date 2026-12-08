@@ -339,7 +339,8 @@
     "verTagged": "View on Tagged",
     "visitante": "Visitor",
     "semLogin": "Sign in with your Tagged account to have your profile",
-    "abaPontuacao": "Score"
+    "abaPontuacao": "Score",
+    "abaAjustes": "Settings"
   },
   "proximo": {
     "titulo": "How about the next one?"
@@ -545,7 +546,6 @@
     "trocarFoto": "Change photo",
     "fotoDaConta": "Tagged photo",
     "ilustracao": "Illustration",
-    "galeriaEmBreve": "Photos from your gallery and camera: coming in the next version.",
     "soBorai": "Only on Boraí",
     "nome": "Name",
     "arroba": "@ (single account)",
@@ -561,7 +561,12 @@
     "fotoAgoraBorai": "A Boraí-only photo. Tagged keeps its own.",
     "nosDois": "The same in both apps",
     "nosDoisDica": "To change the photo in both, change it on Tagged: Boraí follows on its own.",
-    "email": "Email (single account)"
+    "email": "Email (single account)",
+    "daGaleria": "Pick from gallery",
+    "galeriaDica": "The photo stays on your phone and only applies to Boraí. Tagged doesn't change.",
+    "capa": "Profile cover",
+    "trocarCapa": "Change cover",
+    "capaCor": "Color cover"
   },
   "apresentacao": {
     "pular": "Skip",
@@ -875,5 +880,23 @@
     "regra": "Visits with a scanned QR and reviews add points. Not showing up without notice takes points away.",
     "carregando": "Loading your points…",
     "semConexao": "No connection right now. Try again in a moment."
+  },
+  "estrelas": {
+    "novo": "New",
+    "lugarNovo": "Only a few reviews so far",
+    "deCinco": "{nota} out of 5",
+    "avaliacoes": "{n} reviews",
+    "voceE": "You're {nota} out of 5 stars",
+    "voceNovo": "New here",
+    "novoDica": "Your rating shows after {n} reviews. Every visit with a scanned QR counts.",
+    "avaliacoesViajante": "{n} reviews from places that scanned your QR",
+    "alertaTitulo": "Your rating is below 4",
+    "alertaTexto": "Below 4, your profile shows up less and places may decline your booking requests. You can bring it up quickly:",
+    "dicas": {
+      "horario": "Arrive at the agreed time",
+      "qr": "Show your QR when you arrive",
+      "cancelar": "If you can't make it, cancel early through the concierge",
+      "gentileza": "Be kind to the staff and take care of the place"
+    }
   }
 }

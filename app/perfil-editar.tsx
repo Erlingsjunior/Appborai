@@ -3,6 +3,7 @@
  * Tudo vem preenchido da conta única (nome, @, foto, bio, cidade). O que muda aqui vale só no Boraí.
  * Foto: a padrão é a da Tagged (a mesma nos dois apps). A pessoa pode escolher uma foto só do Boraí
  * e voltar para a da Tagged quando quiser. O Boraí nunca escreve na Tagged: para mudar nos dois, troca lá.
+ * Capa: uma das cores prontas ou uma foto da galeria (só no Boraí).
  */
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -10,11 +11,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
-import { Avatar, Button } from "@/components/UI";
+import { Avatar, Button, Photo } from "@/components/UI";
+import { escolherDaGaleria } from "@/services/escolherImagem";
 import { useI18n } from "@/hooks/useI18n";
 import { useAuthStore } from "@/stores/authStore";
 import { usePerfilStore } from "@/stores/perfilStore";
-import { ajustesDoFormulario, ILUSTRACOES, perfilVisivel, trocarFoto, type ContaUnica, type FotoBorai } from "@/services/perfilBorai";
+import { ajustesDoFormulario, CAPAS, ILUSTRACOES, perfilVisivel, trocarCapa, trocarFoto, type CapaBorai, type ContaUnica, type FotoBorai } from "@/services/perfilBorai";
 
 const c = theme.colors;
 
@@ -49,6 +51,7 @@ export default function PerfilEditar() {
     const [bio, setBio] = useState(visivel.bio);
     const [cidade, setCidade] = useState(visivel.cidade);
     const [escolhendo, setEscolhendo] = useState(false);
+    const [escolhendoCapa, setEscolhendoCapa] = useState(false);
 
     if (!user) {
         return (
@@ -61,6 +64,19 @@ export default function PerfilEditar() {
     const usarFoto = (foto: FotoBorai) => {
         salvarAjustes(user.uid, trocarFoto(ajustes, foto));
         setEscolhendo(false);
+    };
+
+    const usarCapa = (capa: CapaBorai) => {
+        salvarAjustes(user.uid, trocarCapa(ajustes, capa));
+        setEscolhendoCapa(false);
+    };
+    const fotoDaGaleria = async () => {
+        const img = await escolherDaGaleria([1, 1], "foto").catch(() => null);
+        if (img) usarFoto({ tipo: "arquivo", uri: img.uri });
+    };
+    const capaDaGaleria = async () => {
+        const img = await escolherDaGaleria([3, 1], "capa").catch(() => null);
+        if (img) usarCapa({ tipo: "arquivo", uri: img.uri, largura: img.largura, altura: img.altura });
     };
 
     const salvar = () => {
@@ -120,7 +136,34 @@ export default function PerfilEditar() {
                                 <Text style={styles.opcaoText}>{t("editarPerfil.ilustracao")}</Text>
                             </Pressable>
                         ))}
-                        <Text style={[styles.dica, styles.linhaToda]}>{t("editarPerfil.galeriaEmBreve")}</Text>
+                        <Button label={t("editarPerfil.daGaleria")} icon="images-outline" variant="suave" compact onPress={fotoDaGaleria} style={styles.linhaToda} />
+                        <Text style={[styles.dica, styles.linhaToda]}>{t("editarPerfil.galeriaDica")}</Text>
+                    </View>
+                ) : null}
+
+                {/* Capa do Perfil */}
+                <View style={{ gap: 8 }}>
+                    <Text style={styles.rotulo}>{t("editarPerfil.capa")}</Text>
+                    <Photo colors={visivel.capaCores} foto={visivel.capaFoto ? { source: { uri: visivel.capaFoto.uri }, width: visivel.capaFoto.largura, height: visivel.capaFoto.altura } : undefined} height={96} radius={14} />
+                    <Button label={t("editarPerfil.trocarCapa")} icon="color-palette-outline" variant="contorno" compact onPress={() => setEscolhendoCapa((v) => !v)} />
+                </View>
+                {escolhendoCapa ? (
+                    <View style={styles.galeria}>
+                        {CAPAS.map((cores) => (
+                            <Pressable
+                                key={cores.join()}
+                                onPress={() => usarCapa({ tipo: "cores", cores })}
+                                style={styles.opcaoCapa}
+                                accessibilityRole="button"
+                                accessibilityLabel={t("editarPerfil.capaCor")}
+                                accessibilityState={{ selected: !visivel.capaFoto && visivel.capaCores.join() === cores.join() }}
+                            >
+                                <Photo colors={cores} height={44} radius={10} />
+                                {!visivel.capaFoto && visivel.capaCores.join() === cores.join() ? <Ionicons name="checkmark-circle" size={18} color={c.primaryDark} style={styles.capaOk} /> : null}
+                            </Pressable>
+                        ))}
+                        <Button label={t("editarPerfil.daGaleria")} icon="images-outline" variant="suave" compact onPress={capaDaGaleria} style={styles.linhaToda} />
+                        <Text style={[styles.dica, styles.linhaToda]}>{t("editarPerfil.galeriaDica")}</Text>
                     </View>
                 ) : null}
 
@@ -151,6 +194,8 @@ const styles = StyleSheet.create({
     fotoBloco: { flexDirection: "row", alignItems: "center", gap: 16 },
     galeria: { flexDirection: "row", flexWrap: "wrap", gap: 10, backgroundColor: c.surface, borderRadius: theme.borderRadius.md, borderWidth: 1, borderColor: c.border, padding: 12 },
     opcaoFoto: { alignItems: "center", gap: 4, width: 72 },
+    opcaoCapa: { width: "30%", flexGrow: 1 },
+    capaOk: { position: "absolute", top: 4, right: 4 },
     opcaoText: { fontSize: 11.5, color: c.text.secondary, textAlign: "center" },
     rotulo: { fontSize: 13, fontWeight: "700", color: c.text.primary },
     dica: { fontSize: 12.5, color: c.text.secondary, lineHeight: 17 },

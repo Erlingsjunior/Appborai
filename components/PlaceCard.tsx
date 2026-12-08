@@ -1,5 +1,6 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { SeloEstrelas } from "@/components/Estrelas";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
@@ -8,7 +9,7 @@ import { catalogo } from "@/services/catalogo";
 import { useTx } from "@/hooks/useTx";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import { useI18n } from "@/hooks/useI18n";
-import { Photo, RatingInline } from "@/components/UI";
+import { Photo } from "@/components/UI";
 import { Coracao } from "@/components/Coracao";
 
 const c = theme.colors;
@@ -34,12 +35,16 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
                     <Text style={styles.badgeText}>{t(`categorias.${place.category}`)}</Text>
                 </View>
                 <Coracao lugarId={place.id} nome={place.name} size={17} style={styles.coracao} />
+                <SeloEstrelas nota={place.rating} total={place.totalAvaliacoes ?? place.visits} />
             </Photo>
             <View style={styles.body}>
                 <Text style={styles.name}>{place.name}</Text>
                 <Text style={styles.kind}>{t(`subtipos.${place.subtype}`)} · {place.city}</Text>
                 <View style={styles.row}>
-                    <RatingInline rating={place.rating} visits={place.visits} />
+                    <View style={styles.visitas}>
+                        <Ionicons name="qr-code-outline" size={12} color={c.text.secondary} />
+                        <Text style={styles.distText}>{t("comum.visitas", { n: place.visits })}</Text>
+                    </View>
                     {place.origem !== "motor" ? (
                         <View style={styles.dist}>
                             <Ionicons name="navigate" size={12} color={c.text.secondary} />
@@ -74,6 +79,7 @@ const styles = StyleSheet.create({
         borderRadius: theme.borderRadius.full,
     },
     coracao: { position: "absolute", top: 6, right: 6 },
+    visitas: { flexDirection: "row", alignItems: "center", gap: 4 },
     badgeText: { fontSize: 12, fontWeight: "600", color: c.primaryDark },
     body: { padding: 12, gap: 4 },
     name: { fontFamily: theme.font.title, fontSize: theme.size.cardTitle, color: c.text.primary, letterSpacing: -0.3 },

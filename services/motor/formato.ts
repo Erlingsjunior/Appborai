@@ -161,6 +161,7 @@ export function lugarDoMotor(l: LugarMotor, p?: PaginaMotor | null): Place {
         reviews: [],
         slots: (p?.slots ?? []).filter((s) => /^\d{2}:\d{2}$/.test(s)),
         origem: "motor",
+        totalAvaliacoes: num(p?.avaliacoes?.total ?? l.total),
         ...(typeof (p?.pontuacao?.pontos ?? l.pontos) === "number" ? { pontos: Math.max(0, Math.min(100, Math.round((p?.pontuacao?.pontos ?? l.pontos)!))) } : {}),
     };
 }
