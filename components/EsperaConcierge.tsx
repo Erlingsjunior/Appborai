@@ -172,7 +172,7 @@ export function EsperaConcierge({ ativo = true, onFim, calmoForcado }: { ativo?:
             </View>
 
             <View style={styles.fraseArea}>
-                <Animated.Text key={frase} entering={calmo ? undefined : FadeIn.duration(280)} exiting={calmo ? undefined : FadeOut.duration(200)} style={styles.frase} numberOfLines={2}>
+                <Animated.Text key={frase} entering={calmo ? undefined : FadeIn.duration(260).delay(160)} exiting={calmo ? undefined : FadeOut.duration(150)} style={[styles.frase, styles.fraseSolta]} numberOfLines={2}>
                     {t(`concierge.espera.frases.f${frase + 1}`)}
                 </Animated.Text>
             </View>
@@ -202,6 +202,8 @@ const styles = StyleSheet.create({
     cheio: { height: 12, borderRadius: 6, overflow: "hidden" },
     degrade: { position: "absolute", left: 0, top: 0, bottom: 0 },
     brilho: { position: "absolute", top: 0, bottom: 0, width: 46, backgroundColor: "rgba(255,255,255,0.45)", borderRadius: 6 },
-    fraseArea: { minHeight: 42, justifyContent: "center" },
+    fraseArea: { height: 42, justifyContent: "center" },
+    // as duas frases (a que sai e a que entra) ficam no mesmo lugar, uma depois da outra
+    fraseSolta: { position: "absolute", left: 0, right: 0 },
     frase: { fontSize: 15, fontWeight: "700", color: c.primaryDark, textAlign: "center" },
 });
