@@ -9,9 +9,9 @@ import type { DemoConversation, Txt } from "@/types/borai";
 /** Quantos ids lembrar para mandar em "ja" (os mais recentes). */
 export const MAX_JA = 40;
 
-const REGIOES_DICA = ["litoral", "serra", "interior"];
+const REGIOES_DICA = ["cidade", "litoral", "serra", "interior"];
 
-/** Endereço da busca. "cidade" na régua não vira regiao (o motor só conhece litoral, serra e interior). */
+/** Endereço da busca. regiao: cidade, litoral, serra ou interior ("Todas" não manda nada). */
 export function caminhoDasDicas({ cidade, regiao, n = 4, ja = [] }: { cidade?: string; regiao?: string; n?: number; ja?: string[] }): string {
     const q: string[] = [];
     if (cidade?.trim()) q.push(`cidade=${encodeURIComponent(cidade.trim())}`);

@@ -5,8 +5,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { caminhoDasDicas, dicasDoMotor, lembrarMostradas, MAX_JA } from "../services/concierge/dicas.ts";
 
-test("endereço: cidade, região só litoral/serra/interior, n e ja", () => {
-    assert.equal(caminhoDasDicas({ cidade: "São Paulo", regiao: "cidade", ja: ["a", "b"] }), "/concierge/dicas?cidade=S%C3%A3o%20Paulo&n=4&ja=a,b");
+test("endereço: cidade, região (cidade, litoral, serra, interior), n e ja", () => {
+    assert.equal(caminhoDasDicas({ cidade: "São Paulo", regiao: "cidade", ja: ["a", "b"] }), "/concierge/dicas?cidade=S%C3%A3o%20Paulo&regiao=cidade&n=4&ja=a,b");
     assert.equal(caminhoDasDicas({ regiao: "serra" }), "/concierge/dicas?regiao=serra&n=4");
     assert.equal(caminhoDasDicas({}), "/concierge/dicas?n=4");
 });
