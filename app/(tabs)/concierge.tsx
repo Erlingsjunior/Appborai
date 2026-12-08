@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { usePrefsStore } from "@/stores/prefsStore";
+import { useDicasStore } from "@/stores/dicasStore";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Sino } from "@/components/Brand/Sino";
@@ -105,6 +106,7 @@ export default function Concierge() {
     const { t, language } = useI18n();
     const { messages, typing, send, greet, nova, foco, tirarFoco, rascunho, limparRascunho, atual } = useConciergeStore();
     const regiaoDaRegua = usePrefsStore((s) => s.regiao);
+    const cidadeDaRegua = usePrefsStore((s) => s.cidade?.cidade);
     /** conversa em que a pessoa tocou "Prefiro escrever" no cartão Sua agenda */
     const [escreverEm, setEscreverEm] = useState<string | null>(null);
     const mostrarAgenda = foco === "negocios" && !typing && !messages.some((m) => m.role === "viajante") && escreverEm !== atual;
@@ -122,6 +124,20 @@ export default function Concierge() {
     useEffect(() => {
         greet();
     }, [greet]);
+
+    // Dicas novas do motor ao abrir, ao trocar de conversa e ao trocar cidade ou região (sem motor, ficam as prontas).
+    useEffect(() => {
+        let vivo = true;
+        useDicasStore
+            .getState()
+            .buscar({ cidade: cidadeDaRegua, regiao: regiaoDaRegua })
+            .then((d) => {
+                if (vivo && d.length) useConciergeStore.getState().trocarDicas();
+            });
+        return () => {
+            vivo = false;
+        };
+    }, [atual, cidadeDaRegua, regiaoDaRegua]);
 
     // Pedido pronto do Início: chega no campo, sem enviar.
     useEffect(() => {

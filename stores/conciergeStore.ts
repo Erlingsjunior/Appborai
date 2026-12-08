@@ -17,6 +17,7 @@ import type { Foco } from "@/services/concierge/foco";
 import { escolhidosEmOrdem } from "@/services/concierge/panorama";
 import { planoDasEscolhas } from "@/services/concierge/mockConcierge";
 import { useBookingsStore } from "@/stores/bookingsStore";
+import { useDicasStore } from "@/stores/dicasStore";
 import type { Place } from "@/types/borai";
 
 const CHAVE = "borai.conversas.v1";
@@ -51,6 +52,8 @@ type ConciergeState = {
     arquivar: (id: string, arquivada?: boolean) => void;
     apagar: (id: string) => void;
     hydrate: () => Promise<void>;
+    /** Dicas novas chegaram: troca os chips da conversa aberta enquanto a pessoa ainda não escreveu nada. */
+    trocarDicas: () => void;
     /** Panorama: escolhe 1 lugar na etapa (sem mandar mensagem). Tocar de novo no escolhido desmarca. */
     escolher: (msgId: string, group: string, placeId: string) => void;
     /** Panorama: "Reservar os escolhidos". Cada escolhido vira um pedido ao lugar ("aguardando"). */
@@ -64,8 +67,10 @@ const lang = () => {
     return l === "en" ? "en" : l === "es" ? "es" : "pt";
 };
 
-/** Pedidos prontos do começo da conversa. Na demonstração, as conversas da pasta demo/. */
+/** Pedidos prontos do começo da conversa: as dicas novas do motor; sem elas, as conversas da pasta demo/. */
 function starters(): string[] {
+    const doMotor = useDicasStore.getState().dicas;
+    if (doMotor.length) return doMotor.slice(0, 4).map((c) => c.ask[lang()]);
     const ready = catalogo.conversations();
     if (ready.length) return ready.slice(0, 4).map((c) => c.ask[lang()]);
     return [t("concierge.exemploPedido")];
@@ -149,6 +154,18 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
         },
 
         nova: () => comecar(),
+
+        trocarDicas: () => {
+            const { messages } = get();
+            if (messages.some((m) => m.role === "viajante")) return;
+            let i = -1;
+            messages.forEach((m, k) => {
+                if (m.role === "concierge" && !m.pedeTratamento && (m.quickReplies?.length ?? 0) > 0) i = k;
+            });
+            if (i < 0) return;
+            const novas = starters();
+            mudar((msgs) => msgs.map((m, k) => (k === i ? { ...m, quickReplies: novas } : m)));
+        },
 
         chamar: () => comecar(chegada()),
 
