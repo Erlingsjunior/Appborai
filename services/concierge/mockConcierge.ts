@@ -10,7 +10,7 @@
 import { catalogo } from "@/services/catalogo";
 import { melhorDesconto } from "@/services/descontos";
 import { t } from "@/services/i18nService";
-import { dicasDaCidade, guiaDemo, mesmaCidade, nomeDaCidade } from "@/services/cidades";
+import { dicasDaCidade, guiaDemo, mesmaCidade, noDestino, baseTemParceiros, nomeDaCidade } from "@/services/cidades";
 import type { Place, Region } from "@/types/borai";
 import type { ConciergeClient, ConciergeMessage, ConciergeOption, ConciergePlan, ConciergeReply, ConciergeRequest, PlanItem, Trajeto } from "./types";
 import { agruparOpcoes, escolhas, ultimaComOpcoes } from "./opcoes";
@@ -383,9 +383,10 @@ export function horarioPerto(slots: string[], quer: string): string | undefined 
 function reply(req: ConciergeRequest): ConciergeMessage[] {
     // A régua (região e gasto por item) vale para tudo o que o concierge oferece.
     const todos = catalogo.places();
-    const destino = req.region === "cidade" ? req.destino : undefined;
+    // a cidade (ou o país) é a base; Litoral, Serra e Interior valem perto dela
+    const destino = req.destino && (req.destino.cidade || req.destino.soPais) ? req.destino : undefined;
     const places = destino
-        ? todos.filter((p) => mesmaCidade(p.city, destino.cidade) && dentroDaRegua(p, "", req.budgetMax))
+        ? todos.filter((p) => noDestino(p, destino, req.region ?? "") && dentroDaRegua(p, "", req.budgetMax))
         : todos.filter((p) => dentroDaRegua(p, (req.region ?? "") as RegiaoRegua, req.budgetMax));
     const raw = req.text;
     let text = norm(raw);
@@ -399,7 +400,7 @@ function reply(req: ConciergeRequest): ConciergeMessage[] {
     const guia = destino ? guiaDemo(destino, lang(req)) : undefined;
 
     // Cidade grande sem nenhum parceiro: o concierge fala só da cidade, sem citar estabelecimento.
-    if (destino && !todos.some((p) => mesmaCidade(p.city, destino.cidade)) && todos.length) {
+    if (destino && !baseTemParceiros(todos, destino) && todos.length) {
         const cidade = nomeDaCidade(destino, lang(req));
         const dicas = dicasDaCidade(destino.cidade);
         const dica = dicas ? ` ${(req.focus === "negocios" ? dicas.trabalho : dicas.noite)[lang(req)]}` : "";

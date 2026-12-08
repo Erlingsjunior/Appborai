@@ -8,7 +8,7 @@ import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Tratamento } from "@/services/concierge/tratamento";
 import { GASTO_MAX, REGIOES_REGUA, type RegiaoRegua } from "@/services/concierge/foco";
-import type { Destino } from "@/services/cidades";
+import { chaveDoDestino, type Destino } from "@/services/cidades";
 
 const CHAVE = "borai.prefs.v1";
 
@@ -22,9 +22,9 @@ type PrefsState = Prefs & {
     setSomDoSino: (v: boolean) => void;
     setRegiao: (r: RegiaoRegua) => void;
     setGastoMax: (v: number) => void;
-    /** escolhe a cidade grande e liga a região "Cidade" */
+    /** escolhe a base da busca (cidade ou país); a região escolhida não muda */
     setCidade: (d: Destino) => void;
-    /** "Qualquer cidade grande": tira a cidade escolhida e deixa a região Cidade ligada */
+    /** tira a cidade (ou o país): a busca volta a valer em todo lugar */
     limparCidade: () => void;
     /** true = já viu (não mostra mais); false = mostra de novo na próxima abertura (chave do Perfil). */
     setViuApresentacao: (v?: boolean) => void;
@@ -66,13 +66,15 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
         salvar({ ...prefs(), gastoMax });
     },
     setCidade: (cidade) => {
-        const cidadesUsadas = [cidade.cidade, ...get().cidadesUsadas.filter((x) => x !== cidade.cidade)].slice(0, 5);
-        set({ cidade, regiao: "cidade", cidadesUsadas });
-        salvar({ ...prefs(), cidade, regiao: "cidade", cidadesUsadas });
+        // a cidade (ou o país) é a base da busca; a região escolhida continua valendo perto dela
+        const nome = chaveDoDestino(cidade);
+        const cidadesUsadas = [nome, ...get().cidadesUsadas.filter((x) => x !== nome)].slice(0, 5);
+        set({ cidade, cidadesUsadas });
+        salvar({ ...prefs(), cidade, cidadesUsadas });
     },
     limparCidade: () => {
-        set({ cidade: null, regiao: "cidade" });
-        salvar({ ...prefs(), cidade: null, regiao: "cidade" });
+        set({ cidade: null });
+        salvar({ ...prefs(), cidade: null });
     },
     setViuApresentacao: (viuApresentacao = true) => {
         set({ viuApresentacao });

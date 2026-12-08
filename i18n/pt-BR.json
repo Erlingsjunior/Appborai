@@ -581,7 +581,8 @@
     "ajustar": "Ajustar região e gasto",
     "cidade": "Cidade",
     "qualquerCidade": "Qualquer cidade grande",
-    "escolherCidade": "Escolher a cidade"
+    "escolherCidade": "Escolher cidade ou país",
+    "qualquerLugar": "Em qualquer lugar"
   },
   "editarPerfil": {
     "titulo": "Editar perfil",
@@ -828,14 +829,15 @@
       "semParceiros": "Os primeiros parceiros de {cidade} estão chegando. Anotei seu pedido e aviso aqui quando um lugar daí puder confirmar pelo Boraí."
     },
     "escolher": {
-      "titulo": "Para qual cidade?",
-      "busca": "Digite a cidade (ex.: Nova York, Sampa)",
+      "titulo": "Para qual cidade ou país?",
+      "busca": "Digite a cidade ou o país (ex.: Sampa, Portugal)",
       "grandes": "Grandes destinos",
       "comParceiros": "Com parceiros no Boraí",
       "usadas": "Usadas por você",
       "usar": "Usar “{cidade}”",
       "fechar": "Fechar",
-      "temParceiros": "tem parceiros que confirmam reserva"
+      "temParceiros": "tem parceiros que confirmam reserva",
+      "paises": "Países"
     },
     "chegandoTitulo": "Os primeiros parceiros de {cidade} estão chegando",
     "chegandoTexto": "O concierge já recebe o seu pedido: ele monta o roteiro, indica onde ficar e comer e avisa aqui quando um lugar daí puder confirmar pelo Boraí.",

@@ -107,6 +107,7 @@ export default function Concierge() {
     const { messages, typing, send, greet, nova, foco, tirarFoco, rascunho, limparRascunho, atual } = useConciergeStore();
     const regiaoDaRegua = usePrefsStore((s) => s.regiao);
     const cidadeDaRegua = usePrefsStore((s) => s.cidade?.cidade);
+    const paisDaRegua = usePrefsStore((s) => (s.cidade?.soPais ? s.cidade.pais : undefined));
     /** conversa em que a pessoa tocou "Prefiro escrever" no cartão Sua agenda */
     const [escreverEm, setEscreverEm] = useState<string | null>(null);
     const mostrarAgenda = foco === "negocios" && !typing && !messages.some((m) => m.role === "viajante") && escreverEm !== atual;
@@ -130,14 +131,14 @@ export default function Concierge() {
         let vivo = true;
         useDicasStore
             .getState()
-            .buscar({ cidade: cidadeDaRegua, regiao: regiaoDaRegua })
+            .buscar({ cidade: cidadeDaRegua, pais: paisDaRegua, regiao: regiaoDaRegua })
             .then((d) => {
                 if (vivo && d.length) useConciergeStore.getState().trocarDicas();
             });
         return () => {
             vivo = false;
         };
-    }, [atual, cidadeDaRegua, regiaoDaRegua]);
+    }, [atual, cidadeDaRegua, paisDaRegua, regiaoDaRegua]);
 
     // Pedido pronto do Início: chega no campo, sem enviar.
     useEffect(() => {

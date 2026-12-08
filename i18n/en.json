@@ -581,7 +581,8 @@
     "ajustar": "Adjust region and spend",
     "cidade": "City",
     "qualquerCidade": "Any big city",
-    "escolherCidade": "Choose the city"
+    "escolherCidade": "Choose city or country",
+    "qualquerLugar": "Anywhere"
   },
   "editarPerfil": {
     "titulo": "Edit profile",
@@ -828,14 +829,15 @@
       "semParceiros": "The first partners in {cidade} are on their way. I've noted your request and will tell you here when a place there can confirm through Boraí."
     },
     "escolher": {
-      "titulo": "Which city?",
-      "busca": "Type the city (e.g. New York, NYC)",
+      "titulo": "Which city or country?",
+      "busca": "Type the city or country (e.g. NYC, Portugal)",
       "grandes": "Big destinations",
       "comParceiros": "With Boraí partners",
       "usadas": "Used by you",
       "usar": "Use “{cidade}”",
       "fechar": "Close",
-      "temParceiros": "has partners who confirm bookings"
+      "temParceiros": "has partners who confirm bookings",
+      "paises": "Countries"
     },
     "chegandoTitulo": "The first partners in {cidade} are on their way",
     "chegandoTexto": "The concierge already takes your request: it plans the route, suggests where to stay and eat, and tells you here when a place there can confirm through Boraí.",

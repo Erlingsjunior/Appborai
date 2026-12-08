@@ -1,6 +1,7 @@
 /**
  * 🏙️ C2 · Escolher a cidade: busca com sugestões enquanto digita.
- * Grupos: Grandes destinos · Com parceiros no Boraí (ponto verde) · Usadas por você.
+ * Grupos: Com parceiros no Boraí (ponto verde) · Usadas por você · Grandes destinos · Países.
+ * Escolher um país vale também: a busca fica naquele país (e Litoral, Serra, Interior dentro dele).
  * Cidade fora da lista também vale ("Usar “Curitiba”"): o concierge responde sem inventar.
  */
 import React, { useMemo, useState } from "react";
@@ -9,7 +10,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { useI18n } from "@/hooks/useI18n";
 import { catalogo } from "@/services/catalogo";
-import { CIDADES_GRANDES, destinoDe, mesmaCidade, nomeDaCidade, normCidade, sugerirCidades, type Destino } from "@/services/cidades";
+import { CIDADES_GRANDES, PAISES, cidadeConhecida, destinoDe, mesmaCidade, nomeDaCidade, normCidade, paisConhecido, sugerirCidades, type Destino } from "@/services/cidades";
 import { usePrefsStore } from "@/stores/prefsStore";
 
 const c = theme.colors;
@@ -43,6 +44,7 @@ export function EscolherCidade({ aberta, onFechar, onEscolher }: { aberta: boole
             { titulo: t("cidade.escolher.comParceiros"), itens: comParceiros.map((x) => nomeDaCidade(x, lang)) },
             { titulo: t("cidade.escolher.usadas"), itens: usadas.map((x) => nomeDaCidade(x, lang)) },
             { titulo: t("cidade.escolher.grandes"), itens: CIDADES_GRANDES.map((x) => x.nome[lang]) },
+            { titulo: t("cidade.escolher.paises"), itens: PAISES.map((x) => x.nome[lang]) },
         ].filter((g) => g.itens.length);
     }, [q, lang, comParceiros.join("|"), usadas.join("|"), t]);
     const exata = grupos.some((g) => g.itens.some((x) => normCidade(x) === normCidade(q)));
@@ -74,7 +76,7 @@ export function EscolherCidade({ aberta, onFechar, onEscolher }: { aberta: boole
                                 {g.titulo ? <Text style={styles.grupo}>{g.titulo}</Text> : null}
                                 {g.itens.map((nome) => (
                                     <Pressable key={nome} onPress={() => escolher(nome)} style={({ pressed }) => [styles.item, pressed && { backgroundColor: c.primarySoft }]} accessibilityRole="button" accessibilityLabel={temParceiro(nome) ? `${nome}, ${t("cidade.escolher.temParceiros")}` : nome}>
-                                        <Ionicons name="business-outline" size={19} color={c.primaryDark} />
+                                        <Ionicons name={!cidadeConhecida(nome) && paisConhecido(nome) ? "flag-outline" : "business-outline"} size={19} color={c.primaryDark} />
                                         <Text style={styles.itemTexto}>{nome}</Text>
                                         {temParceiro(nome) ? <View style={styles.ponto} /> : null}
                                     </Pressable>

@@ -5,6 +5,7 @@
  * A memória da pessoa (gostos, favoritos) não mora aqui: ela continua guardada à parte.
  */
 import { create } from "zustand";
+import { chaveDoDestino } from "@/services/cidades";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { concierge, type ConciergeMessage, type ConciergeRequest } from "@/services/concierge";
 import { getLanguage, t, tList } from "@/services/i18nService";
@@ -250,13 +251,14 @@ export const useConciergeStore = create<ConciergeState>((set, get) => {
             mudar((msgs) => [...msgs, mine], { typing: true });
             try {
                 const prefs = usePrefsStore.getState();
-                const destino = prefs.regiao === "cidade" && prefs.cidade ? prefs.cidade : undefined;
+                // a cidade (ou o país) escolhida é a base; a região vale perto dela
+                const destino = prefs.cidade ?? undefined;
                 const res = await concierge.send({
                     conversationId: conversa ?? "conversa",
                     travellerId: useAuthStore.getState().user?.uid ?? "visitante",
                     language: getLanguage(),
                     // Cidade sem cidade escolhida = qualquer cidade grande: sem nome, para o motor não filtrar por "Estado de São Paulo"
-                    city: destino?.cidade ?? (prefs.regiao === "cidade" ? "" : "Estado de São Paulo"),
+                    city: destino ? chaveDoDestino(destino) : prefs.regiao === "cidade" ? "" : "Estado de São Paulo",
                     text: clean,
                     history,
                     treatment: usePrefsStore.getState().tratamento ?? "",

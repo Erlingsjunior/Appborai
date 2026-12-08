@@ -1,7 +1,8 @@
 /**
  * 📏 Régua do chat, logo abaixo de "Seu concierge":
  *   Região:  [Todas] [Cidade] [Litoral] [Serra] [Interior]
- *   Com Cidade: 📍 [Qualquer cidade grande ▾] ou 📍 [São Paulo ▾] [✕]  (centro, bairros, vida urbana)
+ *   Base:    📍 [São Paulo ▾] [✕]  (cidade ou país; sem base: "Em qualquer lugar", ou "Qualquer cidade grande" com Cidade)
+ *   Litoral, Serra e Interior valem perto da base; Cidade é a própria cidade (sem base, qualquer cidade grande).
  *   Gasto por item:  ━━━━━●──────  até R$ 1.500   (contínua, de R$ 200 a R$ 50 mil)
  * Tudo o que o concierge oferece fica dentro dela (o pedido leva region e budgetMax).
  * Com o teclado aberto, vira uma linha só ("Litoral · até R$ 200"), que abre ao tocar.
@@ -96,9 +97,11 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
     const [escolhendo, setEscolhendo] = useState(false);
     const lang = language === "en" ? "en" : language === "es" ? "es" : "pt";
     const nomeRegiao = (r: RegiaoRegua) => (r === "cidade" ? t("regua.cidade") : r ? t(`regioes.${r}`) : t("regua.todas"));
-    /** No resumo: a cidade escolhida, ou "Cidade" (qualquer cidade grande). */
-    const resumoRegiao = (r: RegiaoRegua) => (r === "cidade" && cidade ? nomeDaCidade(cidade, lang) : nomeRegiao(r));
-    // Cidade: liga a região urbana; a linha de baixo escolhe uma cidade (ou deixa qualquer cidade grande).
+    /** No resumo: a base (cidade ou país) e a região ("São Paulo · Litoral"). */
+    const resumoRegiao = (r: RegiaoRegua) => (cidade ? `${nomeDaCidade(cidade, lang)} · ${nomeRegiao(r)}` : nomeRegiao(r));
+    /** Sem base escolhida: Cidade = qualquer cidade grande; o resto = qualquer lugar. */
+    const semBase = regiao === "cidade" ? t("regua.qualquerCidade") : t("regua.qualquerLugar");
+    // A base da busca (cidade ou país) fica em cima; as regiões valem perto dela.
     const tocar = (r: RegiaoRegua) => setRegiao(r);
     const escolha = <EscolherCidade aberta={escolhendo} onFechar={() => setEscolhendo(false)} />;
     const gasto = rotuloGasto(gastoMax, t, language);
@@ -118,6 +121,20 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
 
     return (
         <View style={styles.regua}>
+            <View style={styles.linha}>
+                <Ionicons name="navigate-outline" size={15} color={c.primaryDark} accessibilityLabel={t("regua.escolherCidade")} />
+                <Pressable onPress={() => setEscolhendo(true)} style={[styles.seg, styles.cidadeEscolha, !!cidade && styles.segOn]} accessibilityRole="button" accessibilityLabel={`${t("regua.escolherCidade")}: ${cidade ? nomeDaCidade(cidade, lang) : semBase}`}>
+                    <Text style={[styles.segText, !!cidade && styles.segTextOn]} numberOfLines={1}>
+                        {cidade ? nomeDaCidade(cidade, lang) : semBase}
+                    </Text>
+                    <Ionicons name="caret-down" size={10} color={cidade ? "#fff" : c.primaryDark} />
+                </Pressable>
+                {cidade ? (
+                    <Pressable onPress={limparCidade} style={styles.limpar} accessibilityRole="button" accessibilityLabel={t("regua.qualquerLugar")} hitSlop={8}>
+                        <Ionicons name="close" size={14} color={c.primaryDark} />
+                    </Pressable>
+                ) : null}
+            </View>
             <View style={styles.linha}>
                 <Ionicons name="location-outline" size={15} color={c.primaryDark} accessibilityLabel={t("regua.regiao")} />
                 {REGIOES_REGUA.map((r) => {
@@ -139,27 +156,6 @@ export function ReguaConcierge({ compacta }: { compacta?: boolean }) {
                     );
                 })}
             </View>
-            {regiao === "cidade" ? (
-                <View style={styles.linha}>
-                    <Ionicons name="navigate-outline" size={15} color={c.primaryDark} />
-                    <Pressable
-                        onPress={() => setEscolhendo(true)}
-                        style={[styles.seg, styles.cidadeEscolha]}
-                        accessibilityRole="button"
-                        accessibilityLabel={t("regua.escolherCidade")}
-                    >
-                        <Text style={styles.segText} numberOfLines={1}>
-                            {cidade ? nomeDaCidade(cidade, lang) : t("regua.qualquerCidade")}
-                        </Text>
-                        <Ionicons name="caret-down" size={10} color={c.primaryDark} />
-                    </Pressable>
-                    {cidade ? (
-                        <Pressable onPress={limparCidade} style={styles.limpar} accessibilityRole="button" accessibilityLabel={t("regua.qualquerCidade")} hitSlop={8}>
-                            <Ionicons name="close" size={14} color={c.primaryDark} />
-                        </Pressable>
-                    ) : null}
-                </View>
-            ) : null}
             <View style={styles.linha}>
                 <Ionicons name="wallet-outline" size={15} color={c.primaryDark} />
                 <Text style={styles.gastoRotulo}>{t("regua.gasto")}</Text>

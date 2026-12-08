@@ -117,7 +117,8 @@ export type ConciergeRequest = {
     /** régua: "cidade" | "litoral" | "serra" | "interior"; vazio = todas */
     region?: string;
     /** com region "cidade": a cidade grande, como a pessoa escreveu ("NYC", "Sampa") */
-    destino?: { cidade: string; pais?: string; codigoPais?: string };
+    /** base da busca: uma cidade, ou um país inteiro (soPais, com cidade vazia) */
+    destino?: { cidade: string; pais?: string; codigoPais?: string; soPais?: boolean };
     /** foco Negócios: o compromisso (dia AAAA-MM-DD, hora HH:MM) e se a noite está livre */
     negocios?: { compromisso?: { local?: string; dia: string; hora: string }; noiteLivre?: boolean };
     /** régua: gasto máximo por item, em R$; 0 = sem limite */

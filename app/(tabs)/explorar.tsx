@@ -19,7 +19,7 @@ import { CATEGORIES, type Category, type Region } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
 import { chamada as acharChamada, chamadasComLugares, type ChamadaKey } from "@/services/chamadas";
-import { dicasDaCidade, mesmaCidade, nomeDaCidade } from "@/services/cidades";
+import { dicasDaCidade, noDestino, baseTemParceiros, nomeDaCidade } from "@/services/cidades";
 import { usePrefsStore } from "@/stores/prefsStore";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { EscolherCidade } from "@/components/EscolherCidade";
@@ -80,7 +80,8 @@ export default function Explorar() {
         return places
             .filter((p) => !ativa || ativa.filtro(p))
             .filter((p) => cat === "todos" || p.category === cat)
-            .filter((p) => region === "todas" || (region === "cidade" && cidade ? mesmaCidade(p.city, cidade.cidade) : p.region === region))
+            // a cidade (ou o país) é a base; a região vale perto dela
+            .filter((p) => noDestino(p, cidade, region === "todas" ? "" : region))
             .filter((p) => {
                 if (!words.length) return true;
                 const hay = norm([p.name, p.city, t(`subtipos.${p.subtype}`), t(`categorias.${p.category}`), ...p.tags.map(tx), ...p.menu.map((m) => tx(m.name))].join(" "));
@@ -90,8 +91,8 @@ export default function Explorar() {
     }, [places, ativa, cat, region, q, t, tx, cidade]);
     const nomeCidade = cidade ? nomeDaCidade(cidade, lang) : "";
     // Cidade escolhida sem nenhum parceiro ainda: C6.
-    const cidadeVazia = region === "cidade" && !!cidade && !places.some((p) => mesmaCidade(p.city, cidade.cidade));
-    const dicas = cidade ? dicasDaCidade(cidade.cidade) : undefined;
+    const cidadeVazia = !!cidade && !baseTemParceiros(places, cidade);
+    const dicas = cidade && !cidade.soPais ? dicasDaCidade(cidade.cidade) : undefined;
     const comVaga = useMemo(() => [...places].sort((a, b) => b.rating - a.rating).slice(0, 3), [places]);
 
     const clear = () => {
@@ -108,7 +109,7 @@ export default function Explorar() {
                 <BotoesTopo />
             </View>
             <DemoBadge style={{ alignSelf: "flex-start", marginBottom: 4 }} />
-            <Text style={styles.sub}>{region === "cidade" && nomeCidade ? nomeCidade : places.length ? t("explorar.sub", { n: places.length }) : t("vazio.explorarSub")}</Text>
+            <Text style={styles.sub}>{nomeCidade ? nomeCidade : places.length ? t("explorar.sub", { n: places.length }) : t("vazio.explorarSub")}</Text>
 
             {chamadas.length ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.callRow}>
@@ -161,27 +162,25 @@ export default function Explorar() {
                     <Chip key={k} label={k === "todos" ? t("explorar.todos") : t(`categorias.${k}`)} selected={k === cat} onPress={() => setCat(k)} />
                 ))}
             </ScrollView>
+            {/* Base da busca: uma cidade ou um país (Litoral, Serra e Interior valem perto dela); sem base, qualquer lugar */}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, { paddingTop: 0 }]}>
+                <Chip icon="navigate-outline" tone="mare" label={`${nomeCidade || (region === "cidade" ? t("regua.qualquerCidade") : t("regua.qualquerLugar"))} ▾`} selected={!!cidade} onPress={() => setEscolhendo(true)} />
+                {cidade ? <Chip icon="close" tone="mare" label={t("regua.qualquerLugar")} onPress={limparCidade} /> : null}
+            </ScrollView>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, { paddingTop: 0 }]}>
                 {(["todas", "cidade", ...REGIONS] as const).map((k) => (
                     <Chip
                         key={k}
                         icon={k === "todas" ? "map-outline" : k === "cidade" ? "business-outline" : "location-outline"}
                         tone="mare"
-                        label={k === "todas" ? t("regioes.todas") : k === "cidade" ? t("regua.cidade") : t(`regioes.${k}`)}
+                        label={k === "todas" ? t("regua.todas") : k === "cidade" ? t("regua.cidade") : t(`regioes.${k}`)}
                         selected={k === region}
                         onPress={() => setRegion(k)}
                     />
                 ))}
             </ScrollView>
-            {/* Cidade: qualquer cidade grande (centro, bairros, vida urbana) ou uma cidade escolhida */}
-            {region === "cidade" ? (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, { paddingTop: 0 }]}>
-                    <Chip icon="navigate-outline" label={t("regua.qualquerCidade")} selected={!cidade} onPress={limparCidade} />
-                    <Chip icon="business-outline" label={`${nomeCidade || t("regua.escolherCidade")} ▾`} selected={!!cidade} onPress={() => setEscolhendo(true)} />
-                </ScrollView>
-            ) : null}
 
-            <EscolherCidade aberta={escolhendo} onFechar={() => setEscolhendo(false)} onEscolher={() => setRegion("cidade")} />
+            <EscolherCidade aberta={escolhendo} onFechar={() => setEscolhendo(false)} />
 
             {cidadeVazia && cidade ? (
                 <View style={{ gap: 12 }}>

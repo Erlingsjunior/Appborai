@@ -6,8 +6,12 @@
  */
 import type { Txt } from "@/types/borai";
 
-/** O que vai no pedido ao motor (`destino`). */
-export type Destino = { cidade: string; pais?: string; codigoPais?: string };
+/**
+ * O que vai no pedido ao motor (`destino`): a base da busca.
+ * Uma cidade ({ cidade, pais?, codigoPais? }) ou um país inteiro ({ cidade: "", pais, codigoPais, soPais: true }).
+ * Litoral, Serra e Interior valem perto dessa cidade (no mesmo país) ou dentro desse país.
+ */
+export type Destino = { cidade: string; pais?: string; codigoPais?: string; soPais?: boolean };
 
 export type CidadeGrande = { nome: Txt; pais: string; codigoPais: string; apelidos: string[] };
 
@@ -29,6 +33,28 @@ export const CIDADES_GRANDES: CidadeGrande[] = [
     { nome: T("Singapura", "Singapore", "Singapur"), pais: "Singapura", codigoPais: "SG", apelidos: [] },
 ];
 
+export type Pais = { codigo: string; nome: Txt; apelidos: string[] };
+
+/** Países que dá para escolher como base da busca. */
+export const PAISES: Pais[] = [
+    { codigo: "BR", nome: T("Brasil", "Brazil", "Brasil"), apelidos: ["brazil"] },
+    { codigo: "PT", nome: T("Portugal", "Portugal", "Portugal"), apelidos: [] },
+    { codigo: "US", nome: T("Estados Unidos", "United States", "Estados Unidos"), apelidos: ["eua", "usa", "us", "america"] },
+    { codigo: "AR", nome: T("Argentina", "Argentina", "Argentina"), apelidos: [] },
+    { codigo: "CL", nome: T("Chile", "Chile", "Chile"), apelidos: [] },
+    { codigo: "UY", nome: T("Uruguai", "Uruguay", "Uruguay"), apelidos: [] },
+    { codigo: "MX", nome: T("México", "Mexico", "México"), apelidos: [] },
+    { codigo: "FR", nome: T("França", "France", "Francia"), apelidos: [] },
+    { codigo: "IT", nome: T("Itália", "Italy", "Italia"), apelidos: [] },
+    { codigo: "ES", nome: T("Espanha", "Spain", "España"), apelidos: [] },
+    { codigo: "GB", nome: T("Reino Unido", "United Kingdom", "Reino Unido"), apelidos: ["inglaterra", "england", "uk"] },
+    { codigo: "DE", nome: T("Alemanha", "Germany", "Alemania"), apelidos: [] },
+    { codigo: "JP", nome: T("Japão", "Japan", "Japón"), apelidos: [] },
+    { codigo: "CN", nome: T("China", "China", "China"), apelidos: [] },
+    { codigo: "AE", nome: T("Emirados Árabes Unidos", "United Arab Emirates", "Emiratos Árabes Unidos"), apelidos: ["emirados", "uae"] },
+    { codigo: "CA", nome: T("Canadá", "Canada", "Canadá"), apelidos: [] },
+];
+
 export const normCidade = (s: string) =>
     s
         .toLowerCase()
@@ -45,18 +71,59 @@ export function cidadeConhecida(texto: string): CidadeGrande | undefined {
     return CIDADES_GRANDES.find((c) => [c.nome.pt, c.nome.en, c.nome.es, ...c.apelidos].some((x) => normCidade(x) === n));
 }
 
-/** O destino que vai ao motor. Cidade fora da lista vai como a pessoa escreveu. */
+/** O país da lista que bate com o que a pessoa escreveu ("EUA" → Estados Unidos), ou undefined. */
+export function paisConhecido(texto: string): Pais | undefined {
+    const n = normCidade(texto);
+    if (!n) return undefined;
+    return PAISES.find((p) => [p.nome.pt, p.nome.en, p.nome.es, ...p.apelidos].some((x) => normCidade(x) === n));
+}
+
+/** O destino que vai ao motor: cidade conhecida, depois país, depois a cidade como a pessoa escreveu. */
 export function destinoDe(texto: string): Destino | null {
     const limpo = texto.trim();
     if (!limpo) return null;
     const c = cidadeConhecida(limpo);
-    return c ? { cidade: c.nome.pt, pais: c.pais, codigoPais: c.codigoPais } : { cidade: limpo };
+    if (c) return { cidade: c.nome.pt, pais: c.pais, codigoPais: c.codigoPais };
+    const p = paisConhecido(limpo);
+    if (p) return { cidade: "", pais: p.nome.pt, codigoPais: p.codigo, soPais: true };
+    return { cidade: limpo };
 }
 
-/** O nome da cidade no idioma do app ("Nova York" → "New York" em inglês). */
+/** O nome do destino no idioma do app ("Nova York" → "New York"; país → nome do país). */
 export function nomeDaCidade(d: Destino | string, lang: "pt" | "en" | "es"): string {
+    if (typeof d !== "string" && d.soPais) return PAISES.find((p) => p.codigo === d.codigoPais)?.nome[lang] ?? d.pais ?? "";
     const nome = typeof d === "string" ? d : d.cidade;
-    return cidadeConhecida(nome)?.nome[lang] ?? nome;
+    return cidadeConhecida(nome)?.nome[lang] ?? paisConhecido(nome)?.nome[lang] ?? nome;
+}
+
+/** O texto que identifica o destino (cidade, ou o país quando é só país). */
+export const chaveDoDestino = (d: Destino): string => (d.soPais ? d.pais ?? "" : d.cidade);
+
+/** O país de um lugar: o da cidade grande conhecida; os parceiros de hoje são do Brasil. */
+export function paisDoLugar(cidade: string): string {
+    return cidadeConhecida(cidade)?.codigoPais ?? "BR";
+}
+
+/** O catálogo já tem parceiro nessa base? Cidade: na própria cidade; país: no país. Sem isso, não se mostra "perto". */
+export function baseTemParceiros(places: { city: string; region: string }[], d: Destino): boolean {
+    return d.soPais ? places.some((p) => noDestino(p, d, "")) : places.some((p) => mesmaCidade(p.city, d.cidade));
+}
+
+/**
+ * O lugar entra na busca? A base (cidade ou país) e a região valem juntas:
+ *  - sem base: Cidade = qualquer cidade grande; Litoral/Serra/Interior = a região inteira;
+ *  - país: só lugares daquele país, na região escolhida;
+ *  - cidade: Cidade = a própria cidade; Litoral/Serra/Interior = a região, no mesmo país da cidade;
+ *    Todas = o país da cidade (ou só a cidade, quando não se sabe o país).
+ */
+export function noDestino(p: { city: string; region: string }, d: Destino | null | undefined, regiao: string): boolean {
+    const naRegiao = !regiao || p.region === regiao;
+    if (!d || (!d.soPais && !d.cidade)) return naRegiao;
+    if (d.soPais) return paisDoLugar(p.city) === d.codigoPais && naRegiao;
+    if (regiao === "cidade") return mesmaCidade(p.city, d.cidade);
+    const pais = d.codigoPais ?? cidadeConhecida(d.cidade)?.codigoPais;
+    if (!pais) return mesmaCidade(p.city, d.cidade) && naRegiao;
+    return paisDoLugar(p.city) === pais && naRegiao;
 }
 
 /** Mesma cidade, escrita de qualquer jeito ("Sampa" = "São Paulo"). */
@@ -70,11 +137,13 @@ export function mesmaCidade(a: string, b: string): boolean {
 /** Sugestões enquanto a pessoa digita (C2): primeiro as que começam com o texto. */
 export function sugerirCidades(q: string, lang: "pt" | "en" | "es", extras: string[] = []): string[] {
     const n = normCidade(q);
-    const todas = [...new Set([...CIDADES_GRANDES.map((c) => c.nome[lang]), ...extras])];
+    const todas = [...new Set([...CIDADES_GRANDES.map((c) => c.nome[lang]), ...extras, ...PAISES.map((p) => p.nome[lang])])];
     if (!n) return todas;
     const nomesDe = (nome: string) => {
         const c = cidadeConhecida(nome);
-        return c ? [c.nome.pt, c.nome.en, c.nome.es, ...c.apelidos] : [nome];
+        if (c) return [c.nome.pt, c.nome.en, c.nome.es, ...c.apelidos];
+        const p = paisConhecido(nome);
+        return p ? [p.nome.pt, p.nome.en, p.nome.es, ...p.apelidos] : [nome];
     };
     const comeca = todas.filter((x) => nomesDe(x).some((y) => normCidade(y).startsWith(n)));
     const contem = todas.filter((x) => !comeca.includes(x) && nomesDe(x).some((y) => normCidade(y).includes(n)));
@@ -103,9 +172,10 @@ const DOCUMENTOS = T("Passaporte válido. Confira no consulado se precisa de vis
 
 export function guiaDemo(d: Destino, lang: "pt" | "en" | "es"): Guia | undefined {
     const c = cidadeConhecida(d.cidade);
-    const base = c ? GUIAS[c.codigoPais] : undefined;
-    if (!c || !base) return undefined;
-    return { cidade: c.nome[lang], pais: c.pais, moeda: base.moeda, fuso: base.fuso, idioma: base.idioma[lang], gorjeta: base.gorjeta[lang], tomada: base.tomada, documentos: DOCUMENTOS[lang] };
+    const codigo = c?.codigoPais ?? (d.soPais ? d.codigoPais : undefined);
+    const base = codigo ? GUIAS[codigo] : undefined;
+    if (!codigo || !base) return undefined;
+    return { cidade: c ? c.nome[lang] : nomeDaCidade(d, lang), pais: c?.pais ?? d.pais ?? "", moeda: base.moeda, fuso: base.fuso, idioma: base.idioma[lang], gorjeta: base.gorjeta[lang], tomada: base.tomada, documentos: DOCUMENTOS[lang] };
 }
 
 /** "O concierge já sabe sobre…" (C6): uma dica a trabalho e uma para a noite livre. */
