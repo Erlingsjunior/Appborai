@@ -1,14 +1,15 @@
 /**
  * 🎬 Espera do concierge: qual cenário mostrar enquanto ele procura.
- * Lê o pedido (pt, en, es) e a régua: praia, serra, interior ou cidade (a padrão).
+ * Lê o pedido (pt, en, es) e a régua: praia, serra, interior, negócios ou cidade (a padrão).
  * Arquivo puro, coberto por __tests__/espera.test.mjs.
  */
-export type TemaEspera = "cidade" | "praia" | "serra" | "interior";
-export const TEMAS_ESPERA: TemaEspera[] = ["cidade", "praia", "serra", "interior"];
+export type TemaEspera = "cidade" | "praia" | "serra" | "interior" | "negocios";
+export const TEMAS_ESPERA: TemaEspera[] = ["cidade", "praia", "serra", "interior", "negocios"];
 
 const PALAVRAS: Record<Exclude<TemaEspera, "cidade">, string[]> = {
     praia: ["praia", "mar", "litoral", "ilha", "surf", "beach", "sea", "island", "playa", "costa", "caicara", "quiosque", "barco", "boat"],
     serra: ["serra", "montanha", "frio", "lareira", "fondue", "chale", "mountain", "fireplace", "sierra", "montana", "campos do jordao", "cunha", "pinheiro"],
+    negocios: ["reuniao", "negocio", "empresa", "corporativ", "coworking", "cliente", "palestra", "congresso", "convencao", "business", "meeting", "conference", "office", "reunion", "negocios"],
     interior: ["interior", "cachoeira", "fazenda", "campo", "rafting", "trilha", "waterfall", "farm", "countryside", "cascada", "termas", "brotas", "socorro", "holambra"],
 };
 
@@ -35,8 +36,8 @@ export function temaDaEspera(pedido: string | undefined, regiao?: string): TemaE
     return "cidade";
 }
 
-/** Ícones da espera, em ciclo: o sino, o aperto de mãos e o dinheiro; depois mais coisas da viagem, e volta ao sino. */
-export const ICONES_ESPERA = ["sino", "acordo", "dinheiro", "chave", "prato", "cama", "taca", "mala", "aviao", "barco", "cafe", "camera", "ingresso"] as const;
+/** O começo de todo ciclo de ícones da espera (o resto vem do pedido, em components/IconesEspera.tsx). */
+export const ICONES_ESPERA = ["sino", "acordo", "dinheiro"] as const;
 export type IconeEspera = (typeof ICONES_ESPERA)[number];
 /** Quanto dura cada ícone (entra girando, pulsa, estoura). */
 export const CICLO_ICONE_MS = 2800;
