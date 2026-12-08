@@ -172,17 +172,31 @@
       "pub": "Pub"
     },
     "espera": {
-      "q0": "Tocando o sino…",
-      "q1": "Saindo da sala…",
-      "q2": "A caminho…",
-      "q3": "Indo até os lugares…",
-      "q4": "Perguntando vaga e valor…",
-      "q5": "Montando o seu panorama…",
       "calmo": "Perguntando aos lugares e montando o seu panorama…",
-      "vaga": "Vaga?",
-      "livre": "Livre ✓",
-      "valor": "Valor?",
-      "taxi": "TÁXI"
+      "cidade": {
+        "sino": "Tocando o sino…",
+        "sai": "Saindo para a rua…",
+        "procura": "Olhando restaurantes, bares e hotéis…",
+        "achou": "Achei lugares com vaga!"
+      },
+      "praia": {
+        "sino": "Tocando o sino…",
+        "sai": "Indo para a beira-mar…",
+        "procura": "Olhando quiosques, passeios e pousadas…",
+        "achou": "Achei lugares com vaga!"
+      },
+      "serra": {
+        "sino": "Tocando o sino…",
+        "sai": "Subindo a serra…",
+        "procura": "Olhando chalés, cafés e trilhas…",
+        "achou": "Achei lugares com vaga!"
+      },
+      "interior": {
+        "sino": "Tocando o sino…",
+        "sai": "Pegando a estrada…",
+        "procura": "Olhando cachoeiras, fazendas e pousadas…",
+        "achou": "Achei lugares com vaga!"
+      }
     }
   },
   "explorar": {

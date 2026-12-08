@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { usePrefsStore } from "@/stores/prefsStore";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Sino } from "@/components/Brand/Sino";
@@ -103,6 +104,7 @@ function Bubble({ m, escolhidas }: { m: ConciergeMessage; escolhidas?: Record<st
 export default function Concierge() {
     const { t, language } = useI18n();
     const { messages, typing, send, greet, nova, foco, tirarFoco, rascunho, limparRascunho, atual } = useConciergeStore();
+    const regiaoDaRegua = usePrefsStore((s) => s.regiao);
     /** conversa em que a pessoa tocou "Prefiro escrever" no cartão Sua agenda */
     const [escreverEm, setEscreverEm] = useState<string | null>(null);
     const mostrarAgenda = foco === "negocios" && !typing && !messages.some((m) => m.role === "viajante") && escreverEm !== atual;
@@ -205,7 +207,7 @@ export default function Concierge() {
                         </View>
                     ))}
                     {mostrarAgenda ? <AgendaNegocios onEscrever={() => setEscreverEm(atual)} /> : null}
-                    {typing ? <EsperaConcierge /> : null}
+                    {typing ? <EsperaConcierge pedido={[...messages].reverse().find((m) => m.role === "viajante")?.text} regiao={regiaoDaRegua} /> : null}
                     {quick?.length ? (
                         <View style={styles.quick}>
                             {quick.map((q) => (

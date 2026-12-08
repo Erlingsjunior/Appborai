@@ -172,17 +172,31 @@
       "pub": "Pub"
     },
     "espera": {
-      "q0": "Ringing the bell…",
-      "q1": "Leaving the desk…",
-      "q2": "On the way…",
-      "q3": "Heading to the places…",
-      "q4": "Asking about space and price…",
-      "q5": "Putting your overview together…",
       "calmo": "Asking the places and putting your overview together…",
-      "vaga": "Space?",
-      "livre": "Free ✓",
-      "valor": "Price?",
-      "taxi": "TAXI"
+      "cidade": {
+        "sino": "Ringing the bell…",
+        "sai": "Heading out…",
+        "procura": "Checking restaurants, bars and hotels…",
+        "achou": "Found places with openings!"
+      },
+      "praia": {
+        "sino": "Ringing the bell…",
+        "sai": "Heading to the seaside…",
+        "procura": "Checking kiosks, tours and inns…",
+        "achou": "Found places with openings!"
+      },
+      "serra": {
+        "sino": "Ringing the bell…",
+        "sai": "Driving up the mountains…",
+        "procura": "Checking cabins, cafés and trails…",
+        "achou": "Found places with openings!"
+      },
+      "interior": {
+        "sino": "Ringing the bell…",
+        "sai": "Hitting the road…",
+        "procura": "Checking waterfalls, farms and inns…",
+        "achou": "Found places with openings!"
+      }
     }
   },
   "explorar": {

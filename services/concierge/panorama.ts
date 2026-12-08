@@ -47,18 +47,3 @@ export function escolhidosEmOrdem(options: ConciergeOption[], escolhidas: Record
         .filter((id): id is string => !!id);
 }
 
-/* ───────────── A viagem do concierge (espera) ───────────── */
-
-/** sino toca → sai de mala → táxi → avião → balões nos lugares → volta à sala */
-export const QUADROS_ESPERA = ["sino", "sai", "taxi", "aviao", "baloes", "volta"] as const;
-export type QuadroEspera = (typeof QUADROS_ESPERA)[number];
-/** cada quadro fica ~1,4 s: o looping inteiro dura ~8 s */
-export const QUADRO_MS = 1400;
-export const LOOP_MS = QUADRO_MS * QUADROS_ESPERA.length;
-
-/** Em que quadro a animação está e quanto dele já passou (0 a 1). */
-export function quadroNoTempo(ms: number): { i: number; quadro: QuadroEspera; p: number } {
-    const t = ((ms % LOOP_MS) + LOOP_MS) % LOOP_MS;
-    const i = Math.floor(t / QUADRO_MS);
-    return { i, quadro: QUADROS_ESPERA[i], p: (t - i * QUADRO_MS) / QUADRO_MS };
-}

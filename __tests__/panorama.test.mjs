@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { escolhidosEmOrdem, estadoDoPanorama, LOOP_MS, QUADROS_ESPERA, quadroNoTempo, respondeRapido, unidadeDoPreco } from "../services/concierge/panorama.ts";
+import { escolhidosEmOrdem, estadoDoPanorama, respondeRapido, unidadeDoPreco } from "../services/concierge/panorama.ts";
 import { mockConcierge, planoDasEscolhas } from "../services/concierge/mockConcierge.ts";
 import { catalogo } from "../services/catalogo.ts";
 import { paginaDemo } from "../demo/pagina.ts";
@@ -44,21 +44,10 @@ test("panorama: preço por noite na hospedagem e por pessoa no resto; 'responde 
     assert.equal(respondeRapido(undefined), false);
 });
 
-test("espera: 6 quadros na ordem sino → sai → táxi → avião → balões → volta, em looping de ~8 s", () => {
-    assert.deepEqual([...QUADROS_ESPERA], ["sino", "sai", "taxi", "aviao", "baloes", "volta"]);
-    assert.ok(LOOP_MS >= 7000 && LOOP_MS <= 9000);
-    assert.equal(quadroNoTempo(0).quadro, "sino");
-    assert.equal(quadroNoTempo(LOOP_MS - 1).quadro, "volta");
-    assert.equal(quadroNoTempo(LOOP_MS).quadro, "sino", "volta ao começo");
-    const meio = quadroNoTempo(LOOP_MS / 12);
-    assert.ok(meio.p > 0.4 && meio.p < 0.6);
-});
-
-test("espera: as frases dos 6 quadros e do modo calmo existem em pt, en e es", () => {
+test("espera e páginas: o modo calmo e as chaves existem em pt, en e es", () => {
     for (const l of ["pt-BR", "en", "es"]) {
         const j = JSON.parse(readFileSync(new URL(`../i18n/${l}.json`, import.meta.url), "utf8"));
-        for (let i = 0; i < 6; i++) assert.ok(j.concierge.espera[`q${i}`]?.trim(), `${l}: q${i}`);
-        for (const k of ["calmo", "vaga", "livre", "valor", "taxi"]) assert.ok(j.concierge.espera[k]?.trim(), `${l}: ${k}`);
+        assert.ok(j.concierge.espera.calmo?.trim(), `${l}: calmo`);
         for (const grupo of ["panorama", "pagina", "comentarios"]) assert.deepEqual(Object.keys(j[grupo]), Object.keys(JSON.parse(readFileSync(new URL("../i18n/pt-BR.json", import.meta.url), "utf8"))[grupo]), `${l}: ${grupo}`);
         assert.ok(j.avaliar.soComQrTitulo && j.avaliar.soComQrTexto, `${l}: trava da avaliação`);
         assert.ok(j.reservas.aguardando && j.reservas.qrDepois, `${l}: reserva aguardando`);
