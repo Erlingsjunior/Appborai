@@ -374,9 +374,11 @@
     "titulo": "Que tal o próximo?"
   },
   "subtipos": {
-    "van": "Van e transfer",
+    "buggy": "Buggy",
+    "transfer": "Transfer entre cidades",
+    "van": "Van de turismo",
     "aluguelCarro": "Aluguel de carro",
-    "travessia": "Travessia de barco",
+    "travessia": "Barco ou lancha",
     "churrascaria": "Churrascaria",
     "japones": "Restaurante japonês",
     "italiano": "Cantina italiana",
@@ -419,8 +421,8 @@
     "balada": "Balada",
     "barDj": "Bar com DJ",
     "restauranteNegocios": "Restaurante para negócios",
-    "translado": "Traslado do aeroporto",
-    "motorista": "Carro com motorista",
+    "translado": "Traslado de aeroporto",
+    "motorista": "Motorista particular",
     "coworking": "Coworking",
     "salaReuniao": "Sala de reunião"
   },

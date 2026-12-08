@@ -374,9 +374,11 @@
     "titulo": "How about the next one?"
   },
   "subtipos": {
-    "van": "Van and shuttle",
+    "buggy": "Buggy",
+    "transfer": "Intercity transfer",
+    "van": "Tour van",
     "aluguelCarro": "Car rental",
-    "travessia": "Boat crossing",
+    "travessia": "Boat or speedboat",
     "churrascaria": "Steakhouse",
     "japones": "Japanese restaurant",
     "italiano": "Italian cantina",
@@ -420,7 +422,7 @@
     "barDj": "DJ bar",
     "restauranteNegocios": "Business restaurant",
     "translado": "Airport transfer",
-    "motorista": "Car with driver",
+    "motorista": "Private driver",
     "coworking": "Coworking",
     "salaReuniao": "Meeting room"
   },

@@ -43,6 +43,8 @@ export type ConciergeOption = {
     placeId: string;
     name: string;
     category: string;
+    /** tipo do lugar, na chave do app ("translado", "van"…); o nome vem de subtipos.* */
+    subtype?: string;
     city: string;
     region: string;
     rating: number;

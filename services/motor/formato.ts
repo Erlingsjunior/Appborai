@@ -104,14 +104,32 @@ const CATEGORIA_DO_SUBTIPO: Record<string, Category> = {
     ceramica: "cultura", museu: "cultura", centroHistorico: "cultura",
     pousada: "hospedagem", hotel: "hospedagem", casa: "hospedagem",
     coworking: "trabalho", salaReuniao: "trabalho",
-    translado: "transporte", motorista: "transporte", van: "transporte", aluguelCarro: "transporte", travessia: "transporte",
+    translado: "transporte", motorista: "transporte", van: "transporte", aluguelCarro: "transporte", travessia: "transporte", transfer: "transporte", buggy: "transporte",
+};
+
+/**
+ * Subtipos de transporte do motor (SUBTIPOS_TRANSPORTE em concierge-vocabulario.js) → a chave do app.
+ * O motor é a fonte; o app aceita os dois jeitos e mostra o mesmo nome.
+ */
+const SUBTIPO_DO_MOTOR: Record<string, string> = {
+    "traslado-aeroporto": "translado",
+    "transfer-intermunicipal": "transfer",
+    "motorista-particular": "motorista",
+    "van-turismo": "van",
+    "aluguel-carro": "aluguelCarro",
+    "barco-lancha": "travessia",
+};
+export const subtipoDoApp = (s?: string | null): string => {
+    const v = (s ?? "").trim();
+    return SUBTIPO_DO_MOTOR[v] ?? v;
 };
 
 const CATEGORIAS: Category[] = ["comer", "beber", "experiencias", "passeios", "bemestar", "cultura", "hospedagem", "trabalho", "transporte"];
 
 export function categoriaDe(tipo?: string, subtipo?: string, categoria?: string): Category {
     if (categoria && CATEGORIAS.includes(categoria as Category)) return categoria as Category;
-    if (subtipo && CATEGORIA_DO_SUBTIPO[subtipo]) return CATEGORIA_DO_SUBTIPO[subtipo];
+    const sub = subtipoDoApp(subtipo);
+    if (sub && CATEGORIA_DO_SUBTIPO[sub]) return CATEGORIA_DO_SUBTIPO[sub];
     if (tipo === "anfitriao") return "hospedagem";
     if (tipo === "prestador") return "experiencias";
     return "cultura";
@@ -167,7 +185,7 @@ export function lugarDoMotor(l: LugarMotor, p?: PaginaMotor | null): Place {
         id: l.id,
         name: (p?.nome ?? l.nome ?? "").trim(),
         category,
-        subtype: p?.subtipo ?? l.subtipo ?? "",
+        subtype: subtipoDoApp(p?.subtipo ?? l.subtipo),
         city: (p?.localAproximado?.cidade || l.cidade || "").trim(),
         region: regiaoDe(p?.localAproximado?.regiao || l.regiao),
         rating: num((p?.estrelas ?? l.estrelas)?.media ?? p?.avaliacoes?.media ?? l.media),

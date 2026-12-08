@@ -40,6 +40,14 @@ function Preco({ o, grande = true }: { o: ConciergeOption; grande?: boolean }) {
     );
 }
 
+/** Nome do tipo ("Traslado de aeroporto"), só quando o app conhece o tipo. */
+function nomeDoTipo(sub: string | undefined, t: (k: string) => string): string {
+    if (!sub) return "";
+    const k = `subtipos.${sub}`;
+    const v = t(k);
+    return v === k ? "" : v;
+}
+
 const UNIDADE = { noite: "porNoite", pessoa: "porPessoa", trecho: "porTrecho", hora: "porHora" } as const;
 
 /**
@@ -60,7 +68,7 @@ function OpcaoDica({ o }: { o: ConciergeOption }) {
                         {o.name}
                     </Text>
                     <Text style={styles.cidade} numberOfLines={1}>
-                        {[o.bairro, o.city].filter(Boolean).join(" · ")}
+                        {[nomeDoTipo(o.subtype, t), o.bairro, o.city].filter(Boolean).join(" · ")}
                         {o.trajeto ? ` · ${textoTrajeto(o.trajeto, t)}` : ""}
                     </Text>
                 </View>
@@ -106,6 +114,11 @@ function Opcao({ o, aberta, escolhida, travada, onAbrir, onEscolher }: { o: Conc
                         <Text style={styles.nome} numberOfLines={2}>
                             {place.name}
                         </Text>
+                        {nomeDoTipo(o.subtype ?? place.subtype, t) ? (
+                            <Text style={styles.cidade} numberOfLines={1}>
+                                {nomeDoTipo(o.subtype ?? place.subtype, t)}
+                            </Text>
+                        ) : null}
                         <View style={styles.meta}>
                             <Text style={styles.nota}>
                                 <Text style={{ color: ESTRELA }}>★</Text> {nota}

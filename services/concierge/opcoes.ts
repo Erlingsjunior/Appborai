@@ -3,6 +3,7 @@
  * Arquivo puro (sem React Native) para os testes rodarem no Node.
  */
 import type { ConciergeMessage, ConciergeOption } from "./types";
+import { subtipoDoApp } from "@/services/motor/formato";
 
 export const MAX_POR_ETAPA = 3;
 /** até 5 etapas (Onde ficar, Café da manhã, Almoço, Passeio, Jantar) × 3 */
@@ -49,6 +50,7 @@ export function limparOpcoes(raw: unknown, lugarExiste: (id: string) => boolean)
             placeId,
             name,
             category: str(o.category, 40),
+            ...(str(o.subtype, 40) ? { subtype: subtipoDoApp(str(o.subtype, 40)) } : {}),
             city: str(o.city, 80),
             region: str(o.region, 40),
             rating: num(o.rating),
