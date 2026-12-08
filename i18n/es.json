@@ -157,6 +157,7 @@
       "porHora": "/hora"
     },
     "etapas": {
+      "transporte": "Cómo llegar",
       "ondeFicar": "Dónde dormir",
       "ondeComer": "Dónde comer",
       "ondeBeber": "Dónde beber",
@@ -373,6 +374,9 @@
     "titulo": "¿Qué tal el próximo?"
   },
   "subtipos": {
+    "van": "Van y transfer",
+    "aluguelCarro": "Alquiler de auto",
+    "travessia": "Travesía en barco",
     "churrascaria": "Parrilla brasileña",
     "japones": "Restaurante japonés",
     "italiano": "Cantina italiana",
@@ -415,7 +419,7 @@
     "balada": "Discoteca",
     "barDj": "Bar con DJ",
     "restauranteNegocios": "Restaurante de negocios",
-    "translado": "Traslado ejecutivo",
+    "translado": "Traslado al aeropuerto",
     "motorista": "Auto con chofer",
     "coworking": "Coworking",
     "salaReuniao": "Sala de reunión"

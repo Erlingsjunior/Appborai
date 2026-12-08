@@ -22,7 +22,7 @@ export const fraseEscolha = (o: Pick<ConciergeOption, "name" | "group">) => t("c
 /** Viagem ou fim de semana: o concierge oferece onde ficar primeiro. */
 const VIAGEM = ["fim de semana", "final de semana", "weekend", "fin de semana", "viagem", "trip", "viaje", "feriado", "holiday", "dormir", "noites", "nights", "noches"];
 
-const ETAPA: Record<string, string> = { hospedagem: "ondeFicar", comer: "ondeComer", beber: "ondeBeber", experiencias: "oQueFazer", passeios: "passeio", bemestar: "bemEstar", cultura: "cultura" };
+const ETAPA: Record<string, string> = { transporte: "transporte", hospedagem: "ondeFicar", comer: "ondeComer", beber: "ondeBeber", experiencias: "oQueFazer", passeios: "passeio", bemestar: "bemEstar", cultura: "cultura" };
 
 let seq = 0;
 const nextId = () => `m-${Date.now()}-${seq++}`;
@@ -39,6 +39,9 @@ const PALAVRAS: Record<string, string[]> = {
     bistro: ["bistro", "romantic", "jantar a dois", "dinner for two", "cena para dos", "degustacao", "tasting"],
     caipira: ["caipira", "fogao a lenha", "roca", "country food", "campesina"],
     pizzaria: ["pizza"],
+    van: ["van", "transfer em grupo", "shuttle"],
+    aluguelCarro: ["alugar carro", "aluguel de carro", "rent a car", "car rental", "alquiler de auto"],
+    travessia: ["travessia", "balsa", "ferry", "taxi boat", "barco para a ilha"],
     churrascaria: ["churrasc", "picanha", "rodizio", "steakhouse", "parrilla", "asado"],
     japones: ["japones", "sushi", "japanese", "ramen", "liberdade"],
     italiano: ["italian", "massa", "pasta", "cantina", "bixiga"],
@@ -300,7 +303,18 @@ const REFEICOES: { chave: "cafe" | "almoco" | "jantar"; hora: string; palavras: 
 const DESEJOS: { chave: string; cats: Place["category"][]; termos: string[]; palavras: string[]; hora?: string }[] = [
     { chave: "piscina", cats: ["hospedagem", "bemestar"], termos: ["piscina", "pool", "day use"], palavras: ["piscina", "nadar", "pool", "swim", "natacion"], hora: "14:00" },
     { chave: "churrasco", cats: ["comer"], termos: ["churrasc", "picanha", "carne", "parrilla", "steak", "brasa"], palavras: ["picanha", "churrasc", "rodizio", "carne", "steak", "parrilla", "asado", "costela"] },
+    // "Como chegar": traslado do aeroporto, transfer, van, motorista, carro alugado, travessia de barco
+    { chave: "transporte", cats: ["transporte"], termos: [], palavras: ["como chegar", "aeroporto", "airport", "aeropuerto", "transfer", "traslado", "translado", "van", "motorista", "driver", "chofer", "alugar carro", "aluguel de carro", "alugar um carro", "rent a car", "car rental", "alquilar auto", "alquiler de auto", "travessia", "balsa", "ferry", "how to get", "como llegar"] },
     { chave: "pub", cats: ["beber"], termos: ["pub", "cerveja", "chopp", "beer", "drinque"], palavras: ["pub", "boteco", "happy hour", "chopp", "chope"], hora: "21:00" },
+];
+
+/** "Como chegar": o jeito pedido (aluguel, van, barco…) vira os termos que escolhem o parceiro certo. */
+const JEITOS_DE_CHEGAR: { palavras: string[]; termos: string[] }[] = [
+    { palavras: ["alugar carro", "aluguel de carro", "alugar um carro", "rent a car", "car rental", "alquilar auto", "alquiler de auto"], termos: ["aluguel", "rental", "alquiler"] },
+    { palavras: ["van", "shuttle", "transfer em grupo"], termos: ["van"] },
+    { palavras: ["travessia", "balsa", "ferry", "barco"], termos: ["travessia", "barco", "boat"] },
+    { palavras: ["aeroporto", "airport", "aeropuerto", "traslado", "translado", "transfer"], termos: ["aeroporto", "airport", "aeropuerto"] },
+    { palavras: ["motorista", "driver", "chofer"], termos: ["motorista", "driver", "chofer"] },
 ];
 
 type EtapaPedido = { key: string; group: string; time?: string; cats?: Place["category"][]; termos?: string[] };
@@ -319,7 +333,8 @@ export function etapasDoPedido(text: string, places: Place[]): EtapaPedido[] {
         if (desejo) {
             const nomeDesejo = t(`concierge.etapas.${desejo.chave}`);
             const comer = desejo.cats.includes("comer");
-            e = { key: `desejo:${desejo.chave}`, cats: desejo.cats, termos: desejo.termos, group: ref ? (comer ? `${nomeRef} · ${nomeDesejo}` : `${nomeRef} · ${nomeDesejo}`) : nomeDesejo, time: ref?.hora ?? desejo.hora };
+            const termos = desejo.chave === "transporte" ? JEITOS_DE_CHEGAR.filter((j) => firstIndex(`${p} `, j.palavras) >= 0).flatMap((j) => j.termos) : desejo.termos;
+            e = { key: `desejo:${desejo.chave}`, cats: desejo.cats, termos, group: ref ? (comer ? `${nomeRef} · ${nomeDesejo}` : `${nomeRef} · ${nomeDesejo}`) : nomeDesejo, time: ref?.hora ?? desejo.hora };
         } else if (tipo) {
             e = { key: tipo, group: ref ? `${nomeRef} · ${t(`subtipos.${tipo}`)}` : t(`subtipos.${tipo}`), time: ref?.hora };
         } else if (ref) {

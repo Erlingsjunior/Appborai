@@ -157,7 +157,7 @@ export default function Explorar() {
             </View>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-                {(["todos", ...CATEGORIES] as const).map((k) => (
+                {(["todos", ...CATEGORIES, "transporte"] as const).map((k) => (
                     <Chip key={k} label={k === "todos" ? t("explorar.todos") : t(`categorias.${k}`)} selected={k === cat} onPress={() => setCat(k)} />
                 ))}
             </ScrollView>

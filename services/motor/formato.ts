@@ -104,7 +104,7 @@ const CATEGORIA_DO_SUBTIPO: Record<string, Category> = {
     ceramica: "cultura", museu: "cultura", centroHistorico: "cultura",
     pousada: "hospedagem", hotel: "hospedagem", casa: "hospedagem",
     coworking: "trabalho", salaReuniao: "trabalho",
-    translado: "transporte", motorista: "transporte",
+    translado: "transporte", motorista: "transporte", van: "transporte", aluguelCarro: "transporte", travessia: "transporte",
 };
 
 const CATEGORIAS: Category[] = ["comer", "beber", "experiencias", "passeios", "bemestar", "cultura", "hospedagem", "trabalho", "transporte"];

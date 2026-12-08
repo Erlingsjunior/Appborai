@@ -157,6 +157,7 @@
       "porHora": "/hour"
     },
     "etapas": {
+      "transporte": "Getting there",
       "ondeFicar": "Where to stay",
       "ondeComer": "Where to eat",
       "ondeBeber": "Where to drink",
@@ -373,6 +374,9 @@
     "titulo": "How about the next one?"
   },
   "subtipos": {
+    "van": "Van and shuttle",
+    "aluguelCarro": "Car rental",
+    "travessia": "Boat crossing",
     "churrascaria": "Steakhouse",
     "japones": "Japanese restaurant",
     "italiano": "Italian cantina",
@@ -415,7 +419,7 @@
     "balada": "Nightclub",
     "barDj": "DJ bar",
     "restauranteNegocios": "Business restaurant",
-    "translado": "Executive transfer",
+    "translado": "Airport transfer",
     "motorista": "Car with driver",
     "coworking": "Coworking",
     "salaReuniao": "Meeting room"
