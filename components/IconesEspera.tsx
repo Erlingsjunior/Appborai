@@ -10,16 +10,6 @@ import Svg, { Circle, Ellipse, Path, Rect } from "react-native-svg";
 import { Sino } from "@/components/Brand/Sino";
 import type { TemaEspera } from "@/services/concierge/espera";
 
-/** Prancha de surfe em pé na areia. */
-export function Prancha({ tamanho = 30 }: { tamanho?: number }) {
-    return (
-        <Svg width={tamanho * 0.5} height={tamanho} viewBox="0 0 15 30">
-            <Path d="M7.5 1 C13 7 13 22 7.5 29 C2 22 2 7 7.5 1 Z" fill="#F6BF4F" stroke="#C6451A" strokeWidth={1} />
-            <Path d="M7.5 3 L7.5 27" stroke="#D64550" strokeWidth={2} />
-        </Svg>
-    );
-}
-
 /** Coco verde com canudo. */
 export function Coco({ tamanho = 24 }: { tamanho?: number }) {
     return (
@@ -76,7 +66,7 @@ export function Caranguejo({ tamanho = 22 }: { tamanho?: number }) {
     );
 }
 
-type Desenhada = "sino" | "prancha" | "coco" | "rede" | "urso" | "caranguejo";
+type Desenhada = "sino" | "coco" | "rede" | "urso" | "caranguejo";
 export type IconePlop = { icone?: keyof typeof MaterialCommunityIcons.glyphMap; desenho?: Desenhada; cor: string };
 
 /** O começo de todo ciclo: o sino do concierge, o aperto de mãos e o dinheiro. */
@@ -89,7 +79,7 @@ export const COMECO: IconePlop[] = [
 /** A turma de cada pedido, depois do começo; e volta ao sino. */
 export const TURMA_DO_PLOP: Record<TemaEspera, IconePlop[]> = {
     praia: [
-        { desenho: "prancha", cor: "#DC8F22" },
+        { icone: "surfing", cor: "#1F8FB0" },
         { icone: "volleyball", cor: "#E9A23B" },
         { icone: "shark-fin", cor: "#3E5C6B" },
         { icone: "umbrella-beach", cor: "#D64550" },
@@ -168,8 +158,6 @@ export function DesenhoDoPlop({ i, tamanho }: { i: IconePlop; tamanho: number })
     switch (i.desenho) {
         case "sino":
             return <Sino size={tamanho} color={i.cor} strokeWidth={2.2} />;
-        case "prancha":
-            return <Prancha tamanho={tamanho} />;
         case "coco":
             return <Coco tamanho={tamanho * 0.9} />;
         case "rede":
