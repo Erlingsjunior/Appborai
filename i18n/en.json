@@ -953,5 +953,30 @@
     "casaTitulo": "Where do you live?",
     "fdsTitulo": "Weekend near you",
     "fdsDica": "Up to about two hours by road"
+  },
+  "qr": {
+    "descontoDeste": "Discount from this QR",
+    "guardar": "Save my discount",
+    "entrarParaGuardar": "To save it, sign in. You will come right back here.",
+    "abrindo": "Opening the Boraí QR…",
+    "virgemTitulo": "This Boraí QR has not been activated yet.",
+    "virgemTexto": "Own a business? Become a partner and activate this QR for your customers.",
+    "virarParceiro": "Own a business? Become a partner",
+    "pausadoTitulo": "This QR is paused by the business right now.",
+    "pausadoTexto": "Meanwhile, see other places near you.",
+    "desconhecidoTitulo": "QR not recognized.",
+    "desconhecidoTexto": "Check that it is a Boraí QR and scan it again.",
+    "explorar": "Explore places",
+    "semRedeTitulo": "I could not open the QR right now",
+    "semRedeTexto": "Check your connection and try again.",
+    "tentarDeNovo": "Try again",
+    "naReserva": "You have the {titulo} discount here. It goes on your bill when the place scans this QR.",
+    "erros": {
+      "proprio": "A business cannot save its own discount.",
+      "semDesconto": "This QR has no discount right now.",
+      "usado": "You have already used this discount.",
+      "login": "Sign in to save it.",
+      "rede": "I could not save it now. Check your connection and try again."
+    }
   }
 }

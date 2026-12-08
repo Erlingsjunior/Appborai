@@ -16,6 +16,9 @@ import { useI18n } from "@/hooks/useI18n";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { NextIdea } from "@/components/NextIdea";
 import { rotuloDoDia } from "@/services/motor/formato";
+import { useDescontosStore } from "@/stores/descontosStore";
+import { cupomDoLugar } from "@/services/qr";
+import { situacaoHoje } from "@/services/descontos";
 
 const c = theme.colors;
 
@@ -41,6 +44,8 @@ function TicketCard({ b, aberto, onToggle }: { b: Booking; aberto: boolean; onTo
     const reenviar = useBookingsStore((s) => s.reenviar);
     const place = catalogo.place(b.placeId);
     const tx = useTx();
+    const cupons = useDescontosStore((s) => s.cupons);
+    const cupom = cupomDoLugar(cupons.map((x) => ({ ...x, situacao: situacaoHoje(x, new Date()) })), b.placeId);
     if (!place) return null;
     return (
         <Card style={[{ overflow: "hidden" }, aberto && styles.cardAberto]}>
@@ -106,6 +111,13 @@ function TicketCard({ b, aberto, onToggle }: { b: Booking; aberto: boolean; onTo
                     <QRCode value={b.qr ?? `borai:${b.code}`} size={220} color={c.text.primary} backgroundColor="#fff" />
                 </View>
                 <Text style={styles.qrHint}>{t("reservas.mostreNaChegada")}</Text>
+                {/* cupom valendo deste lugar: quem aplica é o parceiro, quando lê este QR */}
+                {cupom ? (
+                    <View style={styles.cupomAviso}>
+                        <Ionicons name="pricetag" size={16} color={c.primaryDark} />
+                        <Text style={styles.cupomTexto}>{t("qr.naReserva", { titulo: cupom.desconto.titulo })}</Text>
+                    </View>
+                ) : null}
             </View>
             )}
             <View style={styles.cut} />
@@ -247,6 +259,8 @@ const styles = StyleSheet.create({
     qrWrap: { alignItems: "center", padding: 16, gap: 12 },
     qrBox: { padding: 14, backgroundColor: "#fff", borderRadius: 16, borderWidth: 1, borderColor: c.border },
     qrHint: { textAlign: "center", fontSize: 14, lineHeight: 20, color: c.text.secondary, paddingHorizontal: 8 },
+    cupomAviso: { flexDirection: "row", gap: 8, alignItems: "flex-start", backgroundColor: c.primaryMist, borderRadius: 12, padding: 12, marginHorizontal: 4 },
+    cupomTexto: { flex: 1, fontSize: 14, lineHeight: 20, color: c.text.primary, fontWeight: "600" },
     cut: { borderTopWidth: 1.5, borderStyle: "dashed", borderColor: c.border, marginHorizontal: 16 },
     facts: { flexDirection: "row", padding: 16, gap: 8 },
     fact: { flex: 1, gap: 2 },

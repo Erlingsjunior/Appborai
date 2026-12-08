@@ -3,18 +3,24 @@
     "Perto de mim: com a sua localização aproximada, o Boraí mostra o que tem para fazer hoje na sua cidade e nas vizinhas, com a distância",
     "Fim de semana perto de você: passeios a até umas duas horas de estrada",
     "Sem localização? Diga a cidade onde você mora e ela vira a base",
-    "Sua posição não fica guardada e nenhum parceiro vê onde você está"
+    "Sua posição não fica guardada e nenhum parceiro vê onde você está",
+    "QR do Boraí nos lugares: aponte a câmera, abra a página do negócio e guarde o desconto dele",
+    "Na reserva, o aviso do desconto que você tem naquele lugar"
   ],
   "en": [
     "Near me: with your approximate location, Boraí shows what to do today in your city and nearby ones, with the distance",
     "Weekend near you: outings up to about two hours by road",
     "No location? Tell us the city where you live and it becomes your base",
-    "Your position is never stored and no partner sees where you are"
+    "Your position is never stored and no partner sees where you are",
+    "Boraí QR at places: point your camera, open the business page and save its discount",
+    "On your booking, a note about the discount you have at that place"
   ],
   "es": [
     "Cerca de mí: con tu ubicación aproximada, Boraí muestra qué hacer hoy en tu ciudad y en las vecinas, con la distancia",
     "Fin de semana cerca de ti: paseos hasta unas dos horas de carretera",
     "¿Sin ubicación? Di la ciudad donde vives y se vuelve tu base",
-    "Tu posición no se guarda y ningún socio ve dónde estás"
+    "Tu posición no se guarda y ningún socio ve dónde estás",
+    "QR de Boraí en los lugares: apunta la cámara, abre la página del negocio y guarda su descuento",
+    "En la reserva, el aviso del descuento que tienes en ese lugar"
   ]
 }

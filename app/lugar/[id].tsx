@@ -30,6 +30,8 @@ import { useConciergeStore } from "@/stores/conciergeStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { CartaoDesconto } from "@/components/CartaoDesconto";
 import { unidadeDoPreco } from "@/services/concierge/panorama";
+import { CartaoDoQr } from "@/components/CartaoDoQr";
+import { codigoValido } from "@/services/qr";
 
 const c = theme.colors;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -119,7 +121,7 @@ function BookingSheet({ place, open, onClose }: { place: Place; open: boolean; o
 }
 
 export default function Lugar() {
-    const { id } = useLocalSearchParams<{ id: string }>();
+    const { id, qr, qrDesconto } = useLocalSearchParams<{ id: string; qr?: string; qrDesconto?: string }>();
     // parceiro de verdade: a página completa (fotos, descontos, comentários) vem do motor
     useMotorStore((s) => s.paginas[id ?? ""]);
     useEffect(() => {
@@ -192,6 +194,12 @@ export default function Lugar() {
                 </Gallery>
 
                 <View style={styles.body}>
+                    {/* chegou pelo QR do Boraí colado aqui, e o QR tem desconto */}
+                    {codigoValido(qr) && qrDesconto ? (
+                        <View style={{ marginBottom: 14 }}>
+                            <CartaoDoQr codigo={qr} titulo={qrDesconto} />
+                        </View>
+                    ) : null}
                     {place.origem !== "motor" ? <DemoBadge style={{ marginBottom: 6 }} /> : place.exemplo ? <DemoBadge style={{ marginBottom: 6 }} texto={t("lugar.exemplo")} /> : null}
                     <Text style={styles.name}>{place.name}</Text>
                     <Text style={styles.kind}>

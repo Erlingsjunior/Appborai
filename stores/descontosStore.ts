@@ -11,6 +11,7 @@ import { guardarNaCarteira, type ResultadoGuardar } from "@/services/descontos";
 import { catalogo } from "@/services/catalogo";
 import { chamarMotor, ErroDoMotor, motorLigado } from "@/services/motor/cliente";
 import { cupomDoMotor, juntarCupons } from "@/services/motor/formato";
+import { erroDoGuardarQr, type ErroGuardarQr } from "@/services/qr";
 
 const CHAVE = "borai.descontos.v1";
 
@@ -18,6 +19,8 @@ type DescontosState = {
     cupons: Cupom[];
     carregado: boolean;
     guardar: (desconto: Desconto, lugar: { id: string; name: string }) => Promise<ResultadoGuardar>;
+    /** Cupom do QR do Boraí colado no negócio (POST /viajante/qr/:codigo/guardar, com login). */
+    guardarDoQr: (codigo: string) => Promise<{ cupom: Cupom } | { erro: ErroGuardarQr }>;
     hydrate: () => Promise<void>;
     /** Lê a carteira no motor (cupons dos parceiros de verdade). */
     sincronizar: () => Promise<void>;
@@ -48,6 +51,20 @@ export const useDescontosStore = create<DescontosState>((set, get) => ({
             salvar(cupons);
         }
         return resultado;
+    },
+    guardarDoQr: async (codigo) => {
+        if (!motorLigado) return { erro: "rede" };
+        try {
+            const { cupom } = await chamarMotor<{ cupom: Cupom }>(`/viajante/qr/${encodeURIComponent(codigo)}/guardar`, { metodo: "POST", corpo: {}, login: true });
+            if (!cupom?.descontoId) return { erro: "rede" };
+            const novo = cupomDoMotor(cupom);
+            const cupons = [novo, ...get().cupons.filter((c) => c.descontoId !== novo.descontoId)];
+            set({ cupons });
+            salvar(cupons);
+            return { cupom: novo };
+        } catch (e) {
+            return { erro: erroDoGuardarQr(e instanceof ErroDoMotor ? e.status : 0) };
+        }
     },
     sincronizar: async () => {
         if (!motorLigado) return;

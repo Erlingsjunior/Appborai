@@ -953,5 +953,30 @@
     "casaTitulo": "Onde você mora?",
     "fdsTitulo": "Fim de semana perto de você",
     "fdsDica": "Até umas duas horas de estrada"
+  },
+  "qr": {
+    "descontoDeste": "Desconto deste QR",
+    "guardar": "Guardar meu desconto",
+    "entrarParaGuardar": "Para guardar, entre com a sua conta. Depois você volta para cá.",
+    "abrindo": "Abrindo o QR do Boraí…",
+    "virgemTitulo": "Este QR do Boraí ainda não foi ativado.",
+    "virgemTexto": "Tem um negócio? Vire parceiro e ative este QR para seus clientes.",
+    "virarParceiro": "Tem um negócio? Vire parceiro",
+    "pausadoTitulo": "Este QR está pausado pelo negócio no momento.",
+    "pausadoTexto": "Enquanto isso, veja outros lugares perto de você.",
+    "desconhecidoTitulo": "QR não reconhecido.",
+    "desconhecidoTexto": "Confira se é um QR do Boraí e tente ler de novo.",
+    "explorar": "Explorar lugares",
+    "semRedeTitulo": "Não consegui abrir o QR agora",
+    "semRedeTexto": "Confira a internet e tente de novo.",
+    "tentarDeNovo": "Tentar de novo",
+    "naReserva": "Você tem o desconto {titulo} aqui. Ele entra na conta quando o lugar ler este QR.",
+    "erros": {
+      "proprio": "O negócio não guarda o próprio desconto.",
+      "semDesconto": "Este QR não tem desconto agora.",
+      "usado": "Você já usou este desconto.",
+      "login": "Entre com a sua conta para guardar.",
+      "rede": "Não consegui guardar agora. Confira a internet e tente de novo."
+    }
   }
 }

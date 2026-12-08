@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,12 +18,14 @@ import { Button, LanguagePicker } from "@/components/UI";
 import { useI18n } from "@/hooks/useI18n";
 import { useAuthStore } from "@/stores/authStore";
 import { lembrarEmail, lerEmailSalvo } from "@/services/auth/emailSalvo";
+import { voltaSegura } from "@/services/qr";
 
 const c = theme.colors;
 
 export default function Entrada() {
     const { t } = useI18n();
     const router = useRouter();
+    const { voltar } = useLocalSearchParams<{ voltar?: string }>();
     const { login, isLoading, error } = useAuthStore();
     const [showPassword, setShowPassword] = useState(false);
     const [remember, setRemember] = useState(true);
@@ -60,7 +62,8 @@ export default function Entrada() {
     const onSubmit = handleSubmit(async ({ email, password }) => {
         await lembrarEmail(email, remember);
         const ok = await login(email, password);
-        if (ok) router.replace("/inicio");
+        // veio do QR do Boraí (guardar o desconto): volta para lá
+        if (ok) router.replace((voltaSegura(voltar) ?? "/inicio") as "/inicio");
     });
 
     return (
