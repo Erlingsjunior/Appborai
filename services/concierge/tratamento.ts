@@ -11,15 +11,15 @@ export const TRATAMENTOS: Exclude<Tratamento, "">[] = ["senhor", "senhora", "mil
 /**
  * Como o tratamento entra na frase: ", senhor", ", Ana" ou nada.
  * `palavras` são as formas na língua do app (senhor/sir/señor…); "nome" usa o primeiro nome.
+ * `comNome`: título e nome juntos (", milorde Erling"), quando a pessoa escolhe os dois.
  */
-export function vocativo(tr: Tratamento | null | undefined, palavras: Partial<Record<Tratamento, string>>, nome?: string): string {
+export function vocativo(tr: Tratamento | null | undefined, palavras: Partial<Record<Tratamento, string>>, nome?: string, comNome = false): string {
     if (!tr) return "";
-    if (tr === "nome") {
-        const primeiro = (nome ?? "").trim().split(/\s+/)[0];
-        return primeiro ? `, ${primeiro}` : "";
-    }
+    const primeiro = (nome ?? "").trim().split(/\s+/)[0] ?? "";
+    if (tr === "nome") return primeiro ? `, ${primeiro}` : "";
     const p = palavras[tr];
-    return p ? `, ${p}` : "";
+    if (!p) return "";
+    return comNome && primeiro ? `, ${p} ${primeiro}` : `, ${p}`;
 }
 
 /** Sorteia uma fala de chegada da lista local e põe o tratamento no lugar de {trat}. */

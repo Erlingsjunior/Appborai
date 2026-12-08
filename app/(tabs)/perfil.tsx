@@ -25,6 +25,11 @@ import { acoesDoPerfil, TAGGED_PERFIL_WEB, type AcaoPerfil } from "@/services/pe
 import { perfilVisivel } from "@/services/perfilBorai";
 import { usePerfilStore } from "@/stores/perfilStore";
 import { BoraiEspalhar } from "@/components/BoraiEspalhar";
+import { BotoesTopo } from "@/components/BotoesTopo";
+import { AbaPontuacao } from "@/components/AbaPontuacao";
+import { fotosDoPerfil, fotosDoViajante } from "@/services/fotos";
+import { useFavoritosStore } from "@/stores/favoritosStore";
+import { primeiroNome } from "@/services/auth/contaTagged";
 
 const c = theme.colors;
 
@@ -34,13 +39,18 @@ export default function Perfil() {
     const { user, logout } = useAuthStore();
     const tratamento = usePrefsStore((s) => s.tratamento);
     const setTratamento = usePrefsStore((s) => s.setTratamento);
+    const comNome = usePrefsStore((s) => s.tratamentoComNome);
+    const setComNome = usePrefsStore((s) => s.setTratamentoComNome);
     const somDoSino = usePrefsStore((s) => s.somDoSino);
     const setSomDoSino = usePrefsStore((s) => s.setSomDoSino);
     const viuApresentacao = usePrefsStore((s) => s.viuApresentacao);
     const setViuApresentacao = usePrefsStore((s) => s.setViuApresentacao);
     const bookings = useBookingsStore((s) => s.bookings);
     const done = bookings.filter((b) => b.status === "feita");
-    const [tab, setTab] = useState<"fotos" | "visitas">("fotos");
+    const [tab, setTab] = useState<"fotos" | "visitas" | "pontuacao">("fotos");
+    const fotosFavoritas = useFavoritosStore((s) => s.fotos);
+    const todasFotos = fotosDoViajante(bookings);
+    const fotosVisiveis = fotosDoPerfil(todasFotos, fotosFavoritas);
     const tx = useTx();
     const visited = done.map((b) => catalogo.place(b.placeId)).filter((p) => p != null);
     const me = catalogo.me(user ? { uid: user.uid, name: user.name, handle: user.handle } : null, visited.map((p) => ({ cidade: p.city })));
@@ -66,7 +76,11 @@ export default function Perfil() {
 
     return (
         <Screen padded={false}>
-            <Photo colors={["#E6F2F6", "#7FB8C9", c.primary]} height={120} radius={0} />
+            <Photo colors={["#E6F2F6", "#7FB8C9", c.primary]} height={120} radius={0}>
+                <View style={styles.topoBtns}>
+                    <BotoesTopo />
+                </View>
+            </Photo>
             <View style={styles.body}>
                 <View style={styles.avatarRow}>
                     <Avatar name={name} colors={visivel.cores ?? me.avatar} size={84} ring photo={visivel.photoURL} ilustracao />
@@ -98,11 +112,7 @@ export default function Perfil() {
                     ))}
                 </View>
 
-                <View style={[styles.cities, !me.cities.length && { marginVertical: 8 }]}>
-                    {me.cities.map((city) => (
-                        <Chip key={city} label={city} icon="location-outline" tone="mare" />
-                    ))}
-                </View>
+                <View style={{ height: 16 }} />
 
                 <View style={styles.trat}>
                     <Text style={styles.tratTitulo}>{t("sino.perfilTitulo")}</Text>
@@ -113,6 +123,17 @@ export default function Perfil() {
                         ))}
                         <Chip label={t("sino.semTratamento")} tone="resposta" selected={tratamento === ""} onPress={() => setTratamento("")} />
                     </View>
+                    {/* Título e nome juntos: "Milorde Erling" */}
+                    {tratamento && tratamento !== "nome" && primeiroNome(user?.name) ? (
+                        <View style={styles.somLinha}>
+                            <Ionicons name="person-outline" size={20} color={c.primary} />
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.somTitulo}>{t("sino.comNome")}</Text>
+                                <Text style={styles.tratDica}>{t("sino.comNomeExemplo", { trat: `${t(`sino.rotulos.${tratamento}`)} ${primeiroNome(user?.name)}` })}</Text>
+                            </View>
+                            <Switch value={comNome} onValueChange={setComNome} trackColor={{ false: "#8A949C", true: c.primary }} thumbColor="#fff" accessibilityLabel={t("sino.comNome")} />
+                        </View>
+                    ) : null}
                     <View style={styles.somLinha}>
                         <Ionicons name={somDoSino ? "volume-medium-outline" : "volume-mute-outline"} size={20} color={c.primary} />
                         <View style={{ flex: 1 }}>
@@ -185,23 +206,35 @@ export default function Perfil() {
                     tabs={[
                         { key: "fotos", label: t("perfil.abaFotos") },
                         { key: "visitas", label: t("perfil.abaVisitas") },
+                        { key: "pontuacao", label: t("perfil.abaPontuacao") },
                     ]}
                     value={tab}
                     onChange={setTab}
                 />
 
-                {!visited.length ? (
+                {tab === "pontuacao" ? (
+                    <AbaPontuacao cidades={me.cities} fotos={todasFotos.length} />
+                ) : !visited.length ? (
                     <View style={{ marginTop: 14 }}>
                         <FirstHere icon="camera-outline" title={t("vazio.perfilTitulo")} text={t("vazio.perfilTexto")} action={t("inicio.verTodos")} onAction={() => router.push("/explorar")} />
                     </View>
                 ) : tab === "fotos" ? (
-                    <View style={styles.grid}>
-                        {visited.map((p) => (
-                            <Photo key={p.id} colors={p.colors} foto={catalogo.photo(p.photoKey)} icon={CATEGORY_ICON[p.category]} height={140} radius={14} style={styles.cell}>
-                                <Text style={styles.cellCity}>{p.city}</Text>
-                            </Photo>
-                        ))}
-                    </View>
+                    <>
+                        <View style={styles.grid}>
+                            {fotosVisiveis.map((f) => {
+                                const p = catalogo.place(f.lugarId);
+                                return (
+                                    <Pressable key={f.chave} onPress={() => router.push("/fotos")} style={styles.cell} accessibilityRole="imagebutton" accessibilityLabel={`${f.lugarNome}, ${f.cidade}`}>
+                                        <Photo colors={p?.colors ?? [c.primarySoft, c.primary, c.primaryDark]} foto={catalogo.photo(f.chave)} icon={p ? CATEGORY_ICON[p.category] : undefined} height={140} radius={14}>
+                                            <Text style={styles.cellCity}>{f.cidade}</Text>
+                                            {fotosFavoritas.includes(f.chave) ? <Ionicons name="star" size={15} color={c.sun} style={styles.cellEstrela} /> : null}
+                                        </Photo>
+                                    </Pressable>
+                                );
+                            })}
+                        </View>
+                        <Button compact variant="contorno" icon="images-outline" label={t("fotos.verTodas", { n: todasFotos.length })} onPress={() => router.push("/fotos")} style={{ marginTop: 12 }} />
+                    </>
                 ) : (
                     <View style={{ gap: 10, marginTop: 14 }}>
                         {done.map((b) => {
@@ -254,6 +287,8 @@ const styles = StyleSheet.create({
     cities: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 16 },
     grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 },
     cell: { width: "48.5%" },
+    cellEstrela: { position: "absolute", top: 8, right: 8 },
+    topoBtns: { position: "absolute", top: 6, right: 8, backgroundColor: "rgba(255,255,255,0.9)", borderRadius: 24 },
     cellCity: { color: "#fff", fontWeight: "700", fontSize: 13, padding: 10, textShadowColor: "rgba(0,0,0,0.25)", textShadowRadius: 4 },
     visit: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
     visitThumb: { width: 44, height: 44, borderRadius: 12 },

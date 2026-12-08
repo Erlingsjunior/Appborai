@@ -9,6 +9,7 @@ import { useTx } from "@/hooks/useTx";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import { useI18n } from "@/hooks/useI18n";
 import { Photo, RatingInline } from "@/components/UI";
+import { Coracao } from "@/components/Coracao";
 
 const c = theme.colors;
 
@@ -32,6 +33,7 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
                 <View style={styles.badge}>
                     <Text style={styles.badgeText}>{t(`categorias.${place.category}`)}</Text>
                 </View>
+                <Coracao lugarId={place.id} nome={place.name} size={17} style={styles.coracao} />
             </Photo>
             <View style={styles.body}>
                 <Text style={styles.name}>{place.name}</Text>
@@ -71,6 +73,7 @@ const styles = StyleSheet.create({
         paddingVertical: 4,
         borderRadius: theme.borderRadius.full,
     },
+    coracao: { position: "absolute", top: 6, right: 6 },
     badgeText: { fontSize: 12, fontWeight: "600", color: c.primaryDark },
     body: { padding: 12, gap: 4 },
     name: { fontFamily: theme.font.title, fontSize: theme.size.cardTitle, color: c.text.primary, letterSpacing: -0.3 },

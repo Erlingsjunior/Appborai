@@ -241,7 +241,9 @@
     "naoEnviadoTexto": "El pedido no llegó al lugar. Revisa la conexión e inténtalo de nuevo.",
     "tentarDeNovo": "Intentar de nuevo",
     "codigoDepois": "Llega con la aceptación",
-    "as": "a las"
+    "as": "a las",
+    "tocarParaQr": "Toca para ver el QR",
+    "fecharQr": "Cerrar"
   },
   "avaliar": {
     "visitaComprovada": "Visita comprobada",
@@ -334,7 +336,8 @@
     "editar": "Editar perfil",
     "verTagged": "Ver en Tagged",
     "visitante": "Visitante",
-    "semLogin": "Entra con tu cuenta de Tagged para tener tu perfil"
+    "semLogin": "Entra con tu cuenta de Tagged para tener tu perfil",
+    "abaPontuacao": "Puntuación"
   },
   "proximo": {
     "titulo": "¿Qué tal el próximo?"
@@ -488,7 +491,9 @@
     "perfilDica": "Usted elige; el concierge nunca adivina.",
     "semTratamento": "Sin tratamiento",
     "somTitulo": "Sonido de la campanilla",
-    "somDica": "Un tilín corto al tocar la campanilla. En iPhone, el modo silencio lo apaga."
+    "somDica": "Un tilín corto al tocar la campanilla. En iPhone, el modo silencio lo apaga.",
+    "comNome": "Con mi nombre también",
+    "comNomeExemplo": "El conserje dirá \"{trat}\""
   },
   "foco": {
     "selo": "Foco: {foco}",
@@ -820,5 +825,49 @@
     "msgViajante": "Viajo con Boraí: el conserje encuentra los lugares y reserva por nosotros. Descárgalo aquí: {link}",
     "msgParceiro": "Tu negocio en el camino de quien llega: con Boraí Socio, los viajeros te piden reserva directo. Míralo aquí: {link}",
     "fechar": "Cerrar"
+  },
+  "favoritos": {
+    "titulo": "Favoritos",
+    "sub": "{n} lugares que guardaste",
+    "vazioSub": "Tus lugares guardados quedan aquí, siempre a mano",
+    "comoSalvar": "Toca el corazón de cualquier lugar y aparece aquí para encontrarlo rápido.",
+    "maisParaSalvar": "Más lugares para guardar",
+    "queridinhos": "Los preferidos de los viajeros",
+    "salvar": "Guardar en favoritos",
+    "tirar": "Quitar de favoritos"
+  },
+  "fotos": {
+    "titulo": "Mis fotos",
+    "sub": "{n} fotos de tus visitas comprobadas",
+    "vazioSub": "Las fotos de tus visitas aparecen aquí",
+    "verTodas": "Ver todas las fotos ({n})",
+    "favorita": "Favorita",
+    "marcarFavorita": "Marcar como favorita",
+    "anterior": "Foto anterior",
+    "proxima": "Foto siguiente"
+  },
+  "pontuacao": {
+    "pontos": "{n} puntos",
+    "faltam": "Faltan {n} puntos para {nivel}",
+    "topo": "Llegaste al nivel más alto. ¡Gracias por difundir Boraí!",
+    "niveis": {
+      "explorador": "Explorador",
+      "viajante": "Viajero",
+      "desbravador": "Pionero",
+      "embaixador": "Embajador"
+    },
+    "conta": {
+      "reservaCumprida": "visitas con QR (+{n})",
+      "avaliacao": "reseñas (+{n})",
+      "foto": "fotos (+{n})"
+    },
+    "porOnde": "Por dónde pasaste",
+    "porOndeDica": "Ciudades de tus visitas comprobadas con QR",
+    "recebidas": "Lo que los lugares pensaron de ti",
+    "recebidasDica": "Solo te califica quien leyó tu QR a la llegada",
+    "recebidasVazio": "Después de tu primera visita con QR leído, el lugar cuenta cómo fue recibirte.",
+    "verComentarios": "Ver todas mis reseñas",
+    "parceiro": "Puntuación Boraí",
+    "parceiroDica": "Nota, rapidez para responder y visitas comprobadas"
   }
 }

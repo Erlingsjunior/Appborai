@@ -241,7 +241,9 @@
     "naoEnviadoTexto": "The request didn't reach the place. Check your connection and try again.",
     "tentarDeNovo": "Try again",
     "codigoDepois": "Comes when accepted",
-    "as": "at"
+    "as": "at",
+    "tocarParaQr": "Tap to see the QR",
+    "fecharQr": "Close"
   },
   "avaliar": {
     "visitaComprovada": "Verified visit",
@@ -334,7 +336,8 @@
     "editar": "Edit profile",
     "verTagged": "View on Tagged",
     "visitante": "Visitor",
-    "semLogin": "Sign in with your Tagged account to have your profile"
+    "semLogin": "Sign in with your Tagged account to have your profile",
+    "abaPontuacao": "Score"
   },
   "proximo": {
     "titulo": "How about the next one?"
@@ -488,7 +491,9 @@
     "perfilDica": "You choose; the concierge never guesses.",
     "semTratamento": "No title",
     "somTitulo": "Bell sound",
-    "somDica": "A short ding when you ring the bell. On iPhone, silent mode mutes it."
+    "somDica": "A short ding when you ring the bell. On iPhone, silent mode mutes it.",
+    "comNome": "With my name too",
+    "comNomeExemplo": "The concierge will say \"{trat}\""
   },
   "foco": {
     "selo": "Focus: {foco}",
@@ -820,5 +825,49 @@
     "msgViajante": "I travel with Boraí: the concierge finds places and books them for us. Get it here: {link}",
     "msgParceiro": "Put your business on the path of people arriving: with Boraí Partner, travelers send bookings straight to you. See here: {link}",
     "fechar": "Close"
+  },
+  "favoritos": {
+    "titulo": "Favorites",
+    "sub": "{n} places you saved",
+    "vazioSub": "Your saved places live here, always at hand",
+    "comoSalvar": "Tap the heart on any place and it shows up here so you can find it fast.",
+    "maisParaSalvar": "More places to save",
+    "queridinhos": "Travelers' darlings",
+    "salvar": "Save to favorites",
+    "tirar": "Remove from favorites"
+  },
+  "fotos": {
+    "titulo": "My photos",
+    "sub": "{n} photos from your verified visits",
+    "vazioSub": "Photos from your visits show up here",
+    "verTodas": "See all photos ({n})",
+    "favorita": "Favorite",
+    "marcarFavorita": "Mark as favorite",
+    "anterior": "Previous photo",
+    "proxima": "Next photo"
+  },
+  "pontuacao": {
+    "pontos": "{n} points",
+    "faltam": "{n} points to {nivel}",
+    "topo": "You reached the top level. Thanks for spreading Boraí!",
+    "niveis": {
+      "explorador": "Explorer",
+      "viajante": "Traveler",
+      "desbravador": "Trailblazer",
+      "embaixador": "Ambassador"
+    },
+    "conta": {
+      "reservaCumprida": "visits with QR (+{n})",
+      "avaliacao": "reviews (+{n})",
+      "foto": "photos (+{n})"
+    },
+    "porOnde": "Where you've been",
+    "porOndeDica": "Cities of your QR-verified visits",
+    "recebidas": "What places thought of you",
+    "recebidasDica": "Only places that scanned your QR on arrival can rate you",
+    "recebidasVazio": "After your first visit with a scanned QR, the place tells how it was to host you.",
+    "verComentarios": "See all my reviews",
+    "parceiro": "Boraí score",
+    "parceiroDica": "Rating, reply speed and verified visits"
   }
 }

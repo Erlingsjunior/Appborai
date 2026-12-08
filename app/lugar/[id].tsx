@@ -19,6 +19,8 @@ import { MoreIdeas, NextIdea } from "@/components/NextIdea";
 import { Gallery } from "@/components/Gallery";
 import { catalogo } from "@/services/catalogo";
 import { useMotorStore } from "@/stores/motorStore";
+import { Coracao } from "@/components/Coracao";
+import { pontuacaoDoParceiro } from "@/services/pontuacao";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { Booking, Place } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
@@ -182,9 +184,7 @@ export default function Lugar() {
                         <Pressable onPress={back} style={styles.round} accessibilityRole="button" accessibilityLabel={t("comum.voltar")}>
                             <Ionicons name="chevron-back" size={22} color={c.text.primary} />
                         </Pressable>
-                        <View style={styles.round}>
-                            <Ionicons name="heart-outline" size={20} color={c.text.primary} />
-                        </View>
+                        <Coracao lugarId={place.id} nome={place.name} size={20} style={styles.round} />
                     </SafeAreaView>
                 </Gallery>
 
@@ -213,6 +213,26 @@ export default function Lugar() {
                             ) : null}
                         </View>
                     ) : null}
+
+                    {/* Pontuação Boraí: nota, rapidez para responder e visitas comprovadas pelo QR (0 a 100) */}
+                    {(() => {
+                        const pts = pontuacaoDoParceiro({ nota: place.rating, tempoRespostaMin: pagina.tempoRespostaMin, visitas: place.visits });
+                        return (
+                            <View style={styles.pontuacao} accessibilityLabel={`${t("pontuacao.parceiro")}: ${pts}/100`}>
+                                <Ionicons name="ribbon" size={18} color="#7A4F0E" />
+                                <View style={{ flex: 1, gap: 4 }}>
+                                    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                                        <Text style={styles.pontuacaoTitulo}>{t("pontuacao.parceiro")}</Text>
+                                        <Text style={styles.pontuacaoNum}>{pts}/100</Text>
+                                    </View>
+                                    <View style={styles.pontuacaoBarra}>
+                                        <View style={[styles.pontuacaoCheia, { width: `${pts}%` }]} />
+                                    </View>
+                                    <Text style={styles.pontuacaoDica}>{t("pontuacao.parceiroDica")}</Text>
+                                </View>
+                            </View>
+                        );
+                    })()}
 
                     <View style={styles.stats}>
                         <View style={styles.stat}>
@@ -482,6 +502,12 @@ const styles = StyleSheet.create({
     live: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14 },
     liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.success },
     liveText: { color: c.success, fontWeight: "600", fontSize: 14, flex: 1 },
+    pontuacao: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.sunSoft, borderRadius: 14, padding: 12, marginTop: 12 },
+    pontuacaoTitulo: { fontWeight: "700", fontSize: 14, color: "#7A4F0E" },
+    pontuacaoNum: { fontWeight: "800", fontSize: 14, color: "#7A4F0E" },
+    pontuacaoBarra: { height: 8, borderRadius: 4, backgroundColor: "#F4DDB4", overflow: "hidden" },
+    pontuacaoCheia: { height: 8, borderRadius: 4, backgroundColor: c.sun },
+    pontuacaoDica: { fontSize: 12, color: c.text.secondary },
     verified: {
         flexDirection: "row",
         alignItems: "center",

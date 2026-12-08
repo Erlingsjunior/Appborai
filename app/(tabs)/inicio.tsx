@@ -104,7 +104,9 @@ export default function Inicio() {
     };
 
     return (
-        <Screen>
+        // Campo do concierge fixo no alto enquanto a tela rola (2º filho do ScrollView)
+        <Screen stickyHeaderIndices={[1]}>
+            <View>
             {/* Topo: tudo aqui faz algo ao toque. Marca à esquerda, conversa com o concierge à direita. */}
             <View style={styles.top}>
                 <Wordmark size={26} />
@@ -161,6 +163,9 @@ export default function Inicio() {
                 </View>
             </View>
 
+            </View>
+
+            <View style={styles.askFixo}>
             <View style={styles.askBox}>
                 <Sino size={20} color={c.primary} />
                 <TextInput
@@ -180,6 +185,7 @@ export default function Inicio() {
                 >
                     <Ionicons name="arrow-up" size={18} color="#fff" />
                 </Pressable>
+            </View>
             </View>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -298,6 +304,8 @@ const styles = StyleSheet.create({
     titleBox: { marginBottom: 16 },
     /** uns dois tabs: a pergunta continua a saudação */
     recuo: { paddingLeft: RECUO },
+    /** fundo da tela atrás do campo fixo, para a lista passar por baixo sem aparecer */
+    askFixo: { backgroundColor: c.background, marginHorizontal: -16, paddingHorizontal: 16, paddingVertical: 8 },
     askBox: {
         flexDirection: "row",
         alignItems: "center",

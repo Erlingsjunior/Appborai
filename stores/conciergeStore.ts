@@ -83,7 +83,7 @@ const boasVindas = (): ConciergeMessage => ({
 const rotulos = () => Object.fromEntries(TRATAMENTOS.map((k) => [k, t(`sino.rotulos.${k}`)])) as Record<Exclude<Tratamento, "">, string>;
 const palavras = () => Object.fromEntries(TRATAMENTOS.filter((k) => k !== "nome").map((k) => [k, t(`sino.palavras.${k}`)]));
 const nomeDaPessoa = () => useAuthStore.getState().user?.name ?? "";
-const trat = () => vocativo(usePrefsStore.getState().tratamento, palavras(), nomeDaPessoa());
+const trat = () => vocativo(usePrefsStore.getState().tratamento, palavras(), nomeDaPessoa(), usePrefsStore.getState().tratamentoComNome);
 
 /** Fala local do sino (não gasta a IA): pede o tratamento na 1ª vez, depois sorteia uma chegada. */
 const chegada = (): ConciergeMessage => {

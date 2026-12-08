@@ -14,6 +14,7 @@ import { useDescontosStore } from "@/stores/descontosStore";
 import { useAuthStore } from "@/stores/authStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { useMotorStore } from "@/stores/motorStore";
+import { useFavoritosStore } from "@/stores/favoritosStore";
 import { UpdateModal } from "@/components/UpdateModal";
 import { checkForUpdate, type AppUpdateInfo } from "@/services/appUpdateService";
 
@@ -80,6 +81,7 @@ export default function RootLayout() {
         usePrefsStore.getState().hydrate();
         usePerfilStore.getState().hydrate();
         useDescontosStore.getState().hydrate();
+        useFavoritosStore.getState().hydrate();
         // login guardado no aparelho (renova o token sozinho) e a vitrine dos parceiros de verdade
         useAuthStore.getState().restaurar();
         useMotorStore.getState().carregarLugares();

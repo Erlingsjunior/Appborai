@@ -13,10 +13,12 @@ import type { Destino } from "@/services/cidades";
 const CHAVE = "borai.prefs.v1";
 
 /** cidade: a cidade grande da régua (vale no concierge e no Explorar); cidadesUsadas: as últimas escolhidas. */
-type Prefs = { tratamento: Tratamento | null; somDoSino: boolean; regiao: RegiaoRegua; gastoMax: number; viuApresentacao: boolean; cidade: Destino | null; cidadesUsadas: string[] };
+type Prefs = { tratamento: Tratamento | null; tratamentoComNome: boolean; somDoSino: boolean; regiao: RegiaoRegua; gastoMax: number; viuApresentacao: boolean; cidade: Destino | null; cidadesUsadas: string[] };
 type PrefsState = Prefs & {
     carregado: boolean;
     setTratamento: (t: Tratamento) => void;
+    /** título e nome juntos ("milorde Erling") */
+    setTratamentoComNome: (v: boolean) => void;
     setSomDoSino: (v: boolean) => void;
     setRegiao: (r: RegiaoRegua) => void;
     setGastoMax: (v: number) => void;
@@ -30,9 +32,10 @@ type PrefsState = Prefs & {
 const salvar = (p: Prefs) => AsyncStorage.setItem(CHAVE, JSON.stringify(p)).catch(() => {});
 
 export const usePrefsStore = create<PrefsState>((set, get) => {
-    const prefs = (): Prefs => { const { tratamento, somDoSino, regiao, gastoMax, viuApresentacao, cidade, cidadesUsadas } = get(); return { tratamento, somDoSino, regiao, gastoMax, viuApresentacao, cidade, cidadesUsadas }; };
+    const prefs = (): Prefs => { const { tratamento, tratamentoComNome, somDoSino, regiao, gastoMax, viuApresentacao, cidade, cidadesUsadas } = get(); return { tratamento, tratamentoComNome, somDoSino, regiao, gastoMax, viuApresentacao, cidade, cidadesUsadas }; };
     return {
     tratamento: null,
+    tratamentoComNome: false,
     somDoSino: true,
     regiao: "",
     gastoMax: GASTO_MAX,
@@ -43,6 +46,10 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
     setTratamento: (tratamento) => {
         set({ tratamento });
         salvar({ ...prefs(), tratamento });
+    },
+    setTratamentoComNome: (tratamentoComNome) => {
+        set({ tratamentoComNome });
+        salvar({ ...prefs(), tratamentoComNome });
     },
     setSomDoSino: (somDoSino) => {
         set({ somDoSino });
@@ -70,7 +77,7 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
         try {
             const raw = await AsyncStorage.getItem(CHAVE);
             const p = raw ? (JSON.parse(raw) as Partial<Prefs>) : {};
-            set({ tratamento: p.tratamento ?? null, somDoSino: p.somDoSino ?? true, regiao: p.regiao && REGIOES_REGUA.includes(p.regiao) ? p.regiao : "", cidade: p.cidade && typeof p.cidade.cidade === "string" ? p.cidade : null, cidadesUsadas: Array.isArray(p.cidadesUsadas) ? p.cidadesUsadas.filter((x) => typeof x === "string").slice(0, 5) : [], gastoMax: typeof p.gastoMax === "number" && p.gastoMax > 0 ? p.gastoMax : GASTO_MAX, viuApresentacao: p.viuApresentacao === true });
+            set({ tratamento: p.tratamento ?? null, tratamentoComNome: p.tratamentoComNome === true, somDoSino: p.somDoSino ?? true, regiao: p.regiao && REGIOES_REGUA.includes(p.regiao) ? p.regiao : "", cidade: p.cidade && typeof p.cidade.cidade === "string" ? p.cidade : null, cidadesUsadas: Array.isArray(p.cidadesUsadas) ? p.cidadesUsadas.filter((x) => typeof x === "string").slice(0, 5) : [], gastoMax: typeof p.gastoMax === "number" && p.gastoMax > 0 ? p.gastoMax : GASTO_MAX, viuApresentacao: p.viuApresentacao === true });
         } catch {
             // sem memória do aparelho: segue com o padrão
         }

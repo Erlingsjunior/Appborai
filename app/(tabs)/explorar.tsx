@@ -13,6 +13,7 @@ import { Chip, DemoBadge, FirstHere } from "@/components/UI";
 import { PlaceCard } from "@/components/PlaceCard";
 import { catalogo } from "@/services/catalogo";
 import { useMotorStore } from "@/stores/motorStore";
+import { BotoesTopo } from "@/components/BotoesTopo";
 import { CATEGORIES, type Category, type Region } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
@@ -101,8 +102,9 @@ export default function Explorar() {
         <Screen>
             <View style={styles.head}>
                 <Text style={styles.title}>{t("explorar.titulo")}</Text>
-                <DemoBadge />
+                <BotoesTopo />
             </View>
+            <DemoBadge style={{ alignSelf: "flex-start", marginBottom: 4 }} />
             <Text style={styles.sub}>{region === "cidade" && nomeCidade ? nomeCidade : places.length ? t("explorar.sub", { n: places.length }) : t("vazio.explorarSub")}</Text>
 
             {chamadas.length ? (

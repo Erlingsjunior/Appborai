@@ -33,7 +33,8 @@ function quandoSugerido(b: Booking, t: (k: string) => string) {
     return [dia, s.horario ? `${t("reservas.as")} ${s.horario}` : ""].filter(Boolean).join(" ");
 }
 
-function TicketCard({ b }: { b: Booking }) {
+/** Cartão da reserva: fechado mostra foto, lugar, dia e situação; tocado, abre e mostra o QR em destaque. */
+function TicketCard({ b, aberto, onToggle }: { b: Booking; aberto: boolean; onToggle: () => void }) {
     const { t } = useI18n();
     const router = useRouter();
     const reenviar = useBookingsStore((s) => s.reenviar);
@@ -41,10 +42,11 @@ function TicketCard({ b }: { b: Booking }) {
     const tx = useTx();
     if (!place) return null;
     return (
-        <Card style={{ overflow: "hidden" }}>
-            <View style={styles.ticketHead}>
+        <Card style={[{ overflow: "hidden" }, aberto && styles.cardAberto]}>
+            <Pressable onPress={onToggle} style={({ pressed }) => [styles.ticketHead, pressed && { backgroundColor: c.primarySoft }]} accessibilityRole="button" accessibilityState={{ expanded: aberto }} accessibilityLabel={`${place.name}, ${dayText(b, t)} ${b.time}`}>
+                <Photo colors={place.colors} foto={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={56} radius={14} style={styles.ticketThumb} />
                 <View style={{ flex: 1 }}>
-                    <Text style={styles.place}>{place.name}</Text>
+                    <Text style={styles.place} numberOfLines={2}>{place.name}</Text>
                     <Text style={styles.when}>
                         {dayText(b, t)} · {b.time} · {(b.people === 1 ? t("comum.pessoa") : t("comum.pessoas", { n: b.people }))}
                     </Text>
@@ -70,7 +72,14 @@ function TicketCard({ b }: { b: Booking }) {
                         <Text style={styles.okText}>{t("reservas.confirmada")}</Text>
                     </View>
                 )}
-            </View>
+            </Pressable>
+            {!aberto ? (
+                <View style={styles.dicaAbrir}>
+                    <Ionicons name={b.status === "confirmada" ? "qr-code-outline" : "chevron-down"} size={15} color={c.primary} />
+                    <Text style={styles.dicaAbrirTexto}>{b.status === "confirmada" ? t("reservas.tocarParaQr") : tx(b.detail)}</Text>
+                </View>
+            ) : (
+            <>
             {/* O QR Code só aparece depois que o lugar aceita o pedido. */}
             {b.naoEnviado ? (
                 <View style={styles.qrWrap}>
@@ -93,7 +102,7 @@ function TicketCard({ b }: { b: Booking }) {
             <View style={styles.qrWrap}>
                 <View style={styles.qrBox}>
                     {/* O QR leva só o código da reserva; quem confere é o atendente do lugar. */}
-                    <QRCode value={b.qr ?? `borai:${b.code}`} size={176} color={c.text.primary} backgroundColor="#fff" />
+                    <QRCode value={b.qr ?? `borai:${b.code}`} size={220} color={c.text.primary} backgroundColor="#fff" />
                 </View>
                 <Text style={styles.qrHint}>{t("reservas.mostreNaChegada")}</Text>
             </View>
@@ -114,6 +123,8 @@ function TicketCard({ b }: { b: Booking }) {
                 </View>
             </View>
             <Text style={styles.free}>{t("reservas.semCobranca")}</Text>
+            </>
+            )}
         </Card>
     );
 }
@@ -170,6 +181,9 @@ export default function Reservas() {
         }, [sincronizar]),
     );
     const next = bookings.filter((b) => b.status !== "feita");
+    // Abre sozinho o primeiro com QR pronto (senão o primeiro da lista); depois, a pessoa escolhe.
+    const [aberto, setAberto] = useState<string | null>(null);
+    const abertoId = aberto ?? (next.find((b) => b.status === "confirmada") ?? next[0])?.id ?? "";
     const done = bookings.filter((b) => b.status === "feita");
 
     return (
@@ -190,8 +204,8 @@ export default function Reservas() {
             </View>
             {tab === "proximas" ? (
                 <View style={{ gap: 12 }}>
-                    {next[0] ? (
-                        <TicketCard b={next[0]} />
+                    {next.length ? (
+                        next.map((b) => <TicketCard key={b.id} b={b} aberto={b.id === abertoId} onToggle={() => setAberto((a) => (a === b.id ? "" : b.id))} />)
                     ) : (
                         <FirstHere
                             icon="ticket-outline"
@@ -201,9 +215,6 @@ export default function Reservas() {
                             onAction={() => router.push("/concierge")}
                         />
                     )}
-                    {next.slice(1).map((b) => (
-                        <Row key={b.id} b={b} />
-                    ))}
                 </View>
             ) : (
                 <View style={{ gap: 12 }}>
@@ -222,7 +233,11 @@ const styles = StyleSheet.create({
     esperaDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.sun },
     head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
     title: { fontFamily: theme.font.title, fontSize: theme.size.screenTitle, color: c.text.primary, letterSpacing: -0.3 },
-    ticketHead: { flexDirection: "row", alignItems: "center", gap: 8, padding: 16, paddingBottom: 6 },
+    cardAberto: { borderColor: c.primary, borderWidth: 1.5 },
+    ticketThumb: { width: 56, height: 56, borderRadius: 14 },
+    dicaAbrir: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, paddingBottom: 14, marginTop: -2 },
+    dicaAbrirTexto: { fontSize: 13, fontWeight: "600", color: c.primary },
+    ticketHead: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
     place: { fontFamily: theme.font.title, fontSize: 18, color: c.text.primary },
     when: { fontSize: 13, color: c.text.secondary },
     okPill: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#E8F4EC", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
