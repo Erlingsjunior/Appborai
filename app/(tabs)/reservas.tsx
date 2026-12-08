@@ -1,6 +1,7 @@
 /** 5 · Minhas reservas — Próximas / Feitas, com o QR Code de chegada. */
 import React, { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useAtualizarStore } from "@/stores/atualizarStore";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import QRCode from "react-native-qrcode-svg";
@@ -56,9 +57,9 @@ function TicketCard({ b, aberto, onToggle }: { b: Booking; aberto: boolean; onTo
                         <Ionicons name="cloud-offline-outline" size={14} color="#9A3B2C" />
                         <Text style={[styles.okText, { color: "#9A3B2C" }]}>{t("reservas.naoEnviado")}</Text>
                     </View>
-                ) : b.status === "sugerida" || b.status === "recusada" ? (
+                ) : b.status === "sugerida" || b.status === "recusada" || b.status === "faltou" ? (
                     <View style={[styles.okPill, { backgroundColor: c.sunSoft }]}>
-                        <Ionicons name={b.status === "sugerida" ? "time-outline" : "close-circle-outline"} size={14} color="#7A4F0E" />
+                        <Ionicons name={b.status === "sugerida" ? "time-outline" : b.status === "faltou" ? "alert-circle-outline" : "close-circle-outline"} size={14} color="#7A4F0E" />
                         <Text style={[styles.okText, { color: "#7A4F0E" }]}>{t(`reservas.${b.status}`)}</Text>
                     </View>
                 ) : b.status === "aguardando" ? (
@@ -87,10 +88,10 @@ function TicketCard({ b, aberto, onToggle }: { b: Booking; aberto: boolean; onTo
                     <Text style={styles.qrHint}>{t("reservas.naoEnviadoTexto")}</Text>
                     <Button compact label={t("reservas.tentarDeNovo")} icon="refresh" onPress={() => reenviar(b.id)} />
                 </View>
-            ) : b.status === "sugerida" || b.status === "recusada" ? (
+            ) : b.status === "sugerida" || b.status === "recusada" || b.status === "faltou" ? (
                 <View style={styles.qrWrap}>
-                    <Ionicons name={b.status === "sugerida" ? "time-outline" : "compass-outline"} size={28} color={c.sun} />
-                    <Text style={styles.qrHint}>{b.status === "sugerida" ? t("reservas.sugeriuOutro", { quando: quandoSugerido(b, t) }) : t("reservas.recusadaTexto")}</Text>
+                    <Ionicons name={b.status === "sugerida" ? "time-outline" : b.status === "faltou" ? "alert-circle-outline" : "compass-outline"} size={28} color={c.sun} />
+                    <Text style={styles.qrHint}>{b.status === "sugerida" ? t("reservas.sugeriuOutro", { quando: quandoSugerido(b, t) }) : b.status === "faltou" ? t("reservas.faltouTexto") : t("reservas.recusadaTexto")}</Text>
                     <Button compact variant="suave" label={t("reservas.pedirConcierge")} icon="chatbubble-ellipses-outline" onPress={() => router.push("/concierge")} />
                 </View>
             ) : b.status === "aguardando" ? (
@@ -167,6 +168,7 @@ function Row({ b, done }: { b: Booking; done?: boolean }) {
 }
 
 export default function Reservas() {
+    const atualizar = useAtualizarStore((s) => s.atualizar);
     const { t } = useI18n();
     const router = useRouter();
     const [tab, setTab] = useState<"proximas" | "feitas">("proximas");
@@ -187,7 +189,7 @@ export default function Reservas() {
     const done = bookings.filter((b) => b.status === "feita");
 
     return (
-        <Screen>
+        <Screen onRefresh={atualizar}>
             <View style={styles.head}>
                 <Text style={styles.title}>{t("reservas.titulo")}</Text>
                 <DemoBadge />

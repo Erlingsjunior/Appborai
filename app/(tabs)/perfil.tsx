@@ -7,6 +7,7 @@
  */
 import React, { useState } from "react";
 import { Linking, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { useAtualizarStore } from "@/stores/atualizarStore";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
@@ -34,6 +35,7 @@ import { primeiroNome } from "@/services/auth/contaTagged";
 const c = theme.colors;
 
 export default function Perfil() {
+    const atualizar = useAtualizarStore((s) => s.atualizar);
     const { t } = useI18n();
     const router = useRouter();
     const { user, logout } = useAuthStore();
@@ -75,7 +77,7 @@ export default function Perfil() {
     ];
 
     return (
-        <Screen padded={false}>
+        <Screen padded={false} onRefresh={atualizar}>
             <Photo colors={["#E6F2F6", "#7FB8C9", c.primary]} height={120} radius={0}>
                 <View style={styles.topoBtns}>
                     <BotoesTopo />
@@ -213,7 +215,7 @@ export default function Perfil() {
                 />
 
                 {tab === "pontuacao" ? (
-                    <AbaPontuacao cidades={me.cities} fotos={todasFotos.length} />
+                    <AbaPontuacao cidades={me.cities} />
                 ) : !visited.length ? (
                     <View style={{ marginTop: 14 }}>
                         <FirstHere icon="camera-outline" title={t("vazio.perfilTitulo")} text={t("vazio.perfilTexto")} action={t("inicio.verTodos")} onAction={() => router.push("/explorar")} />

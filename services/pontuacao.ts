@@ -1,72 +1,90 @@
 /**
  * 🏅 Pontuação do Boraí: do viajante (pontos e nível) e do parceiro (0 a 100).
- * A mesma conta proposta ao motor (GET /viajante/pontuacao e `pontuacao` em /lugares).
- * Enquanto o motor não tiver as rotas, o app conta aqui, com o que sabe no aparelho.
+ * A conta existe num lugar só: no motor (PONTUACAO em borai-parceiro.js). O app só mostra
+ * o número que vem de GET /viajante/pontuacao e de /lugares. Na demonstração, números fixos.
  * Regra que não muda: só avalia quem teve o QR lido, o viajante e o parceiro.
  * Arquivo puro (sem React Native), coberto por __tests__/pontuacao.test.mjs.
  */
 
-export const PONTOS = { reservaCumprida: 20, avaliacao: 10, foto: 5 } as const;
-
-export type Nivel = "explorador" | "viajante" | "desbravador" | "embaixador";
+export type Nivel = "novo" | "viajante" | "explorador" | "embaixador";
+/** Onde começa cada nível (o mesmo do motor). Serve só para desenhar a barra. */
 export const NIVEIS: { nivel: Nivel; desde: number }[] = [
-    { nivel: "explorador", desde: 0 },
-    { nivel: "viajante", desde: 100 },
-    { nivel: "desbravador", desde: 300 },
-    { nivel: "embaixador", desde: 600 },
+    { nivel: "novo", desde: 0 },
+    { nivel: "viajante", desde: 30 },
+    { nivel: "explorador", desde: 100 },
+    { nivel: "embaixador", desde: 300 },
 ];
 
-export type ContaViajante = { reservasCumpridas: number; avaliacoes: number; fotos: number };
+export type AvaliacaoRecebida = { id: string; lugarNome: string; nota: number; texto: string };
 
-export function pontosDoViajante(c: ContaViajante): number {
-    return Math.max(0, c.reservasCumpridas) * PONTOS.reservaCumprida + Math.max(0, c.avaliacoes) * PONTOS.avaliacao + Math.max(0, c.fotos) * PONTOS.foto;
+export type DetalhesPontuacao = { reservasCumpridas: number; avaliacoesEscritas: number; avaliacoesComFoto: number; faltas: number };
+
+export type PontuacaoViajante = {
+    pontos: number;
+    nivel: Nivel;
+    notaMedia: number | null;
+    totalAvaliacoes: number;
+    detalhes: DetalhesPontuacao;
+    avaliacoesRecebidas: AvaliacaoRecebida[];
+};
+
+/** O que GET /viajante/pontuacao manda. */
+export type PontuacaoMotor = {
+    pontos?: number;
+    nivel?: string;
+    notaMedia?: number | null;
+    totalAvaliacoes?: number;
+    detalhes?: Partial<DetalhesPontuacao>;
+    avaliacoesRecebidas?: { id?: string; pedidoId?: string; lugarId?: string; lugarNome?: string; nota?: number; texto?: string; em?: string }[];
+};
+
+const n = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : 0);
+const ehNivel = (v: unknown): v is Nivel => NIVEIS.some((x) => x.nivel === v);
+
+/** Do motor para a tela, sem refazer conta nenhuma. */
+export function pontuacaoDoMotor(m: PontuacaoMotor): PontuacaoViajante {
+    const pontos = Math.max(0, n(m.pontos));
+    const d = m.detalhes ?? {};
+    return {
+        pontos,
+        nivel: ehNivel(m.nivel) ? m.nivel : "novo",
+        notaMedia: typeof m.notaMedia === "number" ? m.notaMedia : null,
+        totalAvaliacoes: n(m.totalAvaliacoes),
+        detalhes: { reservasCumpridas: n(d.reservasCumpridas), avaliacoesEscritas: n(d.avaliacoesEscritas), avaliacoesComFoto: n(d.avaliacoesComFoto), faltas: n(d.faltas) },
+        avaliacoesRecebidas: (m.avaliacoesRecebidas ?? [])
+            .filter((a) => a && a.lugarNome && typeof a.nota === "number")
+            .map((a, i) => ({ id: a.id ?? a.pedidoId ?? String(i), lugarNome: a.lugarNome!, nota: a.nota!, texto: (a.texto ?? "").trim() })),
+    };
 }
 
-/** Nível atual, o próximo e quanto falta (0 a 1 da barra). */
-export function nivelDe(pontos: number): { nivel: Nivel; proximo: Nivel | null; faltam: number; progresso: number } {
-    let i = 0;
-    for (let k = 0; k < NIVEIS.length; k++) if (pontos >= NIVEIS[k].desde) i = k;
+/** Próximo nível e quanto da barra está cheio (o nível em si vem do motor). */
+export function barraDoNivel(pontos: number, nivel: Nivel): { proximo: Nivel | null; faltam: number; progresso: number } {
+    const i = Math.max(0, NIVEIS.findIndex((x) => x.nivel === nivel));
     const atual = NIVEIS[i];
     const prox = NIVEIS[i + 1];
-    if (!prox) return { nivel: atual.nivel, proximo: null, faltam: 0, progresso: 1 };
-    return { nivel: atual.nivel, proximo: prox.nivel, faltam: prox.desde - pontos, progresso: (pontos - atual.desde) / (prox.desde - atual.desde) };
+    if (!prox) return { proximo: null, faltam: 0, progresso: 1 };
+    const progresso = Math.min(1, Math.max(0, (pontos - atual.desde) / (prox.desde - atual.desde)));
+    return { proximo: prox.nivel, faltam: Math.max(0, prox.desde - pontos), progresso };
 }
 
-/**
- * Pontuação do parceiro, de 0 a 100:
- *  - nota média × 12 (até 60);
- *  - rapidez: até 15 min = 25, até 60 = 15, até 4 h = 8, mais = 0; sem dado = 10;
- *  - QRs lidos (visitas comprovadas) ÷ 4, até 15.
- */
-export function pontuacaoDoParceiro(p: { nota: number; tempoRespostaMin: number | null | undefined; visitas: number }): number {
-    const nota = Math.min(60, Math.max(0, p.nota) * 12);
-    const t = p.tempoRespostaMin;
-    const rapidez = typeof t !== "number" || t < 0 ? 10 : t <= 15 ? 25 : t <= 60 ? 15 : t <= 240 ? 8 : 0;
-    const qrs = Math.min(15, Math.max(0, p.visitas) / 4);
-    return Math.round(nota + rapidez + qrs);
-}
+/** Demonstração: números fixos, iguais para todo mundo. */
+export const PONTUACAO_DEMO: PontuacaoViajante = {
+    pontos: 58,
+    nivel: "viajante",
+    notaMedia: 4.8,
+    totalAvaliacoes: 4,
+    detalhes: { reservasCumpridas: 4, avaliacoesEscritas: 3, avaliacoesComFoto: 1, faltas: 0 },
+    avaliacoesRecebidas: [
+        { id: "d1", lugarNome: "Bistrô Tapera Alta", nota: 5, texto: "Chegou na hora e foi muito educado. Volte sempre!" },
+        { id: "d2", lugarNome: "Trilha da Pedra Furada", nota: 5, texto: "Cuidou do espaço como se fosse dele. Hóspede nota 10." },
+        { id: "d3", lugarNome: "Café do Largo", nota: 4, texto: "Avisou o horário certinho e respeitou as regras da casa." },
+        { id: "d4", lugarNome: "Ateliê Barro Vivo", nota: 5, texto: "Conversa boa e muito respeito com a equipe." },
+    ],
+};
 
-/** Nota que um parceiro deu ao viajante (só depois do QR lido). */
-export type AvaliacaoRecebida = { lugarNome: string; nota: number; texto: string; monthsAgo: number };
-
-const ELOGIOS = [
-    "Chegou na hora e foi muito educado. Volte sempre!",
-    "Cuidou do espaço como se fosse dele. Hóspede nota 10.",
-    "Simpatia do começo ao fim. Foi um prazer receber.",
-    "Avisou o horário certinho e respeitou as regras da casa.",
-    "Conversa boa e muito respeito com a equipe.",
-];
-
-/** Exemplo da demonstração: os parceiros das visitas comprovadas avaliam o viajante. */
-export function avaliacoesRecebidasDemo(visitas: { id: string; lugarNome: string }[]): AvaliacaoRecebida[] {
-    return visitas.map((v, i) => {
-        let h = 0;
-        for (const ch of v.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-        return { lugarNome: v.lugarNome, nota: h % 5 === 0 ? 4 : 5, texto: ELOGIOS[h % ELOGIOS.length], monthsAgo: i };
-    });
-}
-
-export function mediaDe(notas: number[]): number | null {
-    if (!notas.length) return null;
-    return Math.round((notas.reduce((s, n) => s + n, 0) / notas.length) * 10) / 10;
+/** Pontuação do parceiro na demonstração: um número fixo por lugar (de 72 a 97). */
+export function pontosDoParceiroDemo(id: string): number {
+    let h = 0;
+    for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return 72 + (h % 26);
 }

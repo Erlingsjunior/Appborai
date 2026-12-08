@@ -1,5 +1,5 @@
-import React from "react";
-import { ScrollView, StyleSheet, View, type ScrollViewProps } from "react-native";
+import React, { useCallback, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewProps } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { theme } from "@/constants/Theme";
 import { TAB_BAR_SPACE, onScrollHideTabBar } from "@/stores/tabBarStore";
@@ -13,8 +13,26 @@ export function Screen({
     scroll = true,
     padded = true,
     edges = ["top"],
+    onRefresh,
     ...rest
-}: { children: React.ReactNode; scroll?: boolean; padded?: boolean; edges?: ("top" | "bottom")[] } & ScrollViewProps) {
+}: {
+    children: React.ReactNode;
+    scroll?: boolean;
+    padded?: boolean;
+    edges?: ("top" | "bottom")[];
+    /** Puxar a tela para baixo para atualizar (o mesmo RefreshControl da Tagged, na cor maré). */
+    onRefresh?: () => Promise<unknown>;
+} & Omit<ScrollViewProps, "onRefresh">) {
+    const [refreshing, setRefreshing] = useState(false);
+    const puxou = useCallback(async () => {
+        if (!onRefresh) return;
+        setRefreshing(true);
+        try {
+            await onRefresh();
+        } finally {
+            setRefreshing(false);
+        }
+    }, [onRefresh]);
     return (
         <SafeAreaView style={styles.safe} edges={edges}>
             {scroll ? (
@@ -24,6 +42,7 @@ export function Screen({
                     keyboardShouldPersistTaps="handled"
                     onScroll={onScrollHideTabBar}
                     scrollEventThrottle={16}
+                    refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={puxou} tintColor={theme.colors.primary} colors={[theme.colors.primary]} /> : undefined}
                     {...rest}
                 >
                     {children}

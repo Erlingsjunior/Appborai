@@ -1,33 +1,48 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { avaliacoesRecebidasDemo, mediaDe, nivelDe, pontosDoViajante, pontuacaoDoParceiro } from "../services/pontuacao.ts";
+import { barraDoNivel, PONTUACAO_DEMO, pontosDoParceiroDemo, pontuacaoDoMotor } from "../services/pontuacao.ts";
+import { lugarDoMotor, statusDoEstado } from "../services/motor/formato.ts";
 
-test("viajante: +20 por reserva cumprida, +10 por avaliação, +5 por foto", () => {
-    assert.equal(pontosDoViajante({ reservasCumpridas: 3, avaliacoes: 2, fotos: 4 }), 100);
-    assert.equal(pontosDoViajante({ reservasCumpridas: 0, avaliacoes: 0, fotos: 0 }), 0);
+test("viajante: o app mostra o que o motor manda, sem refazer a conta", () => {
+    const p = pontuacaoDoMotor({
+        pontos: 37, nivel: "viajante", notaMedia: 4.5, totalAvaliacoes: 2,
+        detalhes: { reservasCumpridas: 3, avaliacoesEscritas: 2, avaliacoesComFoto: 0, faltas: 1 },
+        avaliacoesRecebidas: [{ id: "a1", pedidoId: "p1", lugarId: "l1", lugarNome: "Bistrô", nota: 5, texto: " Ótimo " }, { id: "a2", nota: 4 }],
+    });
+    assert.equal(p.pontos, 37);
+    assert.equal(p.nivel, "viajante");
+    assert.equal(p.detalhes.faltas, 1);
+    assert.deepEqual(p.avaliacoesRecebidas, [{ id: "a1", lugarNome: "Bistrô", nota: 5, texto: "Ótimo" }]);
 });
 
-test("viajante: nível, próximo nível e barra", () => {
-    assert.deepEqual(nivelDe(0), { nivel: "explorador", proximo: "viajante", faltam: 100, progresso: 0 });
-    assert.equal(nivelDe(150).nivel, "viajante");
-    assert.equal(nivelDe(150).faltam, 150);
-    assert.equal(nivelDe(300).nivel, "desbravador");
-    assert.deepEqual(nivelDe(999), { nivel: "embaixador", proximo: null, faltam: 0, progresso: 1 });
+test("viajante: resposta estranha do motor não quebra a tela", () => {
+    const p = pontuacaoDoMotor({ pontos: -5, nivel: "rei" });
+    assert.equal(p.pontos, 0);
+    assert.equal(p.nivel, "novo");
+    assert.equal(p.notaMedia, null);
+    assert.deepEqual(p.detalhes, { reservasCumpridas: 0, avaliacoesEscritas: 0, avaliacoesComFoto: 0, faltas: 0 });
 });
 
-test("parceiro: nota, rapidez e QRs lidos somam até 100", () => {
-    assert.equal(pontuacaoDoParceiro({ nota: 5, tempoRespostaMin: 9, visitas: 80 }), 100);
-    assert.equal(pontuacaoDoParceiro({ nota: 4.5, tempoRespostaMin: 45, visitas: 20 }), 74);
-    assert.equal(pontuacaoDoParceiro({ nota: 0, tempoRespostaMin: null, visitas: 0 }), 10);
-    assert.equal(pontuacaoDoParceiro({ nota: 4, tempoRespostaMin: 600, visitas: 4 }), 49);
+test("barra do nível: novo 0, viajante 30, explorador 100, embaixador 300", () => {
+    assert.deepEqual(barraDoNivel(0, "novo"), { proximo: "viajante", faltam: 30, progresso: 0 });
+    assert.equal(barraDoNivel(65, "viajante").faltam, 35);
+    assert.equal(barraDoNivel(65, "viajante").progresso, 0.5);
+    assert.deepEqual(barraDoNivel(999, "embaixador"), { proximo: null, faltam: 0, progresso: 1 });
 });
 
-test("avaliações recebidas da demonstração: só das visitas, nota 4 ou 5, sempre com texto", () => {
-    const r = avaliacoesRecebidasDemo([{ id: "bk-1", lugarNome: "A" }, { id: "bk-2", lugarNome: "B" }]);
-    assert.equal(r.length, 2);
-    assert.ok(r.every((a) => a.nota >= 4 && a.texto));
-    assert.equal(mediaDe([5, 4]), 4.5);
-    assert.equal(mediaDe([]), null);
+test("demonstração: números fixos", () => {
+    assert.equal(PONTUACAO_DEMO.pontos, 58);
+    assert.ok(PONTUACAO_DEMO.avaliacoesRecebidas.every((a) => a.nota >= 4 && a.texto));
+    assert.equal(pontosDoParceiroDemo("sp-bistro-tapera-alta"), pontosDoParceiroDemo("sp-bistro-tapera-alta"));
+    const v = pontosDoParceiroDemo("qualquer");
+    assert.ok(v >= 72 && v <= 97);
+});
+
+test("parceiro: pontos vêm de /lugares e de /lugares/:id; falta vira status próprio", () => {
+    assert.equal(lugarDoMotor({ id: "l1", nome: "A", pontos: 81 }).pontos, 81);
+    assert.equal(lugarDoMotor({ id: "l1", nome: "A", pontos: 81 }, { id: "l1", nome: "A", pontuacao: { pontos: 90, maximo: 100 } }).pontos, 90);
+    assert.equal(lugarDoMotor({ id: "l1", nome: "A" }).pontos, undefined);
+    assert.equal(statusDoEstado("faltou"), "faltou");
 });
 
 test("tratamento com o nome junto: \"milorde Erling\"; sem a escolha, só o título", async () => {

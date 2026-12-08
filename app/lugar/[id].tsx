@@ -20,7 +20,7 @@ import { Gallery } from "@/components/Gallery";
 import { catalogo } from "@/services/catalogo";
 import { useMotorStore } from "@/stores/motorStore";
 import { Coracao } from "@/components/Coracao";
-import { pontuacaoDoParceiro } from "@/services/pontuacao";
+import { pontosDoParceiroDemo } from "@/services/pontuacao";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import type { Booking, Place } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
@@ -216,7 +216,9 @@ export default function Lugar() {
 
                     {/* Pontuação Boraí: nota, rapidez para responder e visitas comprovadas pelo QR (0 a 100) */}
                     {(() => {
-                        const pts = pontuacaoDoParceiro({ nota: place.rating, tempoRespostaMin: pagina.tempoRespostaMin, visitas: place.visits });
+                        // O número vem do motor (a conta é só dele); na demonstração, um número fixo.
+                        const pts = place.origem === "motor" ? place.pontos : pontosDoParceiroDemo(place.id);
+                        if (typeof pts !== "number") return null;
                         return (
                             <View style={styles.pontuacao} accessibilityLabel={`${t("pontuacao.parceiro")}: ${pts}/100`}>
                                 <Ionicons name="ribbon" size={18} color="#7A4F0E" />

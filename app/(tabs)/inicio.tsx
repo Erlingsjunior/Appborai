@@ -1,6 +1,7 @@
 /** 2 · Início — "Já decidiu o que vai conhecer hoje?" + parceiros perto. */
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { useAtualizarStore } from "@/stores/atualizarStore";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Sino } from "@/components/Brand/Sino";
@@ -51,6 +52,7 @@ const SHORTCUTS: { key: Foco; icon: keyof typeof Ionicons.glyphMap }[] = [
 ];
 
 export default function Inicio() {
+    const atualizar = useAtualizarStore((s) => s.atualizar);
     const { t, tList } = useI18n();
     const tx = useTx();
     const router = useRouter();
@@ -105,7 +107,7 @@ export default function Inicio() {
 
     return (
         // Campo do concierge fixo no alto enquanto a tela rola (2º filho do ScrollView)
-        <Screen stickyHeaderIndices={[1]}>
+        <Screen stickyHeaderIndices={[1]} onRefresh={atualizar}>
             <View>
             {/* Topo: tudo aqui faz algo ao toque. Marca à esquerda, conversa com o concierge à direita. */}
             <View style={styles.top}>

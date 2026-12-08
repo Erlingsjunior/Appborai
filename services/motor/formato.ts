@@ -27,6 +27,8 @@ export type LugarMotor = {
     verificado?: boolean;
     tempoRespostaMin?: number | null;
     temDesconto?: boolean;
+    /** Pontuação Boraí do parceiro (0 a 100), calculada no motor. */
+    pontos?: number;
 };
 
 export type PaginaMotor = LugarMotor & {
@@ -42,10 +44,11 @@ export type PaginaMotor = LugarMotor & {
     idiomas?: string[];
     localAproximado?: { bairro?: string; cidade?: string; regiao?: string };
     descontos?: Desconto[];
+    pontuacao?: { pontos?: number; maximo?: number };
     avaliacoes?: { media?: number | null; total?: number; comentarios?: { nome?: string; nota: number; texto?: string; em?: string }[] };
 };
 
-export type EstadoPedido = "aguardando" | "aceito" | "recusado" | "sugerido" | "chegou" | "cancelado";
+export type EstadoPedido = "aguardando" | "aceito" | "recusado" | "sugerido" | "chegou" | "cancelado" | "faltou";
 
 export type PedidoMotor = {
     id: string;
@@ -158,6 +161,7 @@ export function lugarDoMotor(l: LugarMotor, p?: PaginaMotor | null): Place {
         reviews: [],
         slots: (p?.slots ?? []).filter((s) => /^\d{2}:\d{2}$/.test(s)),
         origem: "motor",
+        ...(typeof (p?.pontuacao?.pontos ?? l.pontos) === "number" ? { pontos: Math.max(0, Math.min(100, Math.round((p?.pontuacao?.pontos ?? l.pontos)!))) } : {}),
     };
 }
 
@@ -235,6 +239,7 @@ export function statusDoEstado(estado: EstadoPedido): Booking["status"] {
     if (estado === "aceito") return "confirmada";
     if (estado === "chegou") return "feita";
     if (estado === "sugerido") return "sugerida";
+    if (estado === "faltou") return "faltou";
     if (estado === "recusado" || estado === "cancelado") return "recusada";
     return "aguardando";
 }

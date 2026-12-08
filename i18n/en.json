@@ -243,7 +243,9 @@
     "codigoDepois": "Comes when accepted",
     "as": "at",
     "tocarParaQr": "Tap to see the QR",
-    "fecharQr": "Close"
+    "fecharQr": "Close",
+    "faltou": "You didn't show up",
+    "faltouTexto": "The place marked that you didn't come. If you can't make it, cancel early through the concierge."
   },
   "avaliar": {
     "visitaComprovada": "Verified visit",
@@ -851,15 +853,16 @@
     "faltam": "{n} points to {nivel}",
     "topo": "You reached the top level. Thanks for spreading Boraí!",
     "niveis": {
-      "explorador": "Explorer",
+      "novo": "New here",
       "viajante": "Traveler",
-      "desbravador": "Trailblazer",
+      "explorador": "Explorer",
       "embaixador": "Ambassador"
     },
     "conta": {
-      "reservaCumprida": "visits with QR (+{n})",
-      "avaliacao": "reviews (+{n})",
-      "foto": "photos (+{n})"
+      "reservasCumpridas": "visits with QR",
+      "avaliacoesEscritas": "written reviews",
+      "avaliacoesComFoto": "reviews with photo",
+      "faltas": "no-shows"
     },
     "porOnde": "Where you've been",
     "porOndeDica": "Cities of your QR-verified visits",
@@ -868,6 +871,9 @@
     "recebidasVazio": "After your first visit with a scanned QR, the place tells how it was to host you.",
     "verComentarios": "See all my reviews",
     "parceiro": "Boraí score",
-    "parceiroDica": "Rating, reply speed and verified visits"
+    "parceiroDica": "Rating, reply speed and verified visits",
+    "regra": "Visits with a scanned QR and reviews add points. Not showing up without notice takes points away.",
+    "carregando": "Loading your points…",
+    "semConexao": "No connection right now. Try again in a moment."
   }
 }

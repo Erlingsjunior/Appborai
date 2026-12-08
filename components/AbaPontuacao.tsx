@@ -2,44 +2,74 @@
  * 🏅 Perfil › Pontuação: os pontos e o nível do viajante, por onde ele passou,
  * as avaliações que recebeu dos parceiros e os comentários que fez dos lugares.
  * Só avalia quem teve o QR lido: tudo aqui nasce das visitas comprovadas.
- * Enquanto o motor não tiver GET /viajante/pontuacao, a conta é feita no aparelho.
+ * Os números vêm prontos de GET /viajante/pontuacao (a conta é só do motor).
+ * Sem motor ou sem login, a demonstração mostra números fixos.
  */
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
 import { Card, Chip, Stars } from "@/components/UI";
 import { catalogo } from "@/services/catalogo";
-import { avaliacoesRecebidasDemo, mediaDe, nivelDe, PONTOS, pontosDoViajante } from "@/services/pontuacao";
+import { chamarMotor, motorLigado } from "@/services/motor/cliente";
+import { barraDoNivel, type DetalhesPontuacao, PONTUACAO_DEMO, pontuacaoDoMotor, type PontuacaoMotor, type PontuacaoViajante } from "@/services/pontuacao";
 import { useI18n } from "@/hooks/useI18n";
+import { useAtualizarStore } from "@/stores/atualizarStore";
+import { useAuthStore } from "@/stores/authStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
 
 const c = theme.colors;
 const MARROM = "#7A4F0E";
 
-export function AbaPontuacao({ cidades, fotos }: { cidades: string[]; fotos: number }) {
+/** Lê a pontuação no motor; sem motor ou sem login, fica com a da demonstração. */
+export function usePontuacao(): { dados: PontuacaoViajante | null; erro: boolean } {
+    const uid = useAuthStore((s) => s.user?.uid ?? null);
+    const versao = useAtualizarStore((s) => s.versao);
+    const doMotor = motorLigado && !!uid;
+    const [dados, setDados] = useState<PontuacaoViajante | null>(doMotor ? null : PONTUACAO_DEMO);
+    const [erro, setErro] = useState(false);
+    useEffect(() => {
+        if (!doMotor) {
+            setDados(PONTUACAO_DEMO);
+            return;
+        }
+        let vivo = true;
+        chamarMotor<PontuacaoMotor>("/viajante/pontuacao", { login: true })
+            .then((m) => vivo && (setDados(pontuacaoDoMotor(m)), setErro(false)))
+            .catch(() => vivo && setErro(true));
+        return () => {
+            vivo = false;
+        };
+    }, [doMotor, uid, versao]);
+    return { dados, erro };
+}
+
+export function AbaPontuacao({ cidades }: { cidades: string[] }) {
     const { t } = useI18n();
     const router = useRouter();
     const bookings = useBookingsStore((s) => s.bookings);
     const rated = useBookingsStore((s) => s.rated);
     const comentarios = useBookingsStore((s) => s.comentarios);
     const feitas = bookings.filter((b) => b.status === "feita");
-    const conta = { reservasCumpridas: feitas.length, avaliacoes: feitas.filter((b) => rated[b.id]).length, fotos };
-    const pontos = pontosDoViajante(conta);
-    const n = nivelDe(pontos);
-    const recebidas = catalogo.demo ? avaliacoesRecebidasDemo(feitas.map((b) => ({ id: b.id, lugarNome: catalogo.place(b.placeId)?.name ?? "" })).filter((v) => v.lugarNome)) : [];
-    const media = mediaDe(recebidas.map((r) => r.nota));
+    const { dados, erro } = usePontuacao();
+    const pontos = dados?.pontos ?? 0;
+    const nivel = dados?.nivel ?? "novo";
+    const n = barraDoNivel(pontos, nivel);
+    const recebidas = dados?.avaliacoesRecebidas ?? [];
+    const media = dados?.notaMedia ?? null;
     const meus = feitas
         .filter((b) => rated[b.id])
         .map((b) => ({ b, place: catalogo.place(b.placeId), c: comentarios[b.id] }))
         .filter((x) => x.place)
         .slice(0, 3);
 
-    const linhas: [keyof typeof PONTOS, number, string][] = [
-        ["reservaCumprida", conta.reservasCumpridas, "qr-code-outline"],
-        ["avaliacao", conta.avaliacoes, "star-outline"],
-        ["foto", conta.fotos, "camera-outline"],
+    const d = dados?.detalhes;
+    const linhas: [keyof DetalhesPontuacao, string][] = [
+        ["reservasCumpridas", "qr-code-outline"],
+        ["avaliacoesEscritas", "create-outline"],
+        ["avaliacoesComFoto", "camera-outline"],
+        ...(d?.faltas ? [["faltas", "alert-circle-outline"] as [keyof DetalhesPontuacao, string]] : []),
     ];
 
     return (
@@ -50,8 +80,8 @@ export function AbaPontuacao({ cidades, fotos }: { cidades: string[]; fotos: num
                         <Ionicons name="ribbon" size={26} color={MARROM} />
                     </View>
                     <View style={{ flex: 1 }}>
-                        <Text style={styles.nivel}>{t(`pontuacao.niveis.${n.nivel}`)}</Text>
-                        <Text style={styles.pontos}>{t("pontuacao.pontos", { n: pontos })}</Text>
+                        <Text style={styles.nivel}>{dados ? t(`pontuacao.niveis.${nivel}`) : "…"}</Text>
+                        <Text style={styles.pontos}>{dados ? t("pontuacao.pontos", { n: pontos }) : erro ? t("pontuacao.semConexao") : t("pontuacao.carregando")}</Text>
                     </View>
                 </View>
                 <View style={styles.barra}>
@@ -59,14 +89,15 @@ export function AbaPontuacao({ cidades, fotos }: { cidades: string[]; fotos: num
                 </View>
                 <Text style={styles.falta}>{n.proximo ? t("pontuacao.faltam", { n: n.faltam, nivel: t(`pontuacao.niveis.${n.proximo}`) }) : t("pontuacao.topo")}</Text>
                 <View style={styles.conta}>
-                    {linhas.map(([k, qtd, icon]) => (
+                    {linhas.map(([k, icon]) => (
                         <View key={k} style={styles.contaItem}>
-                            <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={18} color={c.primary} />
-                            <Text style={styles.contaNum}>{qtd}</Text>
-                            <Text style={styles.contaRotulo}>{t(`pontuacao.conta.${k}`, { n: PONTOS[k] })}</Text>
+                            <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={18} color={k === "faltas" ? "#9A3B2C" : c.primary} />
+                            <Text style={styles.contaNum}>{d ? d[k] : "–"}</Text>
+                            <Text style={styles.contaRotulo}>{t(`pontuacao.conta.${k}`)}</Text>
                         </View>
                     ))}
                 </View>
+                <Text style={styles.falta}>{t("pontuacao.regra")}</Text>
             </Card>
 
             {cidades.length ? (
@@ -93,13 +124,13 @@ export function AbaPontuacao({ cidades, fotos }: { cidades: string[]; fotos: num
                 </View>
                 <Text style={styles.dica}>{t("pontuacao.recebidasDica")}</Text>
                 {recebidas.length ? (
-                    recebidas.slice(0, 4).map((r, i) => (
-                        <Card key={i} style={styles.item}>
+                    recebidas.slice(0, 4).map((r) => (
+                        <Card key={r.id} style={styles.item}>
                             <View style={styles.itemTopo}>
                                 <Text style={styles.itemLugar}>{r.lugarNome}</Text>
                                 <Stars value={r.nota} size={12} />
                             </View>
-                            <Text style={styles.itemTexto}>“{r.texto}”</Text>
+                            {r.texto ? <Text style={styles.itemTexto}>“{r.texto}”</Text> : null}
                         </Card>
                     ))
                 ) : (

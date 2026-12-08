@@ -243,7 +243,9 @@
     "codigoDepois": "Llega con la aceptación",
     "as": "a las",
     "tocarParaQr": "Toca para ver el QR",
-    "fecharQr": "Cerrar"
+    "fecharQr": "Cerrar",
+    "faltou": "No fuiste",
+    "faltouTexto": "El lugar marcó que no llegaste. Si no puedes ir, cancela antes con el conserje."
   },
   "avaliar": {
     "visitaComprovada": "Visita comprobada",
@@ -851,15 +853,16 @@
     "faltam": "Faltan {n} puntos para {nivel}",
     "topo": "Llegaste al nivel más alto. ¡Gracias por difundir Boraí!",
     "niveis": {
-      "explorador": "Explorador",
+      "novo": "Nuevo por aquí",
       "viajante": "Viajero",
-      "desbravador": "Pionero",
+      "explorador": "Explorador",
       "embaixador": "Embajador"
     },
     "conta": {
-      "reservaCumprida": "visitas con QR (+{n})",
-      "avaliacao": "reseñas (+{n})",
-      "foto": "fotos (+{n})"
+      "reservasCumpridas": "visitas con QR",
+      "avaliacoesEscritas": "reseñas con texto",
+      "avaliacoesComFoto": "reseñas con foto",
+      "faltas": "faltas"
     },
     "porOnde": "Por dónde pasaste",
     "porOndeDica": "Ciudades de tus visitas comprobadas con QR",
@@ -868,6 +871,9 @@
     "recebidasVazio": "Después de tu primera visita con QR leído, el lugar cuenta cómo fue recibirte.",
     "verComentarios": "Ver todas mis reseñas",
     "parceiro": "Puntuación Boraí",
-    "parceiroDica": "Nota, rapidez para responder y visitas comprobadas"
+    "parceiroDica": "Nota, rapidez para responder y visitas comprobadas",
+    "regra": "Suman puntos las visitas con QR leído y las reseñas. Faltar sin avisar quita puntos.",
+    "carregando": "Buscando tus puntos…",
+    "semConexao": "Sin conexión ahora. Intenta de nuevo en un momento."
   }
 }

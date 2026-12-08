@@ -39,6 +39,8 @@ export type Place = {
     region: Region;
     rating: number; // média das visitas comprovadas
     visits: number; // visitas comprovadas pelo QR Code
+    /** Pontuação Boraí (0 a 100) que vem do motor; na demonstração não existe. */
+    pontos?: number;
     distanceKm: number;
     price: 1 | 2 | 3 | 4;
     /** preço "a partir de", em reais, por pessoa (ou por noite na hospedagem) */
@@ -92,7 +94,7 @@ export type Booking = {
     detail: Txt;
     code: string;
     /** aguardando: o pedido foi ao lugar e ele ainda não respondeu; confirmada: o lugar aceitou (QR Code liberado); feita: QR Code lido na chegada */
-    status: "aguardando" | "confirmada" | "feita" | "sugerida" | "recusada";
+    status: "aguardando" | "confirmada" | "feita" | "sugerida" | "recusada" | "faltou";
     /** id do pedido no motor (reserva com parceiro de verdade) */
     pedidoId?: string;
     /** o texto assinado do QR que o motor manda quando o lugar aceita */

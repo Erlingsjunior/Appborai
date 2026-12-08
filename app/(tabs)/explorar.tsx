@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useAtualizarStore } from "@/stores/atualizarStore";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/constants/Theme";
@@ -34,6 +35,7 @@ const norm = (s: string) =>
         .replace(/[̀-ͯ]/g, "");
 
 export default function Explorar() {
+    const atualizar = useAtualizarStore((s) => s.atualizar);
     const { t, language } = useI18n();
     const lang = language === "en" ? "en" : language === "es" ? "es" : "pt";
     const tx = useTx();
@@ -99,7 +101,7 @@ export default function Explorar() {
     };
 
     return (
-        <Screen>
+        <Screen onRefresh={atualizar}>
             <View style={styles.head}>
                 <Text style={styles.title}>{t("explorar.titulo")}</Text>
                 <BotoesTopo />

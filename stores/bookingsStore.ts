@@ -98,7 +98,7 @@ export const useBookingsStore = create<BookingsState>((set, get) => {
             const ids: string[] = [];
             pedidos = 0;
             [...plan.items].reverse().forEach((it) => {
-                const ja = bookings.find((b) => b.placeId === it.placeId && b.status !== "feita");
+                const ja = bookings.find((b) => b.placeId === it.placeId && b.status !== "feita" && b.status !== "faltou" && b.status !== "recusada");
                 ids.unshift(ja ? ja.id : add({ placeId: it.placeId, dayLabelKey: it.dayKey, dateLabel: it.dateLabel, time: it.time, people: plan.people }).id);
             });
             return ids;
