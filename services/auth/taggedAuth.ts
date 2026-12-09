@@ -3,7 +3,8 @@
  *
  * O Boraí usa a MESMA conta da Tagged (mesmo projeto Firebase). O login fala direto com a API
  * do Firebase (REST, sem pacote novo): entra com e-mail e senha e lê o perfil da pessoa em
- * `users/{uid}` (nome, @, foto, bio, cidade). Só leitura: o Boraí nunca escreve na Tagged.
+ * `users/{uid}` (nome, @, foto, bio, cidade). Só escreve na Tagged ao CRIAR a conta (criarContaNaTagged),
+ * do mesmo jeito que o cadastro do app da Tagged: o login é um só e quem cuida dele é a Tagged.
  *
  * Precisa de 2 linhas no .env (o Erling preenche, nunca vão para o git):
  *   EXPO_PUBLIC_FIREBASE_API_KEY e EXPO_PUBLIC_FIREBASE_PROJECT_ID (as mesmas da Tagged).
@@ -14,6 +15,7 @@
 import { arrobaDoEmail, nomeDoEmail } from "@/services/perfil";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { contaDaTagged, motivoDoErro, type DocFirestore } from "./contaTagged";
+import { jaExistia, motivoDoCadastro, normalizarApelido, normalizarEmail, pedidoDoCadastro, pedidoDoEmail, type MotivoCadastro } from "./cadastroTagged";
 import { expiraEmDe, precisaRenovar, renovacaoRecusada, sessaoRenovada, type RespostaRenovacao, type Sessao } from "./sessao";
 
 export type BoraiUser = {
@@ -141,6 +143,94 @@ async function entrarDeVerdade(email: string, senha: string): Promise<SignInResu
         // segue sem o perfil
     }
     const user = contaDaTagged(auth, doc);
+    await guardar({ idToken: auth.idToken, refreshToken: auth.refreshToken, expiraEm: expiraEmDe(auth.expiresIn), user });
+    return { ok: true, user };
+}
+
+export type CriarContaResult = { ok: true; user: BoraiUser } | { ok: false; reason: MotivoCadastro };
+
+const FIRESTORE = () => `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+
+/** O documento existe? true/false; null quando não deu para saber (sem rede). Leitura pública na Tagged. */
+async function existe(caminho: string): Promise<boolean | null> {
+    try {
+        const r = await fetch(`${FIRESTORE()}/${caminho}`);
+        if (r.status === 404) return false;
+        return r.ok ? true : null;
+    } catch {
+        return null;
+    }
+}
+
+/** Apaga a conta recém-criada quando o @ ou o perfil não gravaram (como a Tagged faz), para não sobrar conta pela metade. */
+async function desfazer(idToken: string) {
+    await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+    }).catch(() => undefined);
+}
+
+/**
+ * Cria a conta da Tagged (o login único de Tagged, Blimey e Boraí), do mesmo jeito que o app da Tagged:
+ * confere o @ e o e-mail, cria o login, reserva o @ e cria o perfil juntos, registra o e-mail e já entra.
+ */
+export async function criarContaNaTagged(email: string, senha: string, apelido: string): Promise<CriarContaResult> {
+    if (!loginDeVerdade) return { ok: false, reason: "rede" };
+    // 1) o @ está livre? Sem rede não dá para saber: não arrisca.
+    const apelidoTomado = await existe(`usernames/${encodeURIComponent(normalizarApelido(apelido))}`);
+    if (apelidoTomado === null) return { ok: false, reason: "rede" };
+    if (apelidoTomado) return { ok: false, reason: "apelidoUsado" };
+    // 2) o e-mail já tem conta? (se a leitura falhar, o Firebase Auth barra do mesmo jeito)
+    if ((await existe(`emailIndex/${encodeURIComponent(normalizarEmail(email))}`)) === true) return { ok: false, reason: "emailUsado" };
+
+    // 3) o login (e-mail e senha)
+    let auth: { localId: string; email: string; idToken: string; refreshToken: string; expiresIn: string };
+    try {
+        const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${API_KEY}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email.trim(), password: senha, returnSecureToken: true }),
+        });
+        const j = await r.json();
+        if (!r.ok) return { ok: false, reason: motivoDoCadastro(j?.error?.message) };
+        auth = j;
+    } catch {
+        return { ok: false, reason: "rede" };
+    }
+
+    // 4) o @ e o perfil, juntos (ou nenhum dos dois)
+    try {
+        const r = await fetch(`${FIRESTORE()}:commit`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.idToken}` },
+            body: JSON.stringify(pedidoDoCadastro(PROJECT_ID, auth.localId, email, apelido)),
+        });
+        if (!r.ok) {
+            const j = await r.json().catch(() => null);
+            await desfazer(auth.idToken);
+            return { ok: false, reason: jaExistia(r.status, j?.error?.status ?? j?.error?.message) ? "apelidoUsado" : "rede" };
+        }
+    } catch {
+        await desfazer(auth.idToken);
+        return { ok: false, reason: "rede" };
+    }
+
+    // 5) o nome da conta e o e-mail no índice: se falharem, a conta já está certa
+    const nick = apelido.trim().replace(/^@/, "");
+    await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:update?key=${API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: auth.idToken, displayName: nick, returnSecureToken: false }),
+    }).catch(() => undefined);
+    await fetch(`${FIRESTORE()}:commit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.idToken}` },
+        body: JSON.stringify(pedidoDoEmail(PROJECT_ID, auth.localId, email)),
+    }).catch(() => undefined);
+
+    // 6) já entra
+    const user: BoraiUser = { uid: auth.localId, name: nick, email: auth.email, handle: `@${nick}`, photoURL: null, bio: null, city: null };
     await guardar({ idToken: auth.idToken, refreshToken: auth.refreshToken, expiraEm: expiraEmDe(auth.expiresIn), user });
     return { ok: true, user };
 }

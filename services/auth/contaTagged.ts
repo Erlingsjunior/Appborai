@@ -2,7 +2,8 @@
  * 🔗 Conta da Tagged → usuário do Boraí. Arquivo puro (sem React Native) para os testes rodarem no Node.
  *
  * A Tagged guarda o perfil em `users/{uid}` no Firestore: name, nickname, avatar (foto), bio e
- * location.city. O Boraí só LÊ esse documento, com o login da própria pessoa. Nunca escreve nele.
+ * location.city. Aqui o Boraí só LÊ esse documento, com o login da própria pessoa (ele nasce no
+ * cadastro: cadastroTagged.ts).
  */
 import type { BoraiUser } from "./taggedAuth";
 

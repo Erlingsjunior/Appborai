@@ -40,13 +40,40 @@
     "esqueciAviso": "Soon you'll reset your password here, the same way as on Tagged.",
     "entrarComTagged": "Sign in with your Tagged account",
     "criarConta": "Create account",
-    "criarAviso": "Your new account will be the same one used on Tagged and Blimey. This arrives together with the real sign-in.",
     "erroEmail": "Check your email: something seems to be missing.",
     "erroSenha": "Your password has at least 6 letters or numbers.",
     "erroLogin": {
       "credenciais": "Email or password doesn't match your Tagged account.",
       "tentativas": "Too many attempts in a row. Wait a few minutes and try again.",
       "rede": "Can't reach Tagged right now. Check your internet and try again."
+    }
+  },
+  "criar": {
+    "titulo": "Create your account",
+    "unica": "It's your Tagged account: one sign-in for Tagged, Blimey and Boraí. Already have one? Go back and sign in with it.",
+    "semTagged": "In this test version, sign-up isn't connected to Tagged.",
+    "apelidoRotulo": "Your @ (username)",
+    "apelidoDica": "Letters, numbers, dot and underscore. It's the same @ as on Tagged.",
+    "apelido": {
+      "curto": "Your @ needs at least {min} characters.",
+      "longo": "Your @ can have at most {max} characters.",
+      "letras": "Use only letters, numbers, dot and underscore (no spaces or accents)."
+    },
+    "senhaDica": "At least {n} letters or numbers",
+    "confirmar": "Repeat the password",
+    "naoConfere": "The two passwords don't match.",
+    "botao": "Create account",
+    "termos": "By creating an account, you agree to Tagged's Terms of Use and Privacy Policy.",
+    "jaTenho": "Already have a Tagged account?",
+    "entrar": "Sign in",
+    "voltar": "Back to sign in",
+    "erro": {
+      "emailUsado": "This e-mail already has a Tagged account. Go back and sign in with it (it's the same login), or reset the password.",
+      "apelidoUsado": "That @ already belongs to someone else. Pick another one.",
+      "senhaFraca": "That password is too weak. Use at least 6 letters or numbers, mixing both.",
+      "email": "Check the e-mail: something seems to be missing.",
+      "tentativas": "Too many attempts in a row. Wait a few minutes and try again.",
+      "rede": "No connection to Tagged right now. Check the internet and try again: nothing was created."
     }
   },
   "inicio": {

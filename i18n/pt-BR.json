@@ -40,13 +40,40 @@
     "esqueciAviso": "Em breve você troca a senha por aqui, pelo mesmo caminho da Tagged.",
     "entrarComTagged": "Entrar com sua conta da Tagged",
     "criarConta": "Criar conta",
-    "criarAviso": "A conta nova será a mesma da Tagged e do Blimey. Esse caminho chega junto com o login de verdade.",
     "erroEmail": "Confira o e-mail: parece que falta alguma coisa.",
     "erroSenha": "A senha tem pelo menos 6 letras ou números.",
     "erroLogin": {
       "credenciais": "E-mail ou senha não conferem com a sua conta da Tagged.",
       "tentativas": "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
       "rede": "Sem conexão com a Tagged agora. Confira a internet e tente de novo."
+    }
+  },
+  "criar": {
+    "titulo": "Criar sua conta",
+    "unica": "É a conta da Tagged: um só login para Tagged, Blimey e Boraí. Já tem uma? Volte e entre com ela.",
+    "semTagged": "Nesta versão de teste o cadastro não está ligado à Tagged.",
+    "apelidoRotulo": "Seu @ (apelido)",
+    "apelidoDica": "Letras, números, ponto e underline. É o mesmo @ da Tagged.",
+    "apelido": {
+      "curto": "O @ precisa de pelo menos {min} letras.",
+      "longo": "O @ pode ter no máximo {max} letras.",
+      "letras": "Use só letras, números, ponto e underline (sem espaço nem acento)."
+    },
+    "senhaDica": "Pelo menos {n} letras ou números",
+    "confirmar": "Repita a senha",
+    "naoConfere": "As duas senhas não estão iguais.",
+    "botao": "Criar conta",
+    "termos": "Ao criar a conta, você concorda com os Termos de Uso e a Política de Privacidade da Tagged.",
+    "jaTenho": "Já tem conta da Tagged?",
+    "entrar": "Entrar",
+    "voltar": "Voltar para entrar",
+    "erro": {
+      "emailUsado": "Este e-mail já tem conta da Tagged. Volte e entre com ele (é o mesmo login), ou recupere a senha.",
+      "apelidoUsado": "Esse @ já é de outra pessoa. Escolha outro.",
+      "senhaFraca": "Essa senha é fraca demais. Use pelo menos 6 letras ou números, misturando os dois.",
+      "email": "Confira o e-mail: parece que falta alguma coisa.",
+      "tentativas": "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
+      "rede": "Sem conexão com a Tagged agora. Confira a internet e tente de novo: nada foi criado."
     }
   },
   "inicio": {

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { quandoPerderSessao, restaurarSessao, signInWithTagged, signOut, type BoraiUser } from "@/services/auth/taggedAuth";
+import { criarContaNaTagged, quandoPerderSessao, restaurarSessao, signInWithTagged, signOut, type BoraiUser } from "@/services/auth/taggedAuth";
 
 type AuthState = {
     user: BoraiUser | null;
@@ -9,6 +9,10 @@ type AuthState = {
     error: string | null;
     restaurar: () => Promise<void>;
     login: (email: string, password: string) => Promise<boolean>;
+    /** Cria a conta da Tagged (o login único) e já entra. */
+    criarConta: (email: string, password: string, apelido: string) => Promise<boolean>;
+    /** Limpa a mensagem de erro (ao trocar entre entrar e criar conta). */
+    limparErro: () => void;
     logout: () => Promise<void>;
 };
 
@@ -32,6 +36,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({ isLoading: false, error: res.reason });
         return false;
     },
+    criarConta: async (email, password, apelido) => {
+        set({ isLoading: true, error: null });
+        const res = await criarContaNaTagged(email, password, apelido);
+        if (res.ok) {
+            set({ user: res.user, isLoading: false });
+            return true;
+        }
+        set({ isLoading: false, error: res.reason });
+        return false;
+    },
+    limparErro: () => set({ error: null }),
     logout: async () => {
         await signOut();
         set({ user: null });

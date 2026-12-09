@@ -1,8 +1,7 @@
 /**
  * 1 · Entrada — mesmo desenho do login da Tagged (app/(auth)/login.tsx de lá),
  * com a marca do Boraí e o aviso "use sua conta da Tagged".
- * Hoje o login é um rascunho (services/auth/taggedAuth.ts): qualquer e-mail
- * e senha com formato válido entram com a viajante de exemplo.
+ * "Criar conta" abre o cadastro (criar-conta.tsx), que cria a conta da Tagged.
  */
 import React, { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -26,7 +25,7 @@ export default function Entrada() {
     const { t } = useI18n();
     const router = useRouter();
     const { voltar } = useLocalSearchParams<{ voltar?: string }>();
-    const { login, isLoading, error } = useAuthStore();
+    const { login, isLoading, error, limparErro } = useAuthStore();
     const [showPassword, setShowPassword] = useState(false);
     const [remember, setRemember] = useState(true);
     const [notice, setNotice] = useState<string | null>(null);
@@ -158,7 +157,12 @@ export default function Entrada() {
                 ) : null}
 
                 <Button label={t("entrada.entrarComTagged")} onPress={onSubmit} loading={isLoading} style={{ marginTop: 8 }} />
-                <Button label={t("entrada.criarConta")} variant="contorno" onPress={() => setNotice(t("entrada.criarAviso"))} style={{ marginTop: 12 }} />
+                <Button label={t("entrada.criarConta")} variant="contorno" onPress={() => {
+                        limparErro();
+                        router.push({ pathname: "/criar-conta", params: voltar ? { voltar } : {} });
+                    }}
+                    style={{ marginTop: 12 }}
+                />
 
                 {notice ? (
                     <View style={styles.notice}>

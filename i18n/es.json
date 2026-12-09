@@ -40,13 +40,40 @@
     "esqueciAviso": "Pronto podrás cambiar la contraseña aquí, igual que en Tagged.",
     "entrarComTagged": "Entrar con tu cuenta de Tagged",
     "criarConta": "Crear cuenta",
-    "criarAviso": "La cuenta nueva será la misma de Tagged y Blimey. Este camino llega junto con el acceso real.",
     "erroEmail": "Revisa el correo: parece que falta algo.",
     "erroSenha": "La contraseña tiene al menos 6 letras o números.",
     "erroLogin": {
       "credenciais": "El correo o la contraseña no coinciden con su cuenta de Tagged.",
       "tentativas": "Demasiados intentos seguidos. Espere unos minutos e intente de nuevo.",
       "rede": "No hay conexión con Tagged ahora. Revise su internet e intente de nuevo."
+    }
+  },
+  "criar": {
+    "titulo": "Crear tu cuenta",
+    "unica": "Es la cuenta de Tagged: un solo acceso para Tagged, Blimey y Boraí. ¿Ya tienes una? Vuelve y entra con ella.",
+    "semTagged": "En esta versión de prueba el registro no está conectado a Tagged.",
+    "apelidoRotulo": "Tu @ (apodo)",
+    "apelidoDica": "Letras, números, punto y guion bajo. Es el mismo @ de Tagged.",
+    "apelido": {
+      "curto": "El @ necesita al menos {min} caracteres.",
+      "longo": "El @ puede tener como máximo {max} caracteres.",
+      "letras": "Usa solo letras, números, punto y guion bajo (sin espacios ni acentos)."
+    },
+    "senhaDica": "Al menos {n} letras o números",
+    "confirmar": "Repite la contraseña",
+    "naoConfere": "Las dos contraseñas no coinciden.",
+    "botao": "Crear cuenta",
+    "termos": "Al crear la cuenta, aceptas los Términos de Uso y la Política de Privacidad de Tagged.",
+    "jaTenho": "¿Ya tienes cuenta de Tagged?",
+    "entrar": "Entrar",
+    "voltar": "Volver a entrar",
+    "erro": {
+      "emailUsado": "Este e-mail ya tiene cuenta de Tagged. Vuelve y entra con él (es el mismo acceso), o recupera la contraseña.",
+      "apelidoUsado": "Ese @ ya es de otra persona. Elige otro.",
+      "senhaFraca": "Esa contraseña es demasiado débil. Usa al menos 6 letras o números, mezclando los dos.",
+      "email": "Revisa el e-mail: parece que falta algo.",
+      "tentativas": "Demasiados intentos seguidos. Espera unos minutos e inténtalo de nuevo.",
+      "rede": "Sin conexión con Tagged ahora. Revisa internet e inténtalo de nuevo: no se creó nada."
     }
   },
   "inicio": {
