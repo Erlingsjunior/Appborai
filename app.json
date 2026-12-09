@@ -89,7 +89,8 @@
           "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": false
         }
-      ]
+      ],
+      "./plugins/assinatura-release.js"
     ],
     "experiments": {
       "typedRoutes": false

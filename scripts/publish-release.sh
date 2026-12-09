@@ -58,6 +58,20 @@ else
     echo "⚠️  aapt não encontrado: não deu para conferir a versão dentro do APK"
 fi
 
+# ─────────────────────────────────────────────────────────────
+# 1b) assinado com a chave PRÓPRIA do Boraí? (scripts/digital-viajante.txt, criada por scripts/criar-chave.ps1)
+#     Um APK com outra chave não instala por cima: nunca publicar assim.
+# ─────────────────────────────────────────────────────────────
+DIGITAL_ARQ="$(dirname "$0")/digital-viajante.txt"
+if [ -f "$DIGITAL_ARQ" ]; then
+    ESPERADA=$(tr -d ":[:space:]" < "$DIGITAL_ARQ" | tr "A-F" "a-f")
+    SIGNER=$(ls -d "${ANDROID_HOME:-$LOCALAPPDATA/Android/Sdk}"/build-tools/*/apksigner* 2>/dev/null | sort -V | tail -1 || true)
+    [ -n "$SIGNER" ] || { echo "❌ apksigner não encontrado: não dá para conferir a assinatura"; exit 1; }
+    TEM=$("$SIGNER" verify --print-certs "$APK" 2>/dev/null | grep -i "SHA-256 digest" | head -1 | sed -E "s/.*digest: //" | tr -d "[:space:]")
+    [ "$TEM" = "$ESPERADA" ] || { echo "❌ O APK NÃO está assinado com a chave própria do Boraí (veio $TEM). Não publico."; exit 1; }
+    echo "✓ assinatura confere: chave própria do Boraí"
+fi
+
 TOKEN=$(printf "protocol=https\nhost=github.com\n" | git credential fill | grep "^password=" | cut -d= -f2)
 [ -n "$TOKEN" ] || { echo "❌ token do GitHub não encontrado no Git Credential Manager (faça um git push uma vez)"; exit 1; }
 
