@@ -51,28 +51,22 @@ test("régua Cidade: só a cidade escolhida; sem cidade, qualquer cidade grande"
     assert.ok(dentroDaRegua(ubatuba, "", 0));
 });
 
-test("motor, caminho misto com selo: dica de quem não é parceiro entra sem preço, sem horário e sem reserva", () => {
+test("só parceiros: dica de quem não é parceiro (OpenStreetMap, lugar aberto) nunca aparece", () => {
     const conhecido = (id) => id === "p1";
     const ops = limparOpcoes(
         [
             { group: "Hotel", placeId: "p1", name: "Parceiro", priceFrom: 500, time: "14:00", desconto: { id: "d1", titulo: "10% off" }, trajeto: { de: "Faria Lima", minutos: 8, meio: "a pé", estimado: true } },
             { group: "Hotel", placeId: "osm:9", name: "Hotel da Esquina", parceiro: false, reservavel: false, fonte: "OpenStreetMap", priceFrom: 300, time: "10:00", bairro: "Midtown" },
+            { group: "Bar", placeId: "osm:10", name: "Bar que fechou", parceiro: false },
             { group: "Hotel", placeId: "x9", name: "Parceiro que o app não conhece" },
-            { group: "Hotel", placeId: "p1b", name: "Trajeto torto", parceiro: false, trajeto: { minutos: -3, meio: "voando" } },
         ],
         conhecido,
     );
-    assert.deepEqual(ops.map((o) => o.placeId), ["p1", "osm:9", "p1b"]);
+    assert.deepEqual(ops.map((o) => o.placeId), ["p1"]);
     assert.equal(ops[0].desconto.id, "d1");
     assert.equal(ops[0].trajeto.minutos, 8);
-    const dica = ops[1];
-    assert.equal(dica.parceiro, false);
-    assert.equal(dica.reservavel, false);
-    assert.equal(dica.fonte, "OpenStreetMap");
-    assert.equal(dica.priceFrom, undefined);
-    assert.equal(dica.time, undefined);
-    assert.equal(dica.bairro, "Midtown");
-    assert.equal(ops[2].trajeto, undefined);
+    assert.ok(ops.every((o) => o.parceiro !== false));
+    assert.match(readFileSync(new URL("../services/soParceiros.ts", import.meta.url), "utf8"), /export const SO_PARCEIROS = true;/);
 });
 
 test("panorama: etapa só com dicas não conta e dica nunca vira reserva", () => {

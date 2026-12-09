@@ -20,37 +20,59 @@
  *   O motor confere o token antes de responder. Nenhuma chave fica dentro do app.
  */
 import type { ConciergeClient, ConciergeReply, ConciergeRequest } from "./types";
+import { atualizarEndereco, enderecoDoMotor, enderecoFuncionou } from "@/services/motor/endereco";
+import { semConexao } from "@/services/motor/cliente";
 
-const MOTOR_URL = process.env.EXPO_PUBLIC_BOTAI_MOTOR_URL ?? "";
 const TIMEOUT_MS = 30_000;
 
 /** Quando o login existir, devolve o token da sessão (Firebase Auth). */
 export type TokenProvider = () => Promise<string | null>;
 
+class SemConexao extends Error {}
+
+async function mandar(base: string, req: ConciergeRequest, token: string | null): Promise<ConciergeReply> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    try {
+        let res: Response;
+        try {
+            res = await fetch(`${base}/concierge/mensagem`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
+                body: JSON.stringify(req),
+                signal: controller.signal,
+            });
+        } catch {
+            throw new SemConexao("sem conexão com o motor");
+        }
+        if (semConexao(res.status)) throw new SemConexao(`motor respondeu ${res.status}`);
+        if (!res.ok) throw new Error(`motor respondeu ${res.status}`);
+        const j = (await res.json()) as ConciergeReply;
+        enderecoFuncionou(base);
+        return j;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 export function createBotaiConcierge(getToken: TokenProvider): ConciergeClient {
     return {
         name: "botai",
         async send(req: ConciergeRequest): Promise<ConciergeReply> {
-            if (!MOTOR_URL) {
-                throw new Error("EXPO_PUBLIC_BOTAI_MOTOR_URL não foi preenchido no .env");
-            }
+            const base = enderecoDoMotor();
+            if (!base) throw new Error("EXPO_PUBLIC_BOTAI_MOTOR_URL não foi preenchido no .env");
             const token = await getToken();
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
             try {
-                const res = await fetch(`${MOTOR_URL.replace(/\/$/, "")}/concierge/mensagem`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                    },
-                    body: JSON.stringify(req),
-                    signal: controller.signal,
-                });
-                if (!res.ok) throw new Error(`motor respondeu ${res.status}`);
-                return (await res.json()) as ConciergeReply;
-            } finally {
-                clearTimeout(timer);
+                return await mandar(base, req, token);
+            } catch (e) {
+                // o túnel mudou? lê o motor.json e tenta de novo no endereço novo
+                if (!(e instanceof SemConexao)) throw e;
+                const novo = await atualizarEndereco();
+                if (!novo || novo === base) throw e;
+                return mandar(novo, req, token);
             }
         },
     };

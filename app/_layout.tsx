@@ -18,6 +18,7 @@ import { useMotorStore } from "@/stores/motorStore";
 import { useFavoritosStore } from "@/stores/favoritosStore";
 import { UpdateModal } from "@/components/UpdateModal";
 import { checkForUpdate, type AppUpdateInfo } from "@/services/appUpdateService";
+import { atualizarEndereco, carregarEndereco, enderecoDoMotor } from "@/services/motor/endereco";
 
 /** Só no web em desenvolvimento: ?aviso-update=1 (ou =obrigatorio) mostra o aviso, para conferir o visual. */
 function avisoDeTeste(): AppUpdateInfo | null {
@@ -86,7 +87,17 @@ export default function RootLayout() {
         useFavoritosStore.getState().hydrate();
         // login guardado no aparelho (renova o token sozinho) e a vitrine dos parceiros de verdade
         useAuthStore.getState().restaurar();
-        useMotorStore.getState().carregarLugares();
+        // endereço do motor: o último que funcionou e o motor.json do site (o túnel muda quando o PC reinicia)
+        carregarEndereco().finally(() => useMotorStore.getState().carregarLugares());
+        // ao voltar do fundo, confere o endereço; se mudou, recarrega a vitrine
+        const sub = AppState.addEventListener("change", (st) => {
+            if (st !== "active") return;
+            const antes = enderecoDoMotor();
+            atualizarEndereco().then((agora) => {
+                if (agora !== antes) useMotorStore.getState().carregarLugares();
+            });
+        });
+        return () => sub.remove();
     }, [hydrate]);
 
     // Com a pessoa logada: pedidos, comentários e cupons dos parceiros de verdade.

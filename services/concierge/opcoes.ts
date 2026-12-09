@@ -3,6 +3,7 @@
  * Arquivo puro (sem React Native) para os testes rodarem no Node.
  */
 import type { ConciergeMessage, ConciergeOption } from "./types";
+import { SO_PARCEIROS } from "@/services/soParceiros";
 import { subtipoDoApp } from "@/services/motor/formato";
 
 export const MAX_POR_ETAPA = 3;
@@ -37,6 +38,8 @@ export function limparOpcoes(raw: unknown, lugarExiste: (id: string) => boolean)
         const group = str(o?.group, 80);
         const name = str(o?.name, 120);
         const dica = o?.parceiro === false;
+        // só parceiros (services/soParceiros.ts): a dica de quem não é parceiro fica desligada
+        if (dica && SO_PARCEIROS) continue;
         if (!placeId || !group || !name || (!dica && !lugarExiste(placeId))) continue;
         const chave = `${group}|${placeId}`;
         if (vistos.has(chave) || (porEtapa[group] ?? 0) >= MAX_POR_ETAPA || out.length >= MAX_OPCOES) continue;
