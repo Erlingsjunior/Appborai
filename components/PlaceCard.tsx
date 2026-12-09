@@ -13,21 +13,15 @@ import { Photo } from "@/components/UI";
 import { Coracao } from "@/components/Coracao";
 import { cidadeEDistancia } from "@/services/perto";
 import { linhaDoTipo, nomeDoTipo } from "@/services/tipoDoLugar";
-import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 
 const c = theme.colors;
-
-export function distanceLabel(km: number, language: string) {
-    return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString(language, { maximumFractionDigits: 1 })} km`;
-}
 
 /** Cartão do lugar na lista (desenho do PostCard da Tagged: foto em cima, borda 1px). */
 export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
     const router = useRouter();
     const { t, language } = useI18n();
     const tx = useTx();
-    // com a localização ligada, a distância de exemplo da demonstração (medida de São Paulo) não aparece
-    const comGps = usePertoStore((s) => pertoAtivo(s) === "gps");
+    // distância só quando é de verdade (Perto de mim, medida da sua posição); a da demonstração era inventada
     const perto = typeof place.pertoKm === "number" ? cidadeEDistancia(place.city, place.pertoKm, language) : "";
     return (
         <Pressable
@@ -58,12 +52,6 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
                         <Ionicons name="qr-code-outline" size={12} color={c.text.secondary} />
                         <Text style={styles.distText}>{t("comum.visitas", { n: place.visits })}</Text>
                     </View>
-                    {place.origem !== "motor" && !perto && !comGps ? (
-                        <View style={styles.dist}>
-                            <Ionicons name="navigate" size={12} color={c.text.secondary} />
-                            <Text style={styles.distText}>{distanceLabel(place.distanceKm, language)}</Text>
-                        </View>
-                    ) : null}
                 </View>
                 <View style={styles.live}>
                     <View style={styles.liveDot} />

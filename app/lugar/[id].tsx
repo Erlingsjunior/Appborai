@@ -15,7 +15,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { Sino } from "@/components/Brand/Sino";
 import { theme } from "@/constants/Theme";
 import { Avatar, Button, Card, Chip, DemoBadge, FirstHere, Photo, Stars } from "@/components/UI";
-import { distanceLabel } from "@/components/PlaceCard";
 import { MoreIdeas, NextIdea } from "@/components/NextIdea";
 import { Gallery } from "@/components/Gallery";
 import { catalogo } from "@/services/catalogo";
@@ -34,6 +33,7 @@ import { CartaoDoQr } from "@/components/CartaoDoQr";
 import { linhaDoTipo } from "@/services/tipoDoLugar";
 import { codigoValido } from "@/services/qr";
 import { horarioValido, horariosParaReservar } from "@/services/horarios";
+import { textoDistancia } from "@/services/perto";
 
 const c = theme.colors;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -209,7 +209,7 @@ export default function Lugar() {
                     {place.origem !== "motor" ? <DemoBadge style={{ marginBottom: 6 }} /> : place.exemplo ? <DemoBadge style={{ marginBottom: 6 }} texto={t("lugar.exemplo")} /> : null}
                     <Text style={styles.name}>{place.name}</Text>
                     <Text style={styles.kind}>
-                        {linhaDoTipo(place, t, place.origem !== "motor" ? distanceLabel(place.distanceKm, language) : "")}
+                        {linhaDoTipo(place, t, typeof place.pertoKm === "number" ? textoDistancia(place.pertoKm, language) : "")}
                     </Text>
                     <NotaDoLugar lugar={place} />
 

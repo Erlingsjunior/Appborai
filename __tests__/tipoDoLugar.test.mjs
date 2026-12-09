@@ -29,3 +29,13 @@ test("reserva: sempre há horário para escolher e só sai com horário de verda
     assert.match(tela, /disabled=\{!horarioValido\(slot\)\}/);
     for (const l of ["pt-BR", "en", "es"]) assert.ok(JSON.parse(readFileSync(new URL(`../i18n/${l}.json`, import.meta.url), "utf8")).reservar.escolhaHorario);
 });
+
+test("distância: só a de verdade (Perto de mim); nunca a inventada da demonstração, nunca '0 m'", () => {
+    const card = readFileSync(new URL("../components/PlaceCard.tsx", import.meta.url), "utf8");
+    const pagina = readFileSync(new URL("../app/lugar/[id].tsx", import.meta.url), "utf8");
+    for (const src of [card, pagina]) {
+        assert.doesNotMatch(src, /distanceKm/, "a distância de exemplo (medida de São Paulo) não aparece");
+        assert.doesNotMatch(src, /distanceLabel/);
+    }
+    assert.match(pagina, /typeof place\.pertoKm === "number" \? textoDistancia\(place\.pertoKm/);
+});
