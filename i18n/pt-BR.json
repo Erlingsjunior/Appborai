@@ -1012,5 +1012,46 @@
     "texto": "O Boraí só mostra negócios parceiros, conferidos de perto. Conhece um lugar bom por aí? Indique e ele pode ser o primeiro.",
     "indicar": "Indicar um lugar",
     "msgIndicar": "Conheço um lugar que combina com o Boraí: viajantes pedem reserva direto pelo app, sem intermediário. Veja como virar parceiro: {link}"
+  },
+  "agenda": {
+    "aba": "Agenda",
+    "abaQr": "Tickets QR",
+    "semanaAnterior": "Semana anterior",
+    "proximaSemana": "Próxima semana",
+    "nReservas": "{n} reservas",
+    "livre": "Dia livre",
+    "feito": "Feito",
+    "passou": "Já passou",
+    "em": {
+      "agora": "agora",
+      "min": "em {m} min",
+      "horas": "em {h}h",
+      "horasMin": "em {h}h{m}"
+    },
+    "bate": "Bate no horário com {lugar}.",
+    "apertado": "Apertado: começa menos de 30 min depois de {lugar}.",
+    "afazer": {
+      "sair": "Sair às {hora}",
+      "encontro": "Estar no ponto de encontro às {hora}",
+      "qr": "Levar o QR (está em Tickets QR)",
+      "checkin": "Fazer o check-in com o QR",
+      "confirmar": "Esperar a confirmação do lugar"
+    },
+    "pontoDeEncontro": "Ponto de encontro",
+    "verQr": "Ver QR",
+    "semPonto": "O lugar ainda não confirmou o ponto no mapa. A rota abre quando ele confirmar; até lá, use o endereço acima.",
+    "avisosTitulo": "Quer que eu te avise antes?",
+    "avisosTexto": "Eu aviso 1 hora, 30 minutos e 15 minutos antes de cada reserva confirmada, mesmo sem internet, com o botão para traçar a rota.",
+    "avisosBotao": "Quero os avisos",
+    "avisosLigados": "Avisos ligados: 1 h, 30 min e 15 min antes de cada reserva.",
+    "avisosNegados": "Os avisos estão desligados nas configurações do celular.",
+    "proximaDepois": "Depois: {lugar} · {quando}",
+    "reserva": "sua reserva"
+  },
+  "avisos": {
+    "canal": "Avisos das reservas",
+    "tracarRota": "Traçar rota",
+    "titulo": "Seu compromisso está chegando{trat}",
+    "texto": "{lugar}, às {hora}: começa {quanto}. Quer que eu trace a rota mais rápida?"
   }
 }

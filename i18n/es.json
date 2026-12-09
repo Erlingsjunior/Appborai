@@ -1012,5 +1012,46 @@
     "texto": "Boraí solo muestra negocios socios, revisados de cerca. ¿Conoces un buen lugar por ahí? Recomiéndalo y puede ser el primero.",
     "indicar": "Recomendar un lugar",
     "msgIndicar": "Conozco un lugar que encaja con Boraí: los viajeros piden reserva directo por la app, sin intermediarios. Mira cómo ser socio: {link}"
+  },
+  "agenda": {
+    "aba": "Agenda",
+    "abaQr": "Tickets QR",
+    "semanaAnterior": "Semana anterior",
+    "proximaSemana": "Próxima semana",
+    "nReservas": "{n} reservas",
+    "livre": "Día libre",
+    "feito": "Hecho",
+    "passou": "Ya pasó",
+    "em": {
+      "agora": "ahora",
+      "min": "en {m} min",
+      "horas": "en {h}h",
+      "horasMin": "en {h}h{m}"
+    },
+    "bate": "Choca en horario con {lugar}.",
+    "apertado": "Justo: empieza menos de 30 min después de {lugar}.",
+    "afazer": {
+      "sair": "Salir a las {hora}",
+      "encontro": "Estar en el punto de encuentro a las {hora}",
+      "qr": "Llevar el QR (está en Tickets QR)",
+      "checkin": "Hacer el check-in con el QR",
+      "confirmar": "Esperar la confirmación del lugar"
+    },
+    "pontoDeEncontro": "Punto de encuentro",
+    "verQr": "Ver QR",
+    "semPonto": "El lugar aún no confirmó su punto en el mapa. La ruta se abre cuando lo confirme; mientras tanto, usa la dirección de arriba.",
+    "avisosTitulo": "¿Quieres que te avise antes?",
+    "avisosTexto": "Te aviso 1 hora, 30 minutos y 15 minutos antes de cada reserva confirmada, incluso sin internet, con el botón para trazar la ruta.",
+    "avisosBotao": "Quiero los avisos",
+    "avisosLigados": "Avisos activados: 1 h, 30 min y 15 min antes de cada reserva.",
+    "avisosNegados": "Los avisos están desactivados en la configuración del celular.",
+    "proximaDepois": "Después: {lugar} · {quando}",
+    "reserva": "tu reserva"
+  },
+  "avisos": {
+    "canal": "Avisos de reservas",
+    "tracarRota": "Trazar ruta",
+    "titulo": "Tu compromiso se acerca{trat}",
+    "texto": "{lugar}, a las {hora}: empieza {quanto}. ¿Quieres que trace la ruta más rápida?"
   }
 }

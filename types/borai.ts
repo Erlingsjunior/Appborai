@@ -117,6 +117,26 @@ export type Booking = {
     naoEnviado?: boolean;
     /** nota já dada (feitas) */
     stars?: number;
+    /** início e fim com data e hora completas ("2026-12-12T19:30:00-03:00"), vindos do motor */
+    inicioEm?: string | null;
+    fimEm?: string | null;
+    duracaoMediaMin?: number | null;
+    /** o prestador vai até o cliente: o endereço é o ponto de encontro */
+    pontoDeEncontro?: boolean;
+    endereco?: Endereco | null;
+};
+
+/** Endereço do lugar. A rota só abre com o ponto confirmado no mapa (lat/lng). */
+export type Endereco = {
+    rua?: string;
+    numero?: string;
+    bairro?: string;
+    cidade?: string;
+    regiao?: string;
+    lat?: number | null;
+    lng?: number | null;
+    confirmadoNoMapa?: boolean;
+    confirmadoEm?: string | null;
 };
 
 export type DemoConversation = {

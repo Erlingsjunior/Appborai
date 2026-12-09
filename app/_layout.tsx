@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AppState, Platform, StyleSheet, View } from "react-native";
-import { Stack } from "expo-router";
+import { Stack, router } from "expo-router";
+import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -19,6 +20,45 @@ import { useFavoritosStore } from "@/stores/favoritosStore";
 import { UpdateModal } from "@/components/UpdateModal";
 import { checkForUpdate, type AppUpdateInfo } from "@/services/appUpdateService";
 import { atualizarEndereco, carregarEndereco, enderecoDoMotor } from "@/services/motor/endereco";
+import { ACAO_ROTA, prepararAvisos, sincronizarAvisos } from "@/services/avisos";
+import { rotaDaReserva } from "@/services/abrirRota";
+
+/**
+ * Toque num aviso de reserva: o botão "Traçar rota" abre o Waze/Maps direto;
+ * tocar no aviso abre a Agenda já nessa reserva. As reservas mudaram: os avisos acompanham.
+ */
+function useAvisosDasReservas() {
+    useEffect(() => {
+        if (Platform.OS === "web") return;
+        prepararAvisos();
+        const abrir = (r: Notifications.NotificationResponse | null) => {
+            const id = r?.notification.request.content.data?.bookingId;
+            if (typeof id !== "string") return;
+            const b = useBookingsStore.getState().bookings.find((x) => x.id === id);
+            if (r!.actionIdentifier === ACAO_ROTA && b) {
+                rotaDaReserva(b).then((ok) => {
+                    if (!ok) router.push({ pathname: "/reservas", params: { reserva: id } });
+                });
+                return;
+            }
+            router.push({ pathname: "/reservas", params: { reserva: id } });
+        };
+        // o app estava fechado e abriu pelo aviso
+        Notifications.getLastNotificationResponseAsync().then(abrir).catch(() => {});
+        const sub = Notifications.addNotificationResponseReceivedListener(abrir);
+        let antes = useBookingsStore.getState().bookings;
+        const fim = useBookingsStore.subscribe((st) => {
+            if (st.bookings === antes) return;
+            antes = st.bookings;
+            sincronizarAvisos();
+        });
+        sincronizarAvisos();
+        return () => {
+            sub.remove();
+            fim();
+        };
+    }, []);
+}
 
 /** Só no web em desenvolvimento: ?aviso-update=1 (ou =obrigatorio) mostra o aviso, para conferir o visual. */
 function avisoDeTeste(): AppUpdateInfo | null {
@@ -76,6 +116,7 @@ export default function RootLayout() {
     const language = useI18nStore((s) => s.language);
     const update = useAvisoDeAtualizacao(language);
     const [updateDispensado, setUpdateDispensado] = useState(false);
+    useAvisosDasReservas();
 
     useEffect(() => {
         hydrate();

@@ -8,7 +8,7 @@
  *   POST /viajante/avaliacoes, GET /viajante/comentarios só depois do QR lido
  *   POST /viajante/descontos/:id/guardar, GET /viajante/descontos
  */
-import type { Booking, Category, Cupom, Desconto, Place, Region, Txt } from "@/types/borai";
+import type { Booking, Category, Cupom, Desconto, Endereco, Place, Region, Txt } from "@/types/borai";
 
 /* ───────────── O que o motor manda ───────────── */
 
@@ -87,6 +87,11 @@ export type PedidoMotor = {
     qr?: { codigo: string; curto?: string };
     avaliado?: boolean;
     naoLidas?: number;
+    inicioEm?: string | null;
+    fimEm?: string | null;
+    duracaoMediaMin?: number | null;
+    pontoDeEncontro?: boolean;
+    endereco?: Endereco | null;
 };
 
 export type ComentarioMotor = { id: string; pedidoId: string; lugarId: string; nota: number; texto: string; em: string; publico: boolean; conselhoAoDono: boolean };
@@ -326,7 +331,22 @@ export function reservaDoPedido(p: PedidoMotor, agora: Date, base?: Booking): Bo
         ...(p.qr?.codigo ? { qr: p.qr.codigo } : { qr: undefined }),
         ...(p.estado === "sugerido" && p.sugestao ? { sugestao: { ...p.sugestao } } : { sugestao: undefined }),
         motivo: p.estado === "recusado" && p.motivo ? p.motivo : undefined,
+        inicioEm: p.inicioEm ?? null,
+        fimEm: p.fimEm ?? null,
+        duracaoMediaMin: Number.isFinite(Number(p.duracaoMediaMin)) && p.duracaoMediaMin ? Number(p.duracaoMediaMin) : null,
+        pontoDeEncontro: p.pontoDeEncontro === true,
+        endereco: p.endereco ? enderecoDoMotor(p.endereco) : (base?.endereco ?? null),
     };
+}
+
+/** Endereço do motor: só números de verdade viram coordenada; o ponto vale só se o parceiro confirmou no mapa. */
+export function enderecoDoMotor(e: Endereco): Endereco {
+    const n = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && isFinite(Number(v)) ? Number(v) : null);
+    const lat = n(e.lat);
+    const lng = n(e.lng);
+    const ok = lat !== null && lng !== null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
+    const txt = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+    return { rua: txt(e.rua), numero: txt(e.numero), bairro: txt(e.bairro), cidade: txt(e.cidade), regiao: txt(e.regiao), lat: ok ? lat : null, lng: ok ? lng : null, confirmadoNoMapa: ok && e.confirmadoNoMapa === true, confirmadoEm: txt(e.confirmadoEm) ?? null };
 }
 
 /** Junta o que o motor diz com as reservas do aparelho: atualiza as que ele conhece e traz as que faltam. */

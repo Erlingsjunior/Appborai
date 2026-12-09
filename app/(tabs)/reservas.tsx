@@ -1,8 +1,8 @@
-/** 5 · Minhas reservas — Próximas / Feitas, com o QR Code de chegada. */
+/** 5 · Minhas reservas — duas abas: Agenda (a semana e o que fazer) e Tickets QR (Próximas / Feitas, com o QR Code de chegada). */
 import React, { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useAtualizarStore } from "@/stores/atualizarStore";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import QRCode from "react-native-qrcode-svg";
 import { theme } from "@/constants/Theme";
@@ -19,6 +19,7 @@ import { rotuloDoDia } from "@/services/motor/formato";
 import { useDescontosStore } from "@/stores/descontosStore";
 import { cupomDoLugar } from "@/services/qr";
 import { situacaoHoje } from "@/services/descontos";
+import { Agenda } from "@/components/Agenda";
 
 const c = theme.colors;
 
@@ -183,6 +184,9 @@ export default function Reservas() {
     const atualizar = useAtualizarStore((s) => s.atualizar);
     const { t } = useI18n();
     const router = useRouter();
+    // veio de um aviso ("reserva") ou de outro lugar pedindo uma aba ("aba=qr")
+    const params = useLocalSearchParams<{ aba?: string; reserva?: string }>();
+    const [aba, setAba] = useState<"agenda" | "qr">(params.aba === "qr" ? "qr" : "agenda");
     const [tab, setTab] = useState<"proximas" | "feitas">("proximas");
     const bookings = useBookingsStore((s) => s.bookings);
     const sincronizar = useBookingsStore((s) => s.sincronizar);
@@ -200,12 +204,40 @@ export default function Reservas() {
     const abertoId = aberto ?? (next.find((b) => b.status === "confirmada") ?? next[0])?.id ?? "";
     const done = bookings.filter((b) => b.status === "feita");
 
-    return (
-        <Screen onRefresh={atualizar}>
+    const verQr = (id: string) => {
+        setAba("qr");
+        setTab("proximas");
+        setAberto(id);
+    };
+    const cabeca = (
+        <>
             <View style={styles.head}>
                 <Text style={styles.title}>{t("reservas.titulo")}</Text>
                 <DemoBadge />
             </View>
+            <View style={styles.abas}>
+                {(["agenda", "qr"] as const).map((k) => (
+                    <Pressable key={k} onPress={() => setAba(k)} style={[styles.aba, aba === k && styles.abaSel]} accessibilityRole="tab" accessibilityState={{ selected: aba === k }}>
+                        <Ionicons name={k === "agenda" ? "calendar-outline" : "qr-code-outline"} size={16} color={aba === k ? c.primary : c.text.secondary} />
+                        <Text style={[styles.abaTexto, aba === k && styles.abaTextoSel]}>{t(k === "agenda" ? "agenda.aba" : "agenda.abaQr")}</Text>
+                    </Pressable>
+                ))}
+            </View>
+        </>
+    );
+
+    if (aba === "agenda") {
+        return (
+            <Screen scroll={false}>
+                {cabeca}
+                <Agenda destaque={params.reserva} onVerQr={verQr} />
+            </Screen>
+        );
+    }
+
+    return (
+        <Screen onRefresh={atualizar}>
+            {cabeca}
             <View style={{ marginVertical: 14 }}>
                 <SegmentedTabs
                     tabs={[
@@ -246,6 +278,11 @@ export default function Reservas() {
 const styles = StyleSheet.create({
     esperaDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.sun },
     head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+    abas: { flexDirection: "row", gap: 22, borderBottomWidth: 1, borderBottomColor: c.border, marginTop: 10, marginBottom: 10 },
+    aba: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 10, borderBottomWidth: 2.5, borderBottomColor: "transparent", marginBottom: -1 },
+    abaSel: { borderBottomColor: c.primary },
+    abaTexto: { fontSize: 15, fontWeight: "600", color: c.text.secondary },
+    abaTextoSel: { color: c.primary },
     title: { fontFamily: theme.font.title, fontSize: theme.size.screenTitle, color: c.text.primary, letterSpacing: -0.3 },
     cardAberto: { borderColor: c.primary, borderWidth: 1.5 },
     ticketThumb: { width: 56, height: 56, borderRadius: 14 },

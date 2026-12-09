@@ -257,6 +257,8 @@ function gerarReservas(places: Place[]): Booking[] {
             detail: detalhe(p),
             code: codigo(),
             status: "confirmada" as const,
+            // a pousada ainda não confirmou o ponto no mapa: a Agenda mostra o endereço e explica, sem rota
+            endereco: p.subtype === "pousada" ? { rua: "Estrada do Pinheirinho", numero: "800", bairro: "Sertão", cidade: p.city, confirmadoNoMapa: false, lat: null, lng: null } : undefined,
         })),
         ...feitas.map((p, i) => ({
             id: `demo-bk-f${i}`,
@@ -270,7 +272,42 @@ function gerarReservas(places: Place[]): Booking[] {
             status: "feita" as const,
             stars: i < 2 ? 5 - i : undefined,
         })),
+        ...agendaDaSemana(places, pick("surf")),
     ];
+}
+
+/**
+ * Duas reservas a mais, perto de hoje, para a Agenda ter de tudo: uma já feita (QR lido) há dois dias
+ * e um almoço amanhã logo depois do surfe, na mesma cidade (horário apertado).
+ */
+function agendaDaSemana(places: Place[], surf: Place): Booking[] {
+    const hoje = new Date();
+    const em = (dias: number, h: number, m: number) => new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + dias, h, m);
+    const iso = (d: Date) => d.toISOString();
+    const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    const dm = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const lista: Booking[] = [];
+    const cafe = places.find((p) => p.subtype === "cafe" || p.subtype === "padaria") ?? places.find((p) => p.category === "comer")!;
+    const feita = em(-2, 9, 30);
+    lista.push({ id: "demo-bk-s0", placeId: cafe.id, dayLabelKey: "data", dateLabel: dm(feita), time: hhmm(feita), inicioEm: iso(feita), people: 2, detail: cafe.bookingDetail!, code: "BR-7Q4K", status: "feita" });
+    // na mesma cidade do surfe (senão o "apertado" não faria sentido)
+    const mesma = places.filter((p) => p.city === surf.city && p.id !== surf.id && p.category !== "hospedagem" && p.subtype !== surf.subtype);
+    const almoco = mesma.find((p) => p.category === "comer") ?? mesma.find((p) => p.category === "beber") ?? mesma[0] ?? surf;
+    const [h, m] = (surf.slots[surf.slots.length > 1 ? 1 : 0] ?? "10:00").split(":").map(Number);
+    const inicio = em(1, h + 2, m + 15);
+    lista.push({
+        id: "demo-bk-s1",
+        placeId: almoco.id,
+        dayLabelKey: "amanha",
+        time: hhmm(inicio),
+        inicioEm: iso(inicio),
+        duracaoMediaMin: 90,
+        people: 2,
+        detail: almoco.bookingDetail!,
+        code: "BR-3M8P",
+        status: "confirmada",
+    });
+    return lista;
 }
 
 export type DemoData = {

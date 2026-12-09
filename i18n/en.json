@@ -1012,5 +1012,46 @@
     "texto": "Boraí only shows partner businesses, checked up close. Know a good place nearby? Recommend it and it could be the first.",
     "indicar": "Recommend a place",
     "msgIndicar": "I know a place that fits Boraí: travelers request bookings straight through the app, no middleman. See how to become a partner: {link}"
+  },
+  "agenda": {
+    "aba": "Agenda",
+    "abaQr": "QR tickets",
+    "semanaAnterior": "Previous week",
+    "proximaSemana": "Next week",
+    "nReservas": "{n} bookings",
+    "livre": "Free day",
+    "feito": "Done",
+    "passou": "Past",
+    "em": {
+      "agora": "now",
+      "min": "in {m} min",
+      "horas": "in {h}h",
+      "horasMin": "in {h}h{m}"
+    },
+    "bate": "Overlaps with {lugar}.",
+    "apertado": "Tight: starts less than 30 min after {lugar}.",
+    "afazer": {
+      "sair": "Leave at {hora}",
+      "encontro": "Be at the meeting point at {hora}",
+      "qr": "Bring the QR (it's in QR tickets)",
+      "checkin": "Check in with the QR",
+      "confirmar": "Wait for the place to confirm"
+    },
+    "pontoDeEncontro": "Meeting point",
+    "verQr": "See QR",
+    "semPonto": "The place hasn't confirmed its pin on the map yet. Directions open once it does; until then, use the address above.",
+    "avisosTitulo": "Want a heads-up before?",
+    "avisosTexto": "I'll remind you 1 hour, 30 minutes and 15 minutes before each confirmed booking, even offline, with a button to get directions.",
+    "avisosBotao": "Turn on reminders",
+    "avisosLigados": "Reminders on: 1 h, 30 min and 15 min before each booking.",
+    "avisosNegados": "Reminders are turned off in the phone settings.",
+    "proximaDepois": "Next: {lugar} · {quando}",
+    "reserva": "your booking"
+  },
+  "avisos": {
+    "canal": "Booking reminders",
+    "tracarRota": "Get directions",
+    "titulo": "Your booking is coming up{trat}",
+    "texto": "{lugar}, at {hora}: starts {quanto}. Want me to plot the fastest route?"
   }
 }

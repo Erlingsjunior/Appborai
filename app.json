@@ -90,7 +90,8 @@
           "isAndroidForegroundServiceEnabled": false
         }
       ],
-      "./plugins/assinatura-release.js"
+      "./plugins/assinatura-release.js",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": false
