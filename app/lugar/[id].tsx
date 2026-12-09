@@ -31,7 +31,9 @@ import { useBookingsStore } from "@/stores/bookingsStore";
 import { CartaoDesconto } from "@/components/CartaoDesconto";
 import { unidadeDoPreco } from "@/services/concierge/panorama";
 import { CartaoDoQr } from "@/components/CartaoDoQr";
+import { linhaDoTipo } from "@/services/tipoDoLugar";
 import { codigoValido } from "@/services/qr";
+import { horarioValido, horariosParaReservar } from "@/services/horarios";
 
 const c = theme.colors;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -41,12 +43,15 @@ function BookingSheet({ place, open, onClose }: { place: Place; open: boolean; o
     const router = useRouter();
     const add = useBookingsStore((s) => s.add);
     const [day, setDay] = useState<Booking["dayLabelKey"]>("hoje");
-    const [slot, setSlot] = useState(place.slots[0]);
+    // parceiro sem horários publicados: horários comuns (o lugar confirma ou sugere outro)
+    const horarios = horariosParaReservar(place);
+    const [slot, setSlot] = useState<string | undefined>(place.slots.length ? horarios[0] : undefined);
     const [people, setPeople] = useState(2);
     // Só o preço por pessoa multiplica pelas pessoas (noite, trecho e hora, não).
     const total = place.priceFrom * (unidadeDoPreco(place.category) === "pessoa" ? people : 1);
 
     const confirm = () => {
+        if (!horarioValido(slot)) return;
         add({
             placeId: place.id,
             dayLabelKey: day,
@@ -80,7 +85,7 @@ function BookingSheet({ place, open, onClose }: { place: Place; open: boolean; o
 
                     <Text style={styles.sheetLabel}>{t("reservar.horario")}</Text>
                     <View style={styles.row}>
-                        {place.slots.map((s) => (
+                        {horarios.map((s) => (
                             <Chip key={s} label={s} selected={slot === s} onPress={() => setSlot(s)} />
                         ))}
                     </View>
@@ -113,7 +118,8 @@ function BookingSheet({ place, open, onClose }: { place: Place; open: boolean; o
                         <Text style={styles.estimateFree}>{t("reservas.semCobranca")}</Text>
                     </View>
 
-                    <Button label={t("reservar.confirmar")} icon="checkmark-circle" onPress={confirm} />
+                    {!horarioValido(slot) ? <Text style={styles.estimateFree}>{t("reservar.escolhaHorario")}</Text> : null}
+                    <Button label={t("reservar.confirmar")} icon="checkmark-circle" onPress={confirm} disabled={!horarioValido(slot)} />
                 </ScrollView>
             </View>
         </Modal>
@@ -203,8 +209,7 @@ export default function Lugar() {
                     {place.origem !== "motor" ? <DemoBadge style={{ marginBottom: 6 }} /> : place.exemplo ? <DemoBadge style={{ marginBottom: 6 }} texto={t("lugar.exemplo")} /> : null}
                     <Text style={styles.name}>{place.name}</Text>
                     <Text style={styles.kind}>
-                        {t(`subtipos.${place.subtype}`)} · {place.city}
-                        {place.origem !== "motor" ? ` · ${distanceLabel(place.distanceKm, language)}` : ""}
+                        {linhaDoTipo(place, t, place.origem !== "motor" ? distanceLabel(place.distanceKm, language) : "")}
                     </Text>
                     <NotaDoLugar lugar={place} />
 

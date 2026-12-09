@@ -458,7 +458,8 @@
     "pessoas": "Pessoas",
     "estimativa": "Cerca de {valor} no total",
     "estimativaNoite": "Cerca de {valor} por noite",
-    "confirmar": "Confirmar reserva"
+    "confirmar": "Confirmar reserva",
+    "escolhaHorario": "Escolha um horário para confirmar."
   },
   "atualizacao": {
     "titulo": "Tem Boraí novo",

@@ -14,6 +14,8 @@ import { dicasDaCidade, guiaDemo, mesmaCidade, noDestino, baseTemParceiros, nome
 import type { Place, Region } from "@/types/borai";
 import type { ConciergeClient, ConciergeMessage, ConciergeOption, ConciergePlan, ConciergeReply, ConciergeRequest, PlanItem, Trajeto } from "./types";
 import { agruparOpcoes, escolhas, ultimaComOpcoes } from "./opcoes";
+import { linhaDoTipo } from "@/services/tipoDoLugar";
+import { horariosParaReservar } from "@/services/horarios";
 import { BUSCA_DO_FOCO, dentroDaRegua, ehFoco, type RegiaoRegua } from "./foco";
 
 /** O texto que o botão "Escolher" manda. O mesmo texto é lido de volta para saber o que foi escolhido. */
@@ -190,11 +192,11 @@ function item(p: Place, prev?: PlanItem, when?: When, ownWhen?: When): PlanItem 
     const own = DIA_HOJE.has(p.category) ? "hoje" : "amanha";
     const keep = !w && prev && prev.dayKey !== "hoje";
     const dayKey = w ? w.dayKey : keep ? prev.dayKey : own;
-    const later = prev && prev.dayKey === dayKey && (!w || w.dayLabel === prev.dayLabel) ? p.slots.find((s) => s > prev.time) : undefined;
+    const later = prev && prev.dayKey === dayKey && (!w || w.dayLabel === prev.dayLabel) ? horariosParaReservar(p).find((s) => s > prev.time) : undefined;
     return {
         placeId: p.id,
-        label: `${t(`subtipos.${p.subtype}`)} · ${p.city}`,
-        time: w?.time || later || p.slots[Math.min(1, p.slots.length - 1)],
+        label: linhaDoTipo(p, t),
+        time: w?.time || later || horariosParaReservar(p)[Math.min(1, horariosParaReservar(p).length - 1)],
         dayLabel: w ? w.dayLabel : keep ? prev.dayLabel : t(dayKey === "hoje" ? "comum.hoje" : "comum.amanha"),
         dateLabel: w ? w.dateLabel : keep ? prev.dateLabel : undefined,
         dayKey,

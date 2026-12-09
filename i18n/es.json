@@ -458,7 +458,8 @@
     "pessoas": "Personas",
     "estimativa": "Unos {valor} en total",
     "estimativaNoite": "Unos {valor} por noche",
-    "confirmar": "Confirmar reserva"
+    "confirmar": "Confirmar reserva",
+    "escolhaHorario": "Elige un horario para confirmar."
   },
   "atualizacao": {
     "titulo": "Hay un Boraí nuevo",

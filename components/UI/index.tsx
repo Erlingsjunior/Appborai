@@ -41,18 +41,22 @@ type ButtonProps = {
     loading?: boolean;
     style?: StyleProp<ViewStyle>;
     compact?: boolean;
+    /** apagado e sem toque (ex.: falta escolher o horário) */
+    disabled?: boolean;
 };
 
-export function Button({ label, onPress, variant = "cheio", icon, loading, style, compact }: ButtonProps) {
+export function Button({ label, onPress, variant = "cheio", icon, loading, style, compact, disabled }: ButtonProps) {
     const fg = variant === "cheio" ? c.text.light : c.primary;
     return (
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={onPress}
-            disabled={loading}
+            disabled={loading || disabled}
+            accessibilityState={{ disabled: !!disabled }}
             style={({ pressed }) => [
                 s.btn,
+                disabled && { opacity: 0.45 },
                 compact && s.btnCompact,
                 variant === "cheio" && { backgroundColor: pressed ? c.primaryDark : c.primary },
                 variant === "contorno" && { borderWidth: 1.5, borderColor: c.primary, backgroundColor: pressed ? c.primarySoft : c.surface },

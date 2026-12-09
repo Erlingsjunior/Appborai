@@ -458,7 +458,8 @@
     "pessoas": "People",
     "estimativa": "About {valor} in total",
     "estimativaNoite": "About {valor} per night",
-    "confirmar": "Confirm booking"
+    "confirmar": "Confirm booking",
+    "escolhaHorario": "Pick a time to confirm."
   },
   "atualizacao": {
     "titulo": "A new Boraí is here",

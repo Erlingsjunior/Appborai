@@ -12,6 +12,7 @@ import { useI18n } from "@/hooks/useI18n";
 import { Photo } from "@/components/UI";
 import { Coracao } from "@/components/Coracao";
 import { cidadeEDistancia } from "@/services/perto";
+import { linhaDoTipo, nomeDoTipo } from "@/services/tipoDoLugar";
 import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 
 const c = theme.colors;
@@ -44,7 +45,7 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
             </Photo>
             <View style={styles.body}>
                 <Text style={styles.name}>{place.name}</Text>
-                <Text style={styles.kind}>{perto ? t(`subtipos.${place.subtype}`) : `${t(`subtipos.${place.subtype}`)} · ${place.city}`}</Text>
+                <Text style={styles.kind}>{perto ? nomeDoTipo(place.subtype, t, place.category) : linhaDoTipo(place, t)}</Text>
                 {/* Perto de mim: a cidade e a distância ("Rio Claro · 30 km") */}
                 {perto ? (
                     <View style={styles.dist}>

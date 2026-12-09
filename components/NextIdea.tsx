@@ -9,6 +9,7 @@ import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
 import { useConciergeStore } from "@/stores/conciergeStore";
+import { linhaDoTipo } from "@/services/tipoDoLugar";
 import type { Place } from "@/types/borai";
 
 const c = theme.colors;
@@ -116,7 +117,7 @@ export function MoreIdeas({ after }: { after: Place }) {
                         <View style={{ padding: 12, gap: 4, flex: 1 }}>
                             <Text style={styles.moreName}>{p.name}</Text>
                             <Text style={styles.moreKind}>
-                                {t(`subtipos.${p.subtype}`)} · {p.city}
+                                {linhaDoTipo(p, t)}
                             </Text>
                             <Text style={styles.text}>{tx(p.now)}</Text>
                             <View style={{ flex: 1 }} />

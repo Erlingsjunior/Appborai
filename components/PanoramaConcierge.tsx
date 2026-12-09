@@ -22,6 +22,7 @@ import { useBookingsStore } from "@/stores/bookingsStore";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { CartaoDesconto } from "@/components/CartaoDesconto";
 import { cidadeEDistancia, textoDistancia } from "@/services/perto";
+import { nomeDoTipo } from "@/services/tipoDoLugar";
 import { textoTrajeto } from "@/components/textoTrajeto";
 
 const c = theme.colors;
@@ -41,13 +42,6 @@ function Preco({ o, grande = true }: { o: ConciergeOption; grande?: boolean }) {
     );
 }
 
-/** Nome do tipo ("Traslado de aeroporto"), só quando o app conhece o tipo. */
-function nomeDoTipo(sub: string | undefined, t: (k: string) => string): string {
-    if (!sub) return "";
-    const k = `subtipos.${sub}`;
-    const v = t(k);
-    return v === k ? "" : v;
-}
 
 const UNIDADE = { noite: "porNoite", pessoa: "porPessoa", trecho: "porTrecho", hora: "porHora" } as const;
 

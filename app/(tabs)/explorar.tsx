@@ -25,6 +25,7 @@ import { useConciergeStore } from "@/stores/conciergeStore";
 import { EscolherCidade } from "@/components/EscolherCidade";
 import { ChipPerto, useRotuloPerto } from "@/components/ChipPerto";
 import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
+import { nomeDoTipo } from "@/services/tipoDoLugar";
 import { Button, Card } from "@/components/UI";
 
 const c = theme.colors;
@@ -94,7 +95,7 @@ export default function Explorar() {
             .filter((p) => (usarPerto ? true : perto === "casa" && casa ? noDestino(p, { cidade: casa }, "") : noDestino(p, cidade, region === "todas" ? "" : region)))
             .filter((p) => {
                 if (!words.length) return true;
-                const hay = norm([p.name, p.city, t(`subtipos.${p.subtype}`), t(`categorias.${p.category}`), ...p.tags.map(tx), ...p.menu.map((m) => tx(m.name))].join(" "));
+                const hay = norm([p.name, p.city, nomeDoTipo(p.subtype, t, p.category), t(`categorias.${p.category}`), ...p.tags.map(tx), ...p.menu.map((m) => tx(m.name))].join(" "));
                 return words.every((w) => hay.includes(w));
             })
             .sort((a, b) => (usarPerto ? (a.pertoKm ?? 0) - (b.pertoKm ?? 0) : b.rating - a.rating || b.visits - a.visits));
