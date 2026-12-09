@@ -1,4 +1,4 @@
-# 🔏 Cria a chave PRÓPRIA de assinatura do Boraí (app do viajante). Quem roda é o Erling, uma vez só.
+﻿# 🔏 Cria a chave PRÓPRIA de assinatura do Boraí (app do viajante). Quem roda é o Erling, uma vez só.
 #
 # - A senha é você que escolhe e digita aqui (ela não aparece na tela e não vai para o Git).
 # - A chave fica em  %USERPROFILE%\BoraiChaves\  e uma cópia em  %USERPROFILE%\Documents\BoraiChaves-copia\
