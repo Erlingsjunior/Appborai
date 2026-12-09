@@ -30,6 +30,7 @@ import { perfilVisivel } from "@/services/perfilBorai";
 import { primeiroNome } from "@/services/auth/contaTagged";
 import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 import { soDoFimDeSemana } from "@/services/perto";
+import { mesmaCidade } from "@/services/cidades";
 import { PedirLocalizacao } from "@/components/PedirLocalizacao";
 import { ChegandoNaRegiao } from "@/components/ChegandoNaRegiao";
 import { useRotuloPerto } from "@/components/ChipPerto";
@@ -89,14 +90,18 @@ export default function Inicio() {
     const pertoHoje = usePertoStore((s) => s.hoje);
     const pertoFds = usePertoStore((s) => s.fds);
     const usarPerto = perto === "gps" && pertoHoje.length > 0;
+    const casa = usePertoStore((s) => s.casa);
     const rotuloPerto = useRotuloPerto();
-    // Perto de você: só o que tem distância de verdade (a cidade grande e o parceiro do motor ainda não têm)
+    // Perto de você: com a localização, o que está até 40 km (nada? até 120 km); sem ela, com a cidade de casa,
+    // os lugares dessa cidade; sem nenhum dos dois, a vitrine de antes
     const near = useMemo(
         () =>
-            usarPerto
-                ? pertoHoje.slice(0, 8)
-                : places.filter((p) => p.region !== "cidade" && p.origem !== "motor" && p.distanceKm > 0).sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6),
-        [places, usarPerto, pertoHoje],
+            perto === "gps"
+                ? (pertoHoje.length ? pertoHoje : pertoFds).slice(0, 8)
+                : perto === "casa" && casa
+                  ? places.filter((p) => mesmaCidade(p.city, casa)).slice(0, 8)
+                  : places.filter((p) => p.region !== "cidade" && p.origem !== "motor" && p.distanceKm > 0).sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6),
+        [places, perto, casa, pertoHoje, pertoFds],
     );
     // Faixas de tema: só as que têm várias opções (nunca uma sozinha). Com o Perto de mim, primeiro o que tem perto.
     const faixas = useMemo(
@@ -262,12 +267,16 @@ export default function Inicio() {
                     {faixas.slice(0, 1).map((f) => (
                         <Faixa key={f.key} tema={f.key} lugares={f.lugares} />
                     ))}
-                    <SectionTitle title={t("inicio.perto")} action={t("inicio.verTodos")} onAction={() => router.push("/explorar")} />
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
-                        {near.map((p) => (
-                            <PlaceCard key={p.id} place={p} />
-                        ))}
-                    </ScrollView>
+                    {near.length ? (
+                        <>
+                            <SectionTitle title={t("inicio.perto")} action={t("inicio.verTodos")} onAction={() => router.push("/explorar")} />
+                            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
+                                {near.map((p) => (
+                                    <PlaceCard key={p.id} place={p} />
+                                ))}
+                            </ScrollView>
+                        </>
+                    ) : null}
                     {fimDeSemana.length >= 2 ? (
                         <View style={[styles.faixa, { marginTop: 24 }]}>
                             <View style={styles.faixaTopo}>

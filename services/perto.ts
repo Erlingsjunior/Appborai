@@ -16,6 +16,26 @@ export type Posicao = { lat: number; lng: number };
 export const RAIO_HOJE_KM = 40;
 export const RAIO_FDS_KM = 120;
 
+/** Quanto esperar por uma posição do celular antes de desistir (sem rede/GPS o pedido podia nunca voltar). */
+export const PRAZO_POSICAO_MS = 10_000;
+
+/** A promessa, ou null se passar do prazo. */
+export function comPrazo<T>(p: Promise<T>, ms: number): Promise<T | null> {
+    return new Promise((resolve, reject) => {
+        const t = setTimeout(() => resolve(null), ms);
+        p.then(
+            (v) => {
+                clearTimeout(t);
+                resolve(v);
+            },
+            (e) => {
+                clearTimeout(t);
+                reject(e);
+            },
+        );
+    });
+}
+
 /** Arredonda para 3 casas (uns 100 m): a posição exata nunca sai do aparelho. */
 export function arredondar(p: Posicao): Posicao {
     const r = (v: number) => Math.round(v * 1000) / 1000;

@@ -10,8 +10,9 @@ import * as Location from "expo-location";
 import type { Place } from "@/types/borai";
 import { chamarMotor, motorLigado } from "@/services/motor/cliente";
 import { lugarDoMotor, type LugarMotor } from "@/services/motor/formato";
-import { arredondar, corpoLugaresPerto, ordenarPorDistancia, posicaoValida, RAIO_FDS_KM, RAIO_HOJE_KM, type Posicao } from "@/services/perto";
+import { arredondar, comPrazo, corpoLugaresPerto, ordenarPorDistancia, posicaoValida, PRAZO_POSICAO_MS, RAIO_FDS_KM, RAIO_HOJE_KM, type Posicao } from "@/services/perto";
 import { getLanguage } from "@/services/i18nService";
+import { catalogo } from "@/services/catalogo";
 
 const CHAVE = "borai.perto.v1";
 
@@ -42,15 +43,24 @@ type PertoState = Guardado & {
 const salvar = (g: Guardado) => AsyncStorage.setItem(CHAVE, JSON.stringify(g)).catch(() => {});
 
 async function lerPosicao(): Promise<Posicao | null> {
-    try {
-        // a última posição conhecida é rápida e basta (aproximada); senão pede uma, com a menor precisão
-        const ultima = await Location.getLastKnownPositionAsync({ maxAge: 30 * 60_000 });
-        const p = ultima ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Lowest }));
-        const pos = p ? { lat: p.coords.latitude, lng: p.coords.longitude } : null;
-        return posicaoValida(pos) ? arredondar(pos) : null;
-    } catch {
-        return null;
+    // 1) a última posição conhecida é rápida e basta (aproximada);
+    // 2) senão pede uma com precisão média e prazo; 3) por fim o GPS, também com prazo.
+    // (A precisão "mais baixa" depende só da rede/Wi-Fi: sem ela, o pedido ficava esperando para sempre.)
+    const tentativas: (() => Promise<Location.LocationObject | null>)[] = [
+        () => Location.getLastKnownPositionAsync({ maxAge: 30 * 60_000 }),
+        () => comPrazo(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), PRAZO_POSICAO_MS),
+        () => comPrazo(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }), PRAZO_POSICAO_MS),
+    ];
+    for (const tentar of tentativas) {
+        try {
+            const p = await tentar();
+            const pos = p ? { lat: p.coords.latitude, lng: p.coords.longitude } : null;
+            if (posicaoValida(pos)) return arredondar(pos);
+        } catch {
+            // segue para a próxima tentativa
+        }
     }
+    return null;
 }
 
 async function buscarPerto(pos: Posicao, raioKm: number): Promise<Place[]> {
@@ -58,7 +68,14 @@ async function buscarPerto(pos: Posicao, raioKm: number): Promise<Place[]> {
     try {
         const r = await chamarMotor<{ lugares?: LugarMotor[] }>("/lugares/perto", { metodo: "POST", corpo: corpoLugaresPerto(pos, raioKm, getLanguage()), ms: 10_000 });
         const lista = Array.isArray(r?.lugares) ? r.lugares.filter((l) => l?.id && l?.nome) : [];
-        return ordenarPorDistancia(lista.map((l) => lugarDoMotor(l)));
+        // lugar de exemplo do motor ("demo-x") que a demonstração do aparelho já tem: usa a página completa (fotos), com a distância medida
+        return ordenarPorDistancia(
+            lista.map((l) => {
+                const lugar = lugarDoMotor(l);
+                const local = catalogo.demo && l.id.startsWith("demo-") ? catalogo.place(l.id.slice(5)) : undefined;
+                return local && local.origem !== "motor" ? { ...local, pertoKm: lugar.pertoKm } : lugar;
+            }),
+        );
     } catch {
         return [];
     }

@@ -19,7 +19,7 @@ import { CATEGORIES, type Category, type Region } from "@/types/borai";
 import { useI18n } from "@/hooks/useI18n";
 import { useTx } from "@/hooks/useTx";
 import { chamada as acharChamada, chamadasComLugares, type ChamadaKey } from "@/services/chamadas";
-import { dicasDaCidade, noDestino, baseTemParceiros, nomeDaCidade } from "@/services/cidades";
+import { dicasDaCidade, noDestino, baseTemParceiros, mesmaCidade, nomeDaCidade } from "@/services/cidades";
 import { usePrefsStore } from "@/stores/prefsStore";
 import { useConciergeStore } from "@/stores/conciergeStore";
 import { EscolherCidade } from "@/components/EscolherCidade";
@@ -78,8 +78,11 @@ export default function Explorar() {
     // Perto de mim com posição: os lugares até 40 km, do mais perto ao mais longe (vindos do motor)
     // tema vindo do Início sem nada no raio de hoje: mostra todos (a tela nunca fica vazia)
     const temaPerto = acharChamada(chamadaKey);
-    const usarPerto = perto === "gps" && pertoHoje.some((p) => !temaPerto || temaPerto.filtro(p));
-    const places = usarPerto ? pertoHoje : catalogo.places();
+    const pertoFds = usePertoStore((s) => s.fds);
+    // nada até 40 km: vale o raio do fim de semana (120 km)
+    const listaPerto = pertoHoje.some((p) => !temaPerto || temaPerto.filtro(p)) ? pertoHoje : pertoFds;
+    const usarPerto = perto === "gps";
+    const places = usarPerto ? listaPerto : catalogo.places();
     // tema do Início ("Essa noite"...) aparece na fileira só quando a pessoa veio por ele
     const chamadas = useMemo(() => {
         const base = chamadasComLugares(places);
@@ -93,7 +96,8 @@ export default function Explorar() {
             .filter((p) => !ativa || ativa.filtro(p))
             .filter((p) => cat === "todos" || p.category === cat)
             // a cidade (ou o país) é a base; a região vale perto dela
-            .filter((p) => (usarPerto ? true : perto === "casa" && casa ? noDestino(p, { cidade: casa }, "") : noDestino(p, cidade, region === "todas" ? "" : region)))
+            // sem GPS, com a cidade de casa: só os lugares dessa cidade
+            .filter((p) => (usarPerto ? true : perto === "casa" && casa ? mesmaCidade(p.city, casa) : noDestino(p, cidade, region === "todas" ? "" : region)))
             .filter((p) => {
                 if (!words.length) return true;
                 const hay = norm([p.name, p.city, nomeDoTipo(p.subtype, t, p.category), t(`categorias.${p.category}`), ...p.tags.map(tx), ...p.menu.map((m) => tx(m.name))].join(" "));
