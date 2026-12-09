@@ -1,3 +1,5 @@
+// Os testes da demonstração (desligada no app desde 09/12/2026) continuam valendo: aqui ela fica ligada.
+process.env.EXPO_PUBLIC_MODO_DEMO ??= "1";
 /**
  * Deixa o Node puro carregar os arquivos .ts do app fora do Expo (só para scripts):
  * imports sem extensão viram .ts, "@/..." aponta para a raiz e as fotos (require) viram só o nome.

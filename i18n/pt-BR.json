@@ -979,5 +979,11 @@
       "login": "Entre com a sua conta para guardar.",
       "rede": "Não consegui guardar agora. Confira a internet e tente de novo."
     }
+  },
+  "chegando": {
+    "titulo": "Ainda estamos chegando na sua região",
+    "texto": "O Boraí só mostra negócios parceiros, conferidos de perto. Conhece um lugar bom por aí? Indique e ele pode ser o primeiro.",
+    "indicar": "Indicar um lugar",
+    "msgIndicar": "Conheço um lugar que combina com o Boraí: viajantes pedem reserva direto pelo app, sem intermediário. Veja como virar parceiro: {link}"
   }
 }

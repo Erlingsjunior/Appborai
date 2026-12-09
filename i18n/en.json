@@ -979,5 +979,11 @@
       "login": "Sign in to save it.",
       "rede": "I could not save it now. Check your connection and try again."
     }
+  },
+  "chegando": {
+    "titulo": "We are still on our way to your area",
+    "texto": "Boraí only shows partner businesses, checked up close. Know a good place nearby? Recommend it and it could be the first.",
+    "indicar": "Recommend a place",
+    "msgIndicar": "I know a place that fits Boraí: travelers request bookings straight through the app, no middleman. See how to become a partner: {link}"
   }
 }

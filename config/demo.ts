@@ -15,7 +15,8 @@
  */
 
 /** Espelho da chave. Enquanto não há servidor, a demonstração vem ligada. */
-export const DEMO_PADRAO = true;
+// Decisão do Erling (09/12/2026): o Boraí mostra só parceiros. A demonstração fica desligada (o código continua).
+export const DEMO_PADRAO = false;
 
 const fromEnv = process.env.EXPO_PUBLIC_MODO_DEMO;
 

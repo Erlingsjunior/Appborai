@@ -24,3 +24,8 @@ test("motor.json: lido ao abrir, ao voltar do fundo e numa falha de rede", () =>
     assert.match(conc, /SemConexao[\s\S]*atualizarEndereco\(\)/);
     assert.doesNotMatch(conc, /process\.env\.EXPO_PUBLIC_BOTAI_MOTOR_URL/);
 });
+
+test("só parceiros: a demonstração (lugares inventados) vem desligada no app", () => {
+    assert.match(readFileSync(new URL("../config/demo.ts", import.meta.url), "utf8"), /export const DEMO_PADRAO = false;/);
+    assert.doesNotMatch(readFileSync(new URL("../.env.example", import.meta.url), "utf8"), /^EXPO_PUBLIC_MODO_DEMO=1/m);
+});

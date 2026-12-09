@@ -26,6 +26,7 @@ import { EscolherCidade } from "@/components/EscolherCidade";
 import { ChipPerto, useRotuloPerto } from "@/components/ChipPerto";
 import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 import { nomeDoTipo } from "@/services/tipoDoLugar";
+import { ChegandoNaRegiao } from "@/components/ChegandoNaRegiao";
 import { Button, Card } from "@/components/UI";
 
 const c = theme.colors;
@@ -230,13 +231,7 @@ export default function Explorar() {
                     ))}
                 </View>
             ) : !places.length ? (
-                <FirstHere
-                    icon="storefront-outline"
-                    title={t("vazio.lugaresTitulo")}
-                    text={t("vazio.lugaresTexto")}
-                    action={t("vazio.falarConcierge")}
-                    onAction={() => router.push("/concierge")}
-                />
+                <ChegandoNaRegiao />
             ) : list.length ? (
                 <View style={{ gap: 14 }}>
                     <View style={styles.countRow}>

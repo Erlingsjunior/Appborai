@@ -979,5 +979,11 @@
       "login": "Entra con tu cuenta para guardarlo.",
       "rede": "No pude guardarlo ahora. Revisa tu conexión e inténtalo de nuevo."
     }
+  },
+  "chegando": {
+    "titulo": "Todavía estamos llegando a tu región",
+    "texto": "Boraí solo muestra negocios socios, revisados de cerca. ¿Conoces un buen lugar por ahí? Recomiéndalo y puede ser el primero.",
+    "indicar": "Recomendar un lugar",
+    "msgIndicar": "Conozco un lugar que encaja con Boraí: los viajeros piden reserva directo por la app, sin intermediarios. Mira cómo ser socio: {link}"
   }
 }

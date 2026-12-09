@@ -31,6 +31,7 @@ import { primeiroNome } from "@/services/auth/contaTagged";
 import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 import { soDoFimDeSemana } from "@/services/perto";
 import { PedirLocalizacao } from "@/components/PedirLocalizacao";
+import { ChegandoNaRegiao } from "@/components/ChegandoNaRegiao";
 import { useRotuloPerto } from "@/components/ChipPerto";
 
 const c = theme.colors;
@@ -287,13 +288,7 @@ export default function Inicio() {
                     ))}
                 </>
             ) : (
-                <FirstHere
-                    icon="compass-outline"
-                    title={t("vazio.lugaresTitulo")}
-                    text={t("vazio.lugaresTexto")}
-                    action={t("vazio.falarConcierge")}
-                    onAction={() => router.push("/concierge")}
-                />
+                <ChegandoNaRegiao />
             )}
         </Screen>
     );
