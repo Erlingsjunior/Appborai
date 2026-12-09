@@ -63,13 +63,25 @@ fi
 #     Um APK com outra chave não instala por cima: nunca publicar assim.
 # ─────────────────────────────────────────────────────────────
 DIGITAL_ARQ="$(dirname "$0")/digital-viajante.txt"
+# a chave de teste do Expo, com que saíram todas as versões até a troca (0.1.0 em diante)
+FAC6="fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
+SIGNER=$(ls -d "${ANDROID_HOME:-$LOCALAPPDATA/Android/Sdk}"/build-tools/*/apksigner* 2>/dev/null | sort -V | tail -1 || true)
+[ -n "$SIGNER" ] || { echo "❌ apksigner não encontrado: não dá para conferir a assinatura"; exit 1; }
+CERTS=$("$SIGNER" verify -v --print-certs "$APK" 2>/dev/null || true)
+echo "$CERTS" | grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" || { echo "❌ assinatura v2 inválida"; exit 1; }
+# a primeira assinatura (v1/v2) tem de ser sempre a fac6: é ela que os celulares com versões antigas conhecem
+# (o apksigner só mostra a assinatura que vale no Android novo; a v2 aparece pedindo como se fosse um Android 8)
+V2=$("$SIGNER" verify --print-certs --min-sdk-version 24 --max-sdk-version 27 "$APK" 2>/dev/null | grep -m1 -i "certificate SHA-256 digest" | sed -E "s/.*digest: //" | tr -d "[:space:]")
+[ "$V2" = "$FAC6" ] || { echo "❌ O APK não carrega a chave fac6 das versões publicadas (veio $V2). Quem tem o app não instala por cima. Não publico."; exit 1; }
 if [ -f "$DIGITAL_ARQ" ]; then
+    # chave própria: tem de vir na assinatura v3, com a linhagem fac6 → própria (scripts/assinar-com-rotacao.cjs)
     ESPERADA=$(tr -d ":[:space:]" < "$DIGITAL_ARQ" | tr "A-F" "a-f")
-    SIGNER=$(ls -d "${ANDROID_HOME:-$LOCALAPPDATA/Android/Sdk}"/build-tools/*/apksigner* 2>/dev/null | sort -V | tail -1 || true)
-    [ -n "$SIGNER" ] || { echo "❌ apksigner não encontrado: não dá para conferir a assinatura"; exit 1; }
-    TEM=$("$SIGNER" verify --print-certs "$APK" 2>/dev/null | grep -i "SHA-256 digest" | head -1 | sed -E "s/.*digest: //" | tr -d "[:space:]")
-    [ "$TEM" = "$ESPERADA" ] || { echo "❌ O APK NÃO está assinado com a chave própria do Boraí (veio $TEM). Não publico."; exit 1; }
-    echo "✓ assinatura confere: chave própria do Boraí"
+    V3=$(echo "$CERTS" | grep -m1 -iE "^V3(\.[0-9])? Signer.*SHA-256 digest" | sed -E "s/.*digest: //" | tr -d "[:space:]")
+    [ -n "$V3" ] || { echo "❌ O APK não tem a assinatura v3 com rotação. Assine antes:"; echo "   node scripts/assinar-com-rotacao.cjs assinar android/app/build/outputs/apk/release/app-release.apk $APK"; exit 1; }
+    [ "$V3" = "$ESPERADA" ] || { echo "❌ A assinatura v3 NÃO é a chave própria do Boraí (veio $V3). Não publico."; exit 1; }
+    echo "✓ assinatura confere: fac6 (versões antigas) + chave própria do Boraí com linhagem"
+else
+    echo "✓ assinatura confere: fac6, a mesma das versões publicadas"
 fi
 
 TOKEN=$(printf "protocol=https\nhost=github.com\n" | git credential fill | grep "^password=" | cut -d= -f2)
