@@ -29,6 +29,8 @@ function Tocador({ video, onPrimeiroQuadro }: { video: Video; onPrimeiroQuadro: 
             contentFit="cover"
             nativeControls={false}
             allowsPictureInPicture={false}
+            // no Android, a TextureView respeita o corte do cartão (cantos e rolagem); a SurfaceView ficava borrada e parada
+            surfaceType="textureView"
             onFirstFrameRender={onPrimeiroQuadro}
         />
     );
