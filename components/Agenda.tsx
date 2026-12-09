@@ -25,7 +25,9 @@ const c = theme.colors;
 const FEITOS = "borai.agenda.feitos.v1";
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
-export function Agenda({ destaque, onVerQr }: { destaque?: string; onVerQr: (bookingId: string) => void }) {
+/** onFaixa: onde a faixa da semana está na tela (y e altura), para o arrasto de troca de aba não valer em cima dela. */
+export function Agenda({ destaque, onVerQr, onFaixa }: { destaque?: string; onVerQr: (bookingId: string) => void; onFaixa?: (r: { y: number; h: number }) => void }) {
+    const faixaRef = useRef<View>(null);
     const { t, language: lang } = useI18n();
     const bookings = useBookingsStore((s) => s.bookings);
     const [agora, setAgora] = useState(() => new Date());
@@ -137,7 +139,7 @@ export function Agenda({ destaque, onVerQr }: { destaque?: string; onVerQr: (boo
     return (
         <View style={{ flex: 1 }}>
             {/* ── faixa da semana ── */}
-            <View style={styles.faixa}>
+            <View ref={faixaRef} style={styles.faixa} onLayout={() => faixaRef.current?.measureInWindow((_x, y, _w, h) => onFaixa?.({ y, h }))}>
                 <View style={styles.faixaTopo}>
                     <Pressable onPress={() => trocarSemana(-1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("agenda.semanaAnterior")} style={styles.seta}>
                         <Ionicons name="chevron-back" size={18} color={c.primaryDark} />

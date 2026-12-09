@@ -1,6 +1,6 @@
 /** 5 · Minhas reservas — duas abas: Agenda (a semana e o que fazer) e Tickets QR (Próximas / Feitas, com o QR Code de chegada). */
-import React, { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Animated, PanResponder, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useAtualizarStore } from "@/stores/atualizarStore";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -204,6 +204,50 @@ export default function Reservas() {
     const abertoId = aberto ?? (next.find((b) => b.status === "confirmada") ?? next[0])?.id ?? "";
     const done = bookings.filter((b) => b.status === "feita");
 
+    // ── troca de aba arrastando na horizontal ──
+    // Vale só com movimento claramente horizontal, longe das beiradas (a volta do Android) e fora da faixa da semana.
+    const { width: larguraTela } = useWindowDimensions();
+    const progresso = useRef(new Animated.Value(aba === "qr" ? 1 : 0)).current; // 0 = Agenda, 1 = Tickets QR
+    const [posAbas, setPosAbas] = useState<Record<string, { x: number; w: number }>>({});
+    const faixa = useRef<{ y: number; h: number } | null>(null);
+    const abaAtual = useRef(aba);
+    abaAtual.current = aba;
+    useEffect(() => {
+        Animated.spring(progresso, { toValue: aba === "qr" ? 1 : 0, useNativeDriver: false, friction: 9, tension: 80 }).start();
+    }, [aba, progresso]);
+    const BEIRADA = 32;
+    const arrasto = useRef(
+        PanResponder.create({
+            onMoveShouldSetPanResponderCapture: (_e, g) => {
+                // x0/y0 só são preenchidos depois que o gesto é aceito: o ponto de partida é a posição atual menos o deslocamento
+                const x0 = g.moveX - g.dx;
+                const y0 = g.moveY - g.dy;
+                if (x0 < BEIRADA || x0 > larguraTela - BEIRADA) return false;
+                const f = faixa.current;
+                if (abaAtual.current === "agenda" && f && y0 >= f.y && y0 <= f.y + f.h) return false;
+                if (Math.abs(g.dx) < 18 || Math.abs(g.dx) < Math.abs(g.dy) * 2) return false;
+                // só para o lado que tem aba: na Agenda, puxar para a esquerda; nos Tickets, para a direita
+                return abaAtual.current === "agenda" ? g.dx < 0 : g.dx > 0;
+            },
+            onPanResponderMove: (_e, g) => {
+                const base = abaAtual.current === "qr" ? 1 : 0;
+                progresso.setValue(Math.min(1, Math.max(0, base - g.dx / larguraTela)));
+            },
+            onPanResponderRelease: (_e, g) => {
+                const passou = Math.abs(g.dx) > larguraTela * 0.25 || Math.abs(g.vx) > 0.5;
+                const destino = passou ? (abaAtual.current === "agenda" ? "qr" : "agenda") : abaAtual.current;
+                Animated.spring(progresso, { toValue: destino === "qr" ? 1 : 0, useNativeDriver: false, friction: 9, tension: 80 }).start();
+                if (destino !== abaAtual.current) setAba(destino);
+            },
+            onPanResponderTerminate: () => {
+                Animated.spring(progresso, { toValue: abaAtual.current === "qr" ? 1 : 0, useNativeDriver: false }).start();
+            },
+            onPanResponderTerminationRequest: () => false,
+        }),
+    ).current;
+    const a0 = posAbas.agenda;
+    const a1 = posAbas.qr;
+
     const verQr = (id: string) => {
         setAba("qr");
         setTab("proximas");
@@ -217,11 +261,24 @@ export default function Reservas() {
             </View>
             <View style={styles.abas}>
                 {(["agenda", "qr"] as const).map((k) => (
-                    <Pressable key={k} onPress={() => setAba(k)} style={[styles.aba, aba === k && styles.abaSel]} accessibilityRole="tab" accessibilityState={{ selected: aba === k }}>
+                    <Pressable key={k} onPress={() => setAba(k)} onLayout={(e) => { const { x, width } = e.nativeEvent.layout; setPosAbas((p) => (p[k]?.x === x && p[k]?.w === width ? p : { ...p, [k]: { x, w: width } })); }} style={styles.aba} accessibilityRole="tab" accessibilityState={{ selected: aba === k }}>
                         <Ionicons name={k === "agenda" ? "calendar-outline" : "qr-code-outline"} size={16} color={aba === k ? c.primary : c.text.secondary} />
                         <Text style={[styles.abaTexto, aba === k && styles.abaTextoSel]}>{t(k === "agenda" ? "agenda.aba" : "agenda.abaQr")}</Text>
                     </Pressable>
                 ))}
+                {/* o sublinhado acompanha o dedo durante o arrasto */}
+                {a0 && a1 ? (
+                    <Animated.View
+                        pointerEvents="none"
+                        style={[
+                            styles.sublinhado,
+                            {
+                                left: progresso.interpolate({ inputRange: [0, 1], outputRange: [a0.x, a1.x] }),
+                                width: progresso.interpolate({ inputRange: [0, 1], outputRange: [a0.w, a1.w] }),
+                            },
+                        ]}
+                    />
+                ) : null}
             </View>
         </>
     );
@@ -229,14 +286,17 @@ export default function Reservas() {
     if (aba === "agenda") {
         return (
             <Screen scroll={false}>
-                {cabeca}
-                <Agenda destaque={params.reserva} onVerQr={verQr} />
+                <View style={{ flex: 1 }} {...arrasto.panHandlers}>
+                    {cabeca}
+                    <Agenda destaque={params.reserva} onVerQr={verQr} onFaixa={(r) => (faixa.current = r)} />
+                </View>
             </Screen>
         );
     }
 
     return (
         <Screen onRefresh={atualizar}>
+            <View {...arrasto.panHandlers}>
             {cabeca}
             <View style={{ marginVertical: 14 }}>
                 <SegmentedTabs
@@ -271,6 +331,7 @@ export default function Reservas() {
                     <NextIdea after={catalogo.place(done[0]?.placeId ?? "")} />
                 </View>
             )}
+            </View>
         </Screen>
     );
 }
@@ -278,9 +339,9 @@ export default function Reservas() {
 const styles = StyleSheet.create({
     esperaDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.sun },
     head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-    abas: { flexDirection: "row", gap: 22, borderBottomWidth: 1, borderBottomColor: c.border, marginTop: 10, marginBottom: 10 },
+    abas: { flexDirection: "row", justifyContent: "center", gap: 36, borderBottomWidth: 1, borderBottomColor: c.border, marginTop: 10, marginBottom: 10 },
     aba: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 10, borderBottomWidth: 2.5, borderBottomColor: "transparent", marginBottom: -1 },
-    abaSel: { borderBottomColor: c.primary },
+    sublinhado: { position: "absolute", bottom: -1, height: 2.5, borderRadius: 2, backgroundColor: c.primary },
     abaTexto: { fontSize: 15, fontWeight: "600", color: c.text.secondary },
     abaTextoSel: { color: c.primary },
     title: { fontFamily: theme.font.title, fontSize: theme.size.screenTitle, color: c.text.primary, letterSpacing: -0.3 },
