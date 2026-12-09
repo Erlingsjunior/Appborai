@@ -27,6 +27,7 @@ import { ChipPerto, useRotuloPerto } from "@/components/ChipPerto";
 import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 import { nomeDoTipo } from "@/services/tipoDoLugar";
 import { ChegandoNaRegiao } from "@/components/ChegandoNaRegiao";
+import { useArrastoSurpresa } from "@/hooks/useArrastoSurpresa";
 import { Button, Card } from "@/components/UI";
 
 const c = theme.colors;
@@ -111,6 +112,8 @@ export default function Explorar() {
     const dicas = cidade && !cidade.soPais ? dicasDaCidade(cidade.cidade) : undefined;
     const comVaga = useMemo(() => [...places].sort((a, b) => b.rating - a.rating).slice(0, 3), [places]);
 
+    const arrasto = useArrastoSurpresa();
+
     const clear = () => {
         setQ("");
         setCat("todos");
@@ -119,7 +122,8 @@ export default function Explorar() {
     };
 
     return (
-        <Screen onRefresh={atualizar}>
+        <View style={{ flex: 1 }}>
+        <Screen onRefresh={atualizar} {...arrasto.panHandlers}>
             <View style={styles.head}>
                 <Text style={styles.title}>{t("explorar.titulo")}</Text>
                 <BotoesTopo />
@@ -252,6 +256,8 @@ export default function Explorar() {
                 <FirstHere icon="search-outline" title={t("explorar.nadaTitulo")} text={t("explorar.nadaTexto")} action={t("explorar.verTudo")} onAction={clear} />
             )}
         </Screen>
+        {arrasto.dica}
+        </View>
     );
 }
 

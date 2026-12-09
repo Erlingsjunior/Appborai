@@ -129,7 +129,7 @@ function BookingSheet({ place, open, onClose }: { place: Place; open: boolean; o
 }
 
 export default function Lugar() {
-    const { id: idPedido, qr, qrDesconto } = useLocalSearchParams<{ id: string; qr?: string; qrDesconto?: string }>();
+    const { id: idPedido, qr, qrDesconto, reservar } = useLocalSearchParams<{ id: string; qr?: string; qrDesconto?: string; reservar?: string }>();
     const id = idDaDemonstracao(idPedido, catalogo.demo, (x) => catalogo.place(x)?.origem !== "motor" && catalogo.place(x) !== undefined);
     // parceiro de verdade: a página completa (fotos, descontos, comentários) vem do motor
     useMotorStore((s) => s.paginas[id ?? ""]);
@@ -150,6 +150,10 @@ export default function Lugar() {
     const emFoco = useIsFocused();
     // lugar de exemplo do motor: dá para ver, não dá para reservar
     const reservavel = place?.reservavel !== false;
+    // veio do "Quero esse" da saída surpresa: abre direto o pedido de reserva (a pessoa ainda confere e confirma)
+    useEffect(() => {
+        if (reservar === "1" && place && reservavel) setSheet(true);
+    }, [reservar, place?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const back = () => (router.canGoBack() ? router.back() : router.replace("/inicio"));
 

@@ -28,6 +28,7 @@ import { usePrefsStore } from "@/stores/prefsStore";
 import { usePerfilStore } from "@/stores/perfilStore";
 import { perfilVisivel } from "@/services/perfilBorai";
 import { primeiroNome } from "@/services/auth/contaTagged";
+import { useArrastoSurpresa } from "@/hooks/useArrastoSurpresa";
 import { pertoAtivo, usePertoStore } from "@/stores/pertoStore";
 import { soDoFimDeSemana } from "@/services/perto";
 import { mesmaCidade } from "@/services/cidades";
@@ -71,6 +72,7 @@ export default function Inicio() {
     const [text, setText] = useState("");
     const { width } = useWindowDimensions();
     const pergunta = dividirPergunta(t("inicio.pergunta"));
+    const arrasto = useArrastoSurpresa();
     const verbos = tList("inicio.verbos");
     // A 1ª linha da pergunta ("Já decidiu o que vai") cabe inteira depois do recuo, em qualquer língua:
     // em tela estreita a letra diminui um pouco (até 20), em vez de sobrar uma palavra sozinha embaixo.
@@ -131,7 +133,8 @@ export default function Inicio() {
 
     return (
         // Campo do concierge fixo no alto enquanto a tela rola (2º filho do ScrollView)
-        <Screen stickyHeaderIndices={[1]} onRefresh={atualizar}>
+        <View style={{ flex: 1 }}>
+        <Screen stickyHeaderIndices={[1]} onRefresh={atualizar} {...arrasto.panHandlers}>
             <View>
             {/* Topo: tudo aqui faz algo ao toque. Marca à esquerda, conversa com o concierge à direita. */}
             <View style={styles.top}>
@@ -213,6 +216,23 @@ export default function Inicio() {
                 </Pressable>
             </View>
             </View>
+
+            {/* Saída surpresa: uma saída pronta para agora, sem perguntas (também abre arrastando a tela para a direita) */}
+            <Pressable
+                onPress={() => router.push("/surpresa")}
+                style={({ pressed }) => [styles.surpresa, pressed && { opacity: 0.92 }]}
+                accessibilityRole="button"
+                accessibilityHint={t("surpresa.botaoDica")}
+            >
+                <View style={styles.surpresaSino}>
+                    <Sino size={26} color="#0D2B3E" strokeWidth={2.2} />
+                </View>
+                <View style={{ flex: 1 }}>
+                    <Text style={styles.surpresaTitulo}>{t("surpresa.botao")}</Text>
+                    <Text style={styles.surpresaDica}>{t("surpresa.botaoDica")}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={22} color="#fff" />
+            </Pressable>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
                 {ready.length
@@ -300,6 +320,8 @@ export default function Inicio() {
                 <ChegandoNaRegiao />
             )}
         </Screen>
+        {arrasto.dica}
+        </View>
     );
 }
 
@@ -362,6 +384,10 @@ const styles = StyleSheet.create({
     askInput: { flex: 1, fontSize: 15, color: c.text.primary, height: "100%" },
     send: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.primary, alignItems: "center", justifyContent: "center" },
     chips: { gap: 8, paddingVertical: 14, paddingRight: 16 },
+    surpresa: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#0D2B3E", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 14, marginTop: 6 },
+    surpresaSino: { width: 46, height: 46, borderRadius: 23, backgroundColor: c.sun, alignItems: "center", justifyContent: "center" },
+    surpresaTitulo: { color: "#fff", fontFamily: theme.font.title, fontSize: 17 },
+    surpresaDica: { color: "rgba(255,255,255,0.88)", fontSize: 13, marginTop: 2 },
     shortcutsScroll: { marginHorizontal: -16, marginBottom: 18, flexGrow: 0 },
     shortcuts: { flexDirection: "row", gap: 4, paddingHorizontal: 12 },
     shortcut: { alignItems: "center", gap: 6, paddingVertical: 6, paddingHorizontal: 0, borderRadius: theme.borderRadius.md, width: 80 },
