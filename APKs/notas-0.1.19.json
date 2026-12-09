@@ -1,0 +1,17 @@
+{
+  "pt": [
+    "Perto de mim de verdade: mostra o que está a até 40 km de você (ou 120 km no fim de semana)",
+    "Sem localização, mostra os lugares da cidade que você escolheu",
+    "A localização não trava mais quando o celular está sem rede"
+  ],
+  "en": [
+    "Near me for real: shows what is within 40 km of you (or 120 km for the weekend)",
+    "Without location, it shows places in the city you chose",
+    "Location no longer gets stuck when the phone has no network"
+  ],
+  "es": [
+    "Cerca de mí de verdad: muestra lo que está a hasta 40 km de ti (o 120 km el fin de semana)",
+    "Sin ubicación, muestra los lugares de la ciudad que elegiste",
+    "La ubicación ya no se queda trabada cuando el celular no tiene red"
+  ]
+}
