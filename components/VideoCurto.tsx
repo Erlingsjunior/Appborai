@@ -15,7 +15,7 @@ import type { VideoCurto as Video } from "@/types/borai";
 const fonteDoVideo = (f: string | number): VideoSource => (typeof f === "number" ? f : { uri: f });
 const fonteDaCapa = (f: string | number | undefined): ImageSourcePropType | undefined => (f === undefined ? undefined : typeof f === "number" ? f : { uri: f });
 
-function Tocador({ video, onPrimeiroQuadro }: { video: Video; onPrimeiroQuadro: () => void }) {
+function Tocador({ video, w, h, onPrimeiroQuadro }: { video: Video; w: number; h: number; onPrimeiroQuadro: () => void }) {
     const player = useVideoPlayer(fonteDoVideo(video.fonte), (p) => {
         p.loop = true;
         p.muted = true;
@@ -25,7 +25,8 @@ function Tocador({ video, onPrimeiroQuadro }: { video: Video; onPrimeiroQuadro: 
     return (
         <VideoView
             player={player}
-            style={StyleSheet.absoluteFill}
+            // tamanho exato, em números: com absoluteFill a view nativa nascia maior que o cartão e mostrava só um canto ampliado
+            style={{ position: "absolute", left: 0, top: 0, width: w, height: h }}
             contentFit="cover"
             nativeControls={false}
             allowsPictureInPicture={false}
@@ -38,13 +39,21 @@ function Tocador({ video, onPrimeiroQuadro }: { video: Video; onPrimeiroQuadro: 
 
 export function VideoCurto({ video, tocar, style }: { video: Video; tocar: boolean; style?: StyleProp<ViewStyle> }) {
     const [pronto, setPronto] = useState(false);
+    const [tam, setTam] = useState<{ w: number; h: number } | null>(null);
     useEffect(() => {
         if (!tocar) setPronto(false);
     }, [tocar]);
     const capa = fonteDaCapa(video.capa);
     return (
-        <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
-            {tocar ? <Tocador key={video.id} video={video} onPrimeiroQuadro={() => setPronto(true)} /> : null}
+        <View
+            style={[StyleSheet.absoluteFill, style]}
+            pointerEvents="none"
+            onLayout={(e) => {
+                const { width, height } = e.nativeEvent.layout;
+                if (width > 0 && height > 0 && (width !== tam?.w || height !== tam?.h)) setTam({ w: width, h: height });
+            }}
+        >
+            {tocar && tam ? <Tocador key={`${video.id}:${tam.w}x${tam.h}`} video={video} w={tam.w} h={tam.h} onPrimeiroQuadro={() => setPronto(true)} /> : null}
             {/* a capa fica por cima até o primeiro quadro aparecer (sem tela preta) */}
             {capa && !pronto ? <Image source={capa} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
         </View>
