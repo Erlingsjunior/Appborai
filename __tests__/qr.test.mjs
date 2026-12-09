@@ -64,3 +64,15 @@ test("qr: App Link do appborai.com/q/ e textos nos 3 idiomas", () => {
         assert.ok(j.qr.naReserva.includes("{titulo}"));
     }
 });
+
+test("login de teste: só com o motor na própria máquina", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("../services/auth/taggedAuth.ts", import.meta.url), "utf8");
+    const corpo = src.match(/export function modoTeste[\s\S]*?\n\}/)[0].replace(/export function modoTeste\(uid: string \| undefined, motor: string \| undefined\): string \| null/, "return function (uid, motor)");
+    const modoTeste = new Function(corpo + "")();
+    assert.equal(modoTeste("viajante-teste", "http://10.0.2.2:3011"), "viajante-teste");
+    assert.equal(modoTeste("viajante-teste", "http://localhost:3011/"), "viajante-teste");
+    assert.equal(modoTeste("viajante-teste", "https://motor.exemplo.com"), null, "motor de verdade: nunca");
+    assert.equal(modoTeste("", "http://10.0.2.2:3011"), null);
+    assert.equal(modoTeste(undefined, undefined), null);
+});

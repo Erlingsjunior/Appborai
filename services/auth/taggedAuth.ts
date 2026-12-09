@@ -37,6 +37,18 @@ const PROJECT_ID = process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID ?? "";
 export const loginDeVerdade = !!API_KEY && !!PROJECT_ID;
 
 const CHAVE = "borai.sessao.v1";
+
+/**
+ * APK de TESTE (só emulador, nunca publicado): EXPO_PUBLIC_TESTE_UID entra logado como "teste:<uid>".
+ * Só vale com o motor na própria máquina (localhost ou 10.0.2.2, a cópia de teste): no motor de verdade, nunca.
+ */
+export const loginDeTeste = modoTeste(process.env.EXPO_PUBLIC_TESTE_UID, process.env.EXPO_PUBLIC_BOTAI_MOTOR_URL);
+export function modoTeste(uid: string | undefined, motor: string | undefined): string | null {
+    const u = (uid ?? "").trim();
+    if (!/^[A-Za-z0-9_-]{3,64}$/.test(u)) return null;
+    return /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2):\d+\/?$/.test((motor ?? "").trim()) ? u : null;
+}
+const usuarioDeTeste = (uid: string): BoraiUser => ({ uid, name: "Viajante de teste", email: "", handle: "teste" });
 let sessao: Sessao<BoraiUser> | null = null;
 let renovando: Promise<string | null> | null = null;
 
@@ -52,6 +64,7 @@ async function guardar(s: Sessao<BoraiUser> | null) {
 
 /** Ao abrir o app: devolve a pessoa da sessão guardada (ou null se precisa entrar de novo). */
 export async function restaurarSessao(): Promise<BoraiUser | null> {
+    if (loginDeTeste) return usuarioDeTeste(loginDeTeste);
     if (!loginDeVerdade) return null;
     try {
         const txt = await AsyncStorage.getItem(CHAVE);
@@ -158,6 +171,7 @@ export async function sendPasswordReset(email: string): Promise<void> {
 
 /** Token da sessão para o motor conferir quem pede. Só existe com o login de verdade. Renova sozinho perto de vencer. */
 export async function getSessionToken(): Promise<string | null> {
+    if (loginDeTeste) return `teste:${loginDeTeste}`;
     if (!sessao) return null;
     if (!precisaRenovar(sessao)) return sessao.idToken;
     const novo = await renovar();
