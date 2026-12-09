@@ -19,6 +19,7 @@ import { MoreIdeas, NextIdea } from "@/components/NextIdea";
 import { Gallery } from "@/components/Gallery";
 import { catalogo } from "@/services/catalogo";
 import { useMotorStore } from "@/stores/motorStore";
+import { idDaDemonstracao } from "@/services/idDemonstracao";
 import { Coracao } from "@/components/Coracao";
 import { pontosDoParceiroDemo } from "@/services/pontuacao";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
@@ -127,7 +128,8 @@ function BookingSheet({ place, open, onClose }: { place: Place; open: boolean; o
 }
 
 export default function Lugar() {
-    const { id, qr, qrDesconto } = useLocalSearchParams<{ id: string; qr?: string; qrDesconto?: string }>();
+    const { id: idPedido, qr, qrDesconto } = useLocalSearchParams<{ id: string; qr?: string; qrDesconto?: string }>();
+    const id = idDaDemonstracao(idPedido, catalogo.demo, (x) => catalogo.place(x)?.origem !== "motor" && catalogo.place(x) !== undefined);
     // parceiro de verdade: a página completa (fotos, descontos, comentários) vem do motor
     useMotorStore((s) => s.paginas[id ?? ""]);
     useEffect(() => {
