@@ -55,7 +55,9 @@ export function VideoCurto({ video, tocar, style }: { video: Video; tocar: boole
         >
             {tocar && tam ? <Tocador key={`${video.id}:${tam.w}x${tam.h}`} video={video} w={tam.w} h={tam.h} onPrimeiroQuadro={() => setPronto(true)} /> : null}
             {/* a capa fica por cima até o primeiro quadro aparecer (sem tela preta) */}
-            {capa && !pronto ? <Image source={capa} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+            {/* só depois de medir, no tamanho exato e com resizeMethod scale: medida 0 no começo fazia o Android
+                reduzir a capa a quase nada e ampliar de volta (borrada) */}
+            {capa && !pronto && tam ? <Image source={capa} style={{ position: "absolute", left: 0, top: 0, width: tam.w, height: tam.h }} resizeMode="cover" resizeMethod="scale" /> : null}
         </View>
     );
 }
