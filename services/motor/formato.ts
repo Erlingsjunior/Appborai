@@ -9,6 +9,7 @@
  *   POST /viajante/descontos/:id/guardar, GET /viajante/descontos
  */
 import type { Booking, Category, Cupom, Desconto, Endereco, Place, Region, Txt } from "@/types/borai";
+import { limiteDeVideos, videosDoMotor } from "@/services/videos";
 
 /* ───────────── O que o motor manda ───────────── */
 
@@ -50,6 +51,8 @@ export type EstrelasMotor = { media?: number | null; total?: number; novo?: bool
 export type PaginaMotor = LugarMotor & {
     descricao?: string;
     fotos?: { url: string; ordem?: number }[];
+    /** vídeos curtos (id, url, capa, duracaoMs, item); [] quando não tem */
+    videos?: unknown;
     horarios?: { dias?: string; abre?: string; fecha?: string }[];
     /** lugares de exemplo mandam um horário só */
     horario?: { abre?: string; fecha?: string };
@@ -188,6 +191,7 @@ export function lugarDoMotor(l: LugarMotor, p?: PaginaMotor | null): Place {
     const fotos = [...(p?.fotos ?? [])].sort((a, b) => num(a.ordem) - num(b.ordem)).map((f) => fotoValida(f.url)).filter((u): u is string => !!u);
     const capa = fotoValida(l.foto) ?? fotos[0];
     const h = p?.horarios?.[0] ?? p?.horario;
+    const videos = videosDoMotor(p?.videos, limiteDeVideos(p?.tipo ?? l.tipo, category));
     return {
         id: l.id,
         name: (p?.nome ?? l.nome ?? "").trim(),
@@ -208,6 +212,7 @@ export function lugarDoMotor(l: LugarMotor, p?: PaginaMotor | null): Place {
         tags: (p?.tags ?? []).filter((s) => typeof s === "string" && s.trim()).map((s) => txt(s)),
         ...(capa ? { photoKey: capa } : {}),
         ...(fotos.length ? { gallery: fotos } : {}),
+        ...(videos.length ? { videos } : {}),
         colors: CORES[category],
         reviews: [],
         slots: (p?.slots ?? []).filter((s) => /^\d{2}:\d{2}$/.test(s)),

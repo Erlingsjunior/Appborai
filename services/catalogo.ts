@@ -9,8 +9,10 @@
  */
 import type { FotoRef } from "@/components/UI/FocusImage";
 import { MODO_DEMO } from "@/config/demo";
-import type { Booking, Desconto, DemoConversation, Place, Traveller, Txt } from "@/types/borai";
+import type { Booking, Desconto, DemoConversation, Place, Traveller, Txt, VideoCurto } from "@/types/borai";
 import { perfilDaPessoa } from "@/services/perfil";
+import { VIDEOS_DEMO } from "@/demo";
+import { limiteDeVideos } from "@/services/videos";
 import { CONVERSAS_PRONTAS, descontosDemo, FOTOS, FOTOS_FOCO, FOTOS_MEDIDAS, gerarDemo, paginaDemo } from "@/demo";
 import { respondeRapido } from "@/services/concierge/panorama";
 import { fotoValida, paginaDoMotor, type PaginaMotor } from "@/services/motor/formato";
@@ -115,6 +117,13 @@ export const catalogo = {
         const medida = FOTOS_MEDIDAS[key];
         if (!source || !medida) return undefined;
         return { source, width: medida[0], height: medida[1], focus: FOTOS_FOCO[key] };
+    },
+
+    /** Vídeos curtos do lugar: os do motor; na demonstração, os do tipo do lugar (até o limite do tipo). */
+    videos(place: Place): VideoCurto[] {
+        if (place.origem === "motor") return place.videos ?? [];
+        if (!demo) return [];
+        return (VIDEOS_DEMO[place.subtype] ?? []).slice(0, limiteDeVideos(undefined, place.category));
     },
 
     /** Fotos da galeria do lugar (capa primeiro), só as que existem no banco. */

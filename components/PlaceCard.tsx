@@ -10,6 +10,7 @@ import { useTx } from "@/hooks/useTx";
 import { CATEGORY_ICON } from "@/constants/categoryIcons";
 import { useI18n } from "@/hooks/useI18n";
 import { Photo } from "@/components/UI";
+import { VideoNaLista } from "@/components/VideoCurto";
 import { Coracao } from "@/components/Coracao";
 import { cidadeEDistancia } from "@/services/perto";
 import { linhaDoTipo, nomeDoTipo } from "@/services/tipoDoLugar";
@@ -22,6 +23,7 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
     const { t, language } = useI18n();
     const tx = useTx();
     // distância só quando é de verdade (Perto de mim, medida da sua posição); a da demonstração era inventada
+    const video = catalogo.videos(place)[0];
     const perto = typeof place.pertoKm === "number" ? cidadeEDistancia(place.city, place.pertoKm, language) : "";
     return (
         <Pressable
@@ -31,6 +33,8 @@ export function PlaceCard({ place, wide }: { place: Place; wide?: boolean }) {
             style={({ pressed }) => [styles.card, wide ? { width: "100%" } : { width: 220 }, pressed && { opacity: 0.92 }]}
         >
             <Photo colors={place.colors} foto={catalogo.photo(place.photoKey)} icon={CATEGORY_ICON[place.category]} height={wide ? 150 : 120} radius={0}>
+                {/* o primeiro vídeo do lugar toca no cartão quando ele passa pela faixa do meio da tela */}
+                {video ? <VideoNaLista video={video} /> : null}
                 <View style={styles.badge}>
                     <Text style={styles.badgeText}>{t(`categorias.${place.category}`)}</Text>
                 </View>

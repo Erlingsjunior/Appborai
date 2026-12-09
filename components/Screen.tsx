@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewProps } fr
 import { SafeAreaView } from "react-native-safe-area-context";
 import { theme } from "@/constants/Theme";
 import { TAB_BAR_SPACE, onScrollHideTabBar } from "@/stores/tabBarStore";
+import { conferirFaixa } from "@/stores/videoFaixaStore";
 
 /**
  * Fundo da tela + área segura + rolagem. Miolo com 16px de margem.
@@ -40,7 +41,10 @@ export function Screen({
                     contentContainerStyle={[padded && styles.pad, { paddingBottom: TAB_BAR_SPACE }]}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
-                    onScroll={onScrollHideTabBar}
+                    onScroll={(e) => {
+                        onScrollHideTabBar(e);
+                        conferirFaixa(); // vídeo que entrou ou saiu da faixa do meio
+                    }}
                     scrollEventThrottle={16}
                     refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={puxou} tintColor={theme.colors.primary} colors={[theme.colors.primary]} /> : undefined}
                     {...rest}

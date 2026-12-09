@@ -60,6 +60,8 @@ export type Place = {
     photoKey?: string;
     /** Galeria do lugar (chaves de foto); a primeira é a capa. */
     gallery?: string[];
+    /** vídeos curtos (motor); na demonstração vêm do catálogo pelo tipo do lugar */
+    videos?: VideoCurto[];
     /** cores do desenho que aparece enquanto não há foto */
     colors: [string, string, string];
     reviews: Review[];
@@ -124,6 +126,17 @@ export type Booking = {
     /** o prestador vai até o cliente: o endereço é o ponto de encontro */
     pontoDeEncontro?: boolean;
     endereco?: Endereco | null;
+};
+
+/** Vídeo curto do lugar (3 a 7 s, sem som). `fonte` e `capa`: endereço do motor ou arquivo do app (require). */
+export type VideoCurto = {
+    id: string;
+    fonte: string | number;
+    /** foto parada mostrada antes de tocar */
+    capa?: string | number;
+    duracaoMs?: number;
+    /** nome do quarto/casa ("o que oferece"), quando o vídeo é de um deles */
+    item?: string;
 };
 
 /** Endereço do lugar. A rota só abre com o ponto confirmado no mapa (lat/lng). */

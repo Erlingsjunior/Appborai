@@ -11,6 +11,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NotaDoLugar } from "@/components/Estrelas";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useIsFocused } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { Sino } from "@/components/Brand/Sino";
 import { theme } from "@/constants/Theme";
@@ -144,6 +145,9 @@ export default function Lugar() {
     const send = useConciergeStore((s) => s.send);
     const [sheet, setSheet] = useState(false);
     const [allReviews, setAllReviews] = useState(false);
+    // o vídeo do topo só toca com o topo à vista e a tela em foco (abriu outra tela por cima: para)
+    const [topoAVista, setTopoAVista] = useState(true);
+    const emFoco = useIsFocused();
     // lugar de exemplo do motor: dá para ver, não dá para reservar
     const reservavel = place?.reservavel !== false;
 
@@ -191,8 +195,8 @@ export default function Lugar() {
 
     return (
         <SafeAreaView style={styles.safe} edges={["bottom"]}>
-            <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-                <Gallery sources={catalogo.gallery(place)} colors={place.colors} icon={CATEGORY_ICON[place.category]} height={280}>
+            <ScrollView contentContainerStyle={{ paddingBottom: 24 }} onScroll={(e) => setTopoAVista(e.nativeEvent.contentOffset.y < 140)} scrollEventThrottle={64}>
+                <Gallery sources={catalogo.gallery(place)} videos={catalogo.videos(place)} tocar={topoAVista && emFoco} colors={place.colors} icon={CATEGORY_ICON[place.category]} height={280}>
                     <SafeAreaView edges={["top"]} style={styles.topBar}>
                         <Pressable onPress={back} style={styles.round} accessibilityRole="button" accessibilityLabel={t("comum.voltar")}>
                             <Ionicons name="chevron-back" size={22} color={c.text.primary} />
