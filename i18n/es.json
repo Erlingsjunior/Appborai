@@ -1085,7 +1085,8 @@
       "favorito": "de tus favoritos",
       "musica": "música en vivo",
       "semPressa": "sin prisa",
-      "cultura": "cultura pública"
+      "cultura": "cultura pública",
+      "material": "material incluido"
     },
     "conferir": "Revisa el horario antes de salir",
     "siteOficial": "Sitio oficial",
@@ -1110,6 +1111,7 @@
     "horas": "{h}h{m}",
     "distM": "{n} m",
     "distKm": "{n} km",
-    "tagAmanha": "Salida sorpresa · mañana"
+    "tagAmanha": "Salida sorpresa · mañana",
+    "semParceiros": "Por aquí todavía estamos llegando"
   }
 }

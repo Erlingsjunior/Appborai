@@ -14,8 +14,14 @@ test("faixa de gasto: sem histórico é baixa (valor acessível); só a faixa sa
     assert.equal(faixaDeGasto([40, 60]), "baixa");
     assert.equal(faixaDeGasto([120, 140]), "media");
     assert.equal(faixaDeGasto([300, 250]), "alta");
-    const corpo = corpoDaSurpresa({ ...ctx(17), faixa: faixaDeGasto([120, 140]), lang: "pt" });
+    const corpo = corpoDaSurpresa({ ...ctx(17, { reservados: ["x1"] }), faixa: faixaDeGasto([120, 140]), lang: "pt", subtipoDe: () => "pub" });
     assert.equal(corpo.faixaGasto, "media");
+    assert.deepEqual(corpo.reservados, [{ id: "x1", subtipo: "pub" }]);
+    assert.equal(corpo.quando, "2026-12-09T17:20");
+    assert.equal(corpo.cidade, "São Paulo");
+    assert.ok(!("lat" in corpo), "sem localização não manda lat/lng");
+    assert.ok(!("faixaGasto" in corpoDaSurpresa({ ...ctx(17), lang: "pt" })), "sem histórico não manda a faixa");
+    assert.deepEqual(corpoDaSurpresa({ ...ctx(17, { ajustes: { companhia: "acompanhado", clima: "agito" } }), lang: "pt" }).ajustes, { clima: "agito", acompanhado: true });
     assert.ok(!JSON.stringify(corpo).includes("140"), "o valor das compras não vai para o motor");
 });
 
@@ -105,12 +111,15 @@ test("resposta do motor: parceiro e cultura pública (sem reserva, com link e 'c
             paradas: [
                 { lugarId: "cultura:sp-123", tipo: "cultura", nome: "Casa de Cultura", horaSugerida: "17:45", duracaoMin: 60, distanciaKm: 0.9, gratuito: true, link: "https://exemplo.gov.br", conferirAntes: true, lat: -23.4, lng: -45.1 },
                 { lugarId: "p1", nome: "Cozinha", horaSugerida: "19:30", precoMedioPessoa: 55, novidade: true },
+                { lugarId: "p2", nome: "Remo", horaSugerida: "21:00", precoMedioPessoa: 80, selos: ["material incluso"], reservavel: false },
                 { nome: "sem id" },
             ],
         },
         {},
     );
-    assert.equal(s.paradas.length, 2);
+    assert.equal(s.paradas.length, 3);
+    assert.equal(s.paradas[2].selo, "material");
+    assert.equal(s.paradas[2].reservavel, false);
     const c = s.paradas[0];
     assert.equal(c.tipo, "cultura");
     assert.equal(c.reservavel, false);

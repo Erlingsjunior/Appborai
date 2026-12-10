@@ -20,12 +20,13 @@ import { useFavoritosStore } from "@/stores/favoritosStore";
 import { useBookingsStore } from "@/stores/bookingsStore";
 import { usePertoStore } from "@/stores/pertoStore";
 import { usePrefsStore } from "@/stores/prefsStore";
-import { chamarMotor, motorLigado } from "@/services/motor/cliente";
+import { chamarMotor, ErroDoMotor, motorLigado } from "@/services/motor/cliente";
 import { abrirRota } from "@/services/abrirRota";
 import {
     CHIPS,
     aplicarChip,
     chipLigado,
+    cidadeDeReferencia,
     cidadeMaisPerto,
     corpoDaSurpresa,
     faixaDeGasto,
@@ -39,6 +40,17 @@ import {
     type Surpresa,
 } from "@/services/surpresa";
 import type { Txt } from "@/types/borai";
+import { idDaDemonstracao } from "@/services/idDemonstracao";
+
+/** Ids do motor para os lugares de teste vêm como "demo-<id>": no modo demonstração viram o id do catálogo. */
+/** E o contrário: no modo demonstração manda os dois jeitos do id, para o motor reconhecer. */
+const comDemo = (ids: string[]) => (catalogo.demo ? [...new Set(ids.flatMap((id) => [id, `demo-${id}`]))] : ids);
+
+const doCatalogo = (s: Surpresa | null): Surpresa | null =>
+    s && {
+        ...s,
+        paradas: s.paradas.map((p) => (p.tipo === "parceiro" ? { ...p, lugarId: idDaDemonstracao(p.lugarId, catalogo.demo, (x) => catalogo.place(x) !== undefined) } : p)),
+    };
 
 const c = theme.colors;
 const MARINHO = "#0D2B3E";
@@ -65,6 +77,7 @@ const SELO_ICONE: Record<string, keyof typeof Ionicons.glyphMap> = {
     musica: "musical-notes",
     semPressa: "cafe-outline",
     cultura: "library-outline",
+    material: "construct-outline",
 };
 
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -84,6 +97,8 @@ export default function SaidaSurpresa() {
     const [surpresa, setSurpresa] = useState<Surpresa | null>(null);
     const [ajustes, setAjustes] = useState<Ajustes>({});
     const [aviso, setAviso] = useState<string | null>(null);
+    // o motor respondeu que ainda não há parceiros suficientes por perto (a frase vem dele)
+    const [semParceiros, setSemParceiros] = useState<string | null>(null);
     const vistos = useRef<string[]>([]);
     // reservas que já existiam ao abrir: as novas, destes lugares, aparecem como "reserva pedida"
     const antes = useRef(new Set(useBookingsStore.getState().bookings.map((b) => b.id)));
@@ -106,15 +121,22 @@ export default function SaidaSurpresa() {
         async (a: Ajustes, primeira: boolean) => {
             setFase("preparando");
             setAviso(null);
+            setSemParceiros(null);
             const ctx = contexto(a);
             const pedir = async (): Promise<Surpresa | null> => {
                 if (motorLigado) {
+                    // o motor precisa de um lugar: a posição, a cidade escolhida ou, sem elas, a cidade do histórico
+                    const cidade = pos ? ctx.cidade : (ctx.cidade ?? cidadeDeReferencia(catalogo.places(), ctx));
                     try {
-                        const r = await chamarMotor<unknown>("/surpresa", { metodo: "POST", corpo: corpoDaSurpresa({ ...ctx, pos, lang: language }), ms: 9000 });
-                        const s = surpresaDoMotor(r, a);
+                        const r = await chamarMotor<unknown>("/surpresa", { metodo: "POST", corpo: corpoDaSurpresa({ ...ctx, cidade, pos, lang: language, subtipoDe: (id) => catalogo.place(id)?.subtype, favoritos: comDemo(ctx.favoritos), excluir: comDemo(ctx.excluir ?? []) }), ms: 10000 });
+                        const s = doCatalogo(surpresaDoMotor(r, a));
                         if (s) return s;
-                    } catch {
-                        // o motor não respondeu (ou não achou): monta no aparelho
+                    } catch (e) {
+                        if (e instanceof ErroDoMotor && e.status === 404) {
+                            setSemParceiros(e.message);
+                            return null;
+                        }
+                        // sem conexão, ou sem lugar (400): monta no aparelho
                     }
                 }
                 return montarSurpresa(catalogo.places(), ctx);
@@ -141,15 +163,19 @@ export default function SaidaSurpresa() {
         if (!surpresa) return;
         setAviso(null);
         let nova: Surpresa | null = null;
-        if (surpresa.origem === "motor" && motorLigado) {
+        if (surpresa.origem === "motor") {
             try {
-                const r = await chamarMotor<unknown>(`/surpresa/${encodeURIComponent(surpresa.id)}/trocar`, { metodo: "POST", corpo: { parada: i, ...corpoDaSurpresa({ ...contexto(ajustes), pos, lang: language }) }, ms: 9000 });
-                nova = surpresaDoMotor(r, ajustes);
-            } catch {
-                nova = null;
+                const r = await chamarMotor<unknown>(`/surpresa/${encodeURIComponent(surpresa.id)}/trocar?parada=${i}`, { ms: 10000 });
+                nova = doCatalogo(surpresaDoMotor(r, ajustes));
+            } catch (e) {
+                // 404: a surpresa ficou velha no motor, então monta outra
+                if (e instanceof ErroDoMotor && e.status === 404) {
+                    gerar(ajustes, false);
+                    return;
+                }
+                nova = null; // 409 (sem outra opção) ou sem conexão
             }
-        }
-        if (!nova) nova = trocarParada(catalogo.places(), surpresa, i, { ...contexto(ajustes), excluir: vistos.current });
+        } else nova = trocarParada(catalogo.places(), surpresa, i, { ...contexto(ajustes), excluir: vistos.current });
         if (!nova || nova.paradas[i]?.lugarId === surpresa.paradas[i]?.lugarId) {
             setAviso(t("surpresa.semTroca"));
             return;
@@ -211,8 +237,8 @@ export default function SaidaSurpresa() {
                         </>
                     ) : (
                         <>
-                            <Text style={styles.titulo}>{t("surpresa.vazia")}</Text>
-                            <Text style={[styles.conviteTexto, { marginTop: 10 }]}>{t("surpresa.vaziaTexto")}</Text>
+                            <Text style={styles.titulo}>{semParceiros ? t("surpresa.semParceiros") : t("surpresa.vazia")}</Text>
+                            <Text style={[styles.conviteTexto, { marginTop: 10 }]}>{semParceiros ?? t("surpresa.vaziaTexto")}</Text>
                         </>
                     )}
                 </SafeAreaView>
@@ -233,7 +259,7 @@ export default function SaidaSurpresa() {
                         {CHIPS.map((k) => {
                             const on = chipLigado(ajustes, k);
                             return (
-                                <Pressable key={k} onPress={() => tocarChip(k)} style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityState={{ selected: on }}>
+                                <Pressable key={k} onPress={() => tocarChip(k)} style={({ pressed }) => [styles.chip, on && styles.chipOn, !surpresa && semParceiros && k === "maisLonge" && styles.chipDestaque, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityState={{ selected: on }}>
                                     <Ionicons name={CHIP_ICONE[k]} size={14} color={on ? "#fff" : MARROM} />
                                     <Text style={[styles.chipTexto, on && { color: "#fff" }]}>{t(`surpresa.chips.${k}`)}</Text>
                                 </Pressable>
@@ -282,13 +308,14 @@ function CartaoParada({ p, ultima, pedida, onTrocar }: { p: ParadaSurpresa; ulti
     const { t, language } = useI18n();
     const tx = useTx();
     const lugar = p.tipo === "parceiro" ? catalogo.place(p.lugarId) : undefined;
-    const foto = p.foto ? (/^https?:/.test(p.foto) ? { source: { uri: p.foto }, width: 1200, height: 900 } : catalogo.photo(p.foto)) : undefined;
+    const chaveFoto = p.foto ?? lugar?.photoKey; // o motor pode mandar sem foto: usa a do catálogo
+    const foto = chaveFoto ? (/^https?:/.test(chaveFoto) ? { source: { uri: chaveFoto }, width: 1200, height: 900 } : catalogo.photo(chaveFoto)) : undefined;
     const cultura = p.tipo === "cultura";
     const preco = cultura ? (p.gratuito ? t("surpresa.gratis") : p.precoTexto) : p.preco ? money(p.preco, language) : null;
     const info = [distancia(p.distanciaM, t), duracao(p.duracaoMin, t), preco, cultura ? p.horarioTexto : null].filter(Boolean).join(" · ");
     const porQue = typeof p.porQue === "string" ? p.porQue : tx(p.porQue);
     const abrir = () => {
-        if (lugar) router.push({ pathname: "/lugar/[id]", params: { id: lugar.id } });
+        if (p.tipo === "parceiro") router.push({ pathname: "/lugar/[id]", params: { id: p.lugarId } });
     };
     return (
         <View style={styles.parada}>
@@ -297,7 +324,7 @@ function CartaoParada({ p, ultima, pedida, onTrocar }: { p: ParadaSurpresa; ulti
                 <View style={[styles.bolinha, pedida && { backgroundColor: c.primary }]} />
                 {!ultima ? <View style={styles.fio} /> : null}
             </View>
-            <Pressable onPress={abrir} disabled={!lugar} style={({ pressed }) => [styles.cartao, pressed && { borderColor: c.primary }]} accessibilityRole={lugar ? "button" : undefined}>
+            <Pressable onPress={abrir} disabled={cultura} style={({ pressed }) => [styles.cartao, pressed && { borderColor: c.primary }]} accessibilityRole={cultura ? undefined : "button"}>
                 <Photo colors={lugar?.colors ?? ["#3E5560", "#6F8790", "#A9B9BF"]} foto={foto} icon={lugar ? CATEGORY_ICON[lugar.category] : "library-outline"} height={cultura ? 150 : 132} radius={0} style={styles.foto} />
                 <View style={styles.corpo}>
                     <Text style={styles.nome} numberOfLines={2}>
@@ -470,6 +497,7 @@ const styles = StyleSheet.create({
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     chip: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1.5, borderColor: "#D7A65A", backgroundColor: c.sunSoft, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999 },
     chipOn: { backgroundColor: MARINHO, borderColor: MARINHO },
+    chipDestaque: { borderColor: MARINHO, borderWidth: 2.5 },
     chipTexto: { color: MARROM, fontWeight: "600", fontSize: 13.5 },
     longe: { fontSize: 12.5, color: c.text.secondary, lineHeight: 18, marginTop: 14 },
     linkConcierge: { marginTop: 14, alignSelf: "flex-start", backgroundColor: c.primarySoft, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999 },

@@ -59,7 +59,7 @@ export function chipLigado(a: Ajustes, chip: Chip): boolean {
     );
 }
 
-export type SeloParada = "novidade" | "favorito" | "musica" | "semPressa" | "cultura" | null;
+export type SeloParada = "novidade" | "favorito" | "musica" | "semPressa" | "cultura" | "material" | null;
 
 export type ParadaSurpresa = {
     tipo: "parceiro" | "cultura";
@@ -550,21 +550,40 @@ function conviteDe(paradas: ParadaSurpresa[], cidade: string, inicioMin: number,
 /* ───────────── motor ───────────── */
 
 /** O que o app manda para POST /surpresa (só a faixa de gasto, nunca o valor nem a lista de compras). */
-export function corpoDaSurpresa(ctx: ContextoSurpresa & { pos?: { lat: number; lng: number } | null; lang: string }) {
+/**
+ * O corpo do POST /surpresa (contrato do motor). Sai só a faixa de gasto (nunca valores nem a lista de compras),
+ * e só quando há histórico; os ids reservados vão com o tipo do lugar.
+ */
+export function corpoDaSurpresa(ctx: ContextoSurpresa & { pos?: { lat: number; lng: number } | null; lang: string; subtipoDe?: (id: string) => string | undefined }) {
+    const d = ctx.agora;
+    const z = (n: number) => String(n).padStart(2, "0");
+    const a = ctx.ajustes;
+    const ajustes: Record<string, string | boolean> = {};
+    if (a.orcamento) ajustes.orcamento = a.orcamento;
+    if (a.distancia) ajustes.distancia = a.distancia;
+    if (a.clima) ajustes.clima = a.clima;
+    if (a.companhia === "acompanhado") ajustes.acompanhado = true;
+    if (a.sorte) ajustes.outraIdeia = `ideia-${a.sorte}-${d.getTime()}`;
     return {
-        lat: ctx.pos?.lat ?? null,
-        lng: ctx.pos?.lng ?? null,
-        cidade: ctx.cidade ?? null,
-        agora: ctx.agora.toISOString(),
-        horaLocal: `${String(ctx.agora.getHours()).padStart(2, "0")}:${String(ctx.agora.getMinutes()).padStart(2, "0")}`,
+        ...(ctx.pos ? { lat: ctx.pos.lat, lng: ctx.pos.lng } : {}),
+        ...(ctx.cidade ? { cidade: ctx.cidade } : {}),
+        quando: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`,
         favoritos: ctx.favoritos.slice(0, 40),
-        reservados: ctx.reservados.slice(0, 40),
-        faixaGasto: ctx.faixa,
-        ajustes: ctx.ajustes,
+        reservados: ctx.reservados.slice(0, 40).map((id) => ({ id, subtipo: ctx.subtipoDe?.(id) ?? null })),
+        ...(ctx.reservados.length ? { faixaGasto: ctx.faixa } : {}),
+        ajustes,
         excluir: ctx.excluir ?? [],
         lang: ctx.lang,
     };
 }
+
+const SELO_DO_MOTOR: Record<string, Exclude<SeloParada, null>> = {
+    "cultura pública": "cultura",
+    "dos seus favoritos": "favorito",
+    "novidade para você": "novidade",
+    "música ao vivo": "musica",
+    "material incluso": "material",
+};
 
 const txtOuTexto = (v: unknown): Txt | string | undefined => {
     if (typeof v === "string" && v.trim()) return v.trim();
@@ -597,17 +616,21 @@ export function surpresaDoMotor(j: unknown, ajustes: Ajustes): Surpresa | null {
             hora: str(p.horaSugerida) ?? str(p.hora) ?? str(p.horaInicio) ?? "",
             duracaoMin: num(p.duracaoMin) ?? 60,
             distanciaM: num(p.distanciaM) ?? (num(p.distanciaKm) !== undefined ? Math.round((num(p.distanciaKm) as number) * 1000) : undefined),
-            preco: cultura ? undefined : num(p.precoMedioPessoa) ?? num(p.preco),
+            preco: cultura ? undefined : (num(p.precoMedioPessoa) ?? num(p.preco)),
             gratuito: typeof p.gratuito === "boolean" ? p.gratuito : null,
             precoTexto: str(p.precoTexto),
             porQue: txtOuTexto(p.porQue),
-            selo: cultura ? "cultura" : p.novidade === true ? "novidade" : p.favorito === true ? "favorito" : p.musica === true ? "musica" : null,
+            // na cultura pública o selo é sempre "cultura pública" (discreto, como combinado)
+            selo: cultura
+                ? "cultura"
+                : (Array.isArray(p.selos) ? p.selos.map((x) => SELO_DO_MOTOR[String(x)]).find(Boolean) : undefined) ??
+                  (p.favorito === true ? "favorito" : p.novidade === true ? "novidade" : p.musica === true ? "musica" : null),
             link: cultura ? str(p.link) : undefined,
             conferirAntes: p.conferirAntes === true,
             horarioTexto: str(p.horarioTexto),
             lat: num(p.lat) ?? num(lugar.lat),
             lng: num(p.lng) ?? num(lugar.lng),
-            reservavel: !cultura && p.reservavel !== false,
+            reservavel: !cultura && p.reservavel !== false && p.culturaPublica !== true,
         });
     }
     if (!paradas.length) return null;

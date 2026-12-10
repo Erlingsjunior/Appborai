@@ -1085,7 +1085,8 @@
       "favorito": "from your favorites",
       "musica": "live music",
       "semPressa": "unhurried",
-      "cultura": "public culture"
+      "cultura": "public culture",
+      "material": "gear included"
     },
     "conferir": "Check the hours before you go",
     "siteOficial": "Official site",
@@ -1110,6 +1111,7 @@
     "horas": "{h}h{m}",
     "distM": "{n} m",
     "distKm": "{n} km",
-    "tagAmanha": "Surprise outing · tomorrow"
+    "tagAmanha": "Surprise outing · tomorrow",
+    "semParceiros": "We're still arriving around here"
   }
 }
