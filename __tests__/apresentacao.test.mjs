@@ -49,6 +49,6 @@ test("QR de ilustração: cantos fixos, mesmo texto dá o mesmo desenho", () => 
 
 test("depois da apresentação: do perfil volta; na primeira abertura vai à entrada ou ao início", () => {
     assert.equal(destinoDaApresentacao(true, true), "voltar");
-    assert.equal(destinoDaApresentacao(false, false), "/entrada");
+    assert.equal(destinoDaApresentacao(false, false), "/inicio", "sem conta também entra no app (cadastro opcional)");
     assert.equal(destinoDaApresentacao(false, true), "/inicio");
 });

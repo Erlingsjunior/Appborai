@@ -103,6 +103,7 @@ export default function Perfil() {
                 </View>
                 {name ? <Text style={styles.name}>{name}</Text> : null}
                 <Text style={styles.handle}>{user ? [me.handle, t("perfil.mesmaConta")].filter(Boolean).join(" · ") : t("perfil.semLogin")}</Text>
+                {!user ? <Button label={t("perfil.entrarOuCriar")} compact onPress={() => router.push("/entrada")} style={{ alignSelf: "flex-start", marginTop: 8 }} /> : null}
                 <Text style={styles.bio}>{(user ? visivel.bio : "") || tx(me.bio) || t("vazio.bio")}</Text>
                 {user && visivel.cidade ? (
                     <View style={styles.cidadeLinha}>
@@ -284,16 +285,18 @@ export default function Perfil() {
                 <View style={styles.footer}>
                     <Wordmark size={22} />
                     <Text style={styles.footerText}>{t("marca.frase")}</Text>
-                    <Button
-                        label={t("perfil.sair")}
-                        variant="contorno"
-                        compact
-                        onPress={async () => {
-                            await logout();
-                            router.replace("/entrada");
-                        }}
-                        style={{ marginTop: 10, alignSelf: "stretch" }}
-                    />
+                    {user ? (
+                        <Button
+                            label={t("perfil.sair")}
+                            variant="contorno"
+                            compact
+                            onPress={async () => {
+                                await logout();
+                                router.replace("/inicio");
+                            }}
+                            style={{ marginTop: 10, alignSelf: "stretch" }}
+                        />
+                    ) : null}
                 </View>
             </View>
         </Screen>

@@ -163,6 +163,19 @@ export default function Entrada() {
                     }}
                     style={{ marginTop: 12 }}
                 />
+                {/* entrar é opcional: dá para ver o app primeiro e criar a conta depois */}
+                <Pressable
+                    onPress={() => {
+                        limparErro();
+                        if (router.canGoBack()) router.back();
+                        else router.replace("/inicio");
+                    }}
+                    style={styles.agoraNao}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                >
+                    <Text style={styles.agoraNaoTexto}>{t("entrada.agoraNao")}</Text>
+                </Pressable>
 
                 {notice ? (
                     <View style={styles.notice}>
@@ -179,6 +192,8 @@ export default function Entrada() {
 
 const styles = StyleSheet.create({
     safe: { flex: 1, backgroundColor: c.background },
+    agoraNao: { alignSelf: "center", marginTop: 18, paddingVertical: 6, paddingHorizontal: 12 },
+    agoraNaoTexto: { color: c.primaryDark, fontWeight: "700", fontSize: 15, textDecorationLine: "underline" },
     content: { flex: 1, paddingHorizontal: 24, justifyContent: "center" },
     langRow: { position: "absolute", top: 12, right: 16 },
     brand: { alignItems: "center", marginBottom: 24 },

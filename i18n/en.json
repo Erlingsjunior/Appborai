@@ -46,7 +46,8 @@
       "credenciais": "Email or password doesn't match your Tagged account.",
       "tentativas": "Too many attempts in a row. Wait a few minutes and try again.",
       "rede": "Can't reach Tagged right now. Check your internet and try again."
-    }
+    },
+    "agoraNao": "Not now, I want to see the app first"
   },
   "criar": {
     "titulo": "Create your account",
@@ -389,7 +390,8 @@
     "visitante": "Visitor",
     "semLogin": "Sign in with your Tagged account to have your profile",
     "abaPontuacao": "Score",
-    "abaAjustes": "Settings"
+    "abaAjustes": "Settings",
+    "entrarOuCriar": "Sign in or create an account"
   },
   "proximo": {
     "titulo": "How about the next one?"

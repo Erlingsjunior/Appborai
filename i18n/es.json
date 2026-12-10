@@ -46,7 +46,8 @@
       "credenciais": "El correo o la contraseña no coinciden con su cuenta de Tagged.",
       "tentativas": "Demasiados intentos seguidos. Espere unos minutos e intente de nuevo.",
       "rede": "No hay conexión con Tagged ahora. Revise su internet e intente de nuevo."
-    }
+    },
+    "agoraNao": "Ahora no, quiero ver la app primero"
   },
   "criar": {
     "titulo": "Crear tu cuenta",
@@ -389,7 +390,8 @@
     "visitante": "Visitante",
     "semLogin": "Entra con tu cuenta de Tagged para tener tu perfil",
     "abaPontuacao": "Puntuación",
-    "abaAjustes": "Ajustes"
+    "abaAjustes": "Ajustes",
+    "entrarOuCriar": "Entrar o crear cuenta"
   },
   "proximo": {
     "titulo": "¿Qué tal el próximo?"

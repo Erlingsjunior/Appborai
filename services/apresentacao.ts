@@ -41,7 +41,9 @@ export function desenhoDeQr(texto: string, n = 21): boolean[][] {
 /** Para onde ir quando a apresentação termina (ou a pessoa pula). */
 export function destinoDaApresentacao(dePerfil: boolean, logado: boolean): "voltar" | "/inicio" | "/entrada" {
     if (dePerfil) return "voltar";
-    return logado ? "/inicio" : "/entrada";
+    // entrar é opcional: a pessoa vê o app primeiro e cria a conta quando quiser
+    void logado;
+    return "/inicio";
 }
 
 /* ───────────── a cena "Como funciona o Boraí" (a mesma do site, adaptada ao app) ───────────── */
